@@ -133,6 +133,14 @@ class GenshinTest(unittest.TestCase):
         text = "\n".join(["当前获取焦点的窗口为: explorer，不是原神，暂停", '检查每日奖励结果："今日奖励已领取"'])
         self.assertNotIn("note.bgi_focus", notes(parse_bgi_log(text, R.GameReport("genshin"), 5, "exited")))
 
+    def test_domains_with_no_domain_chosen(self):
+        # 28 Nov 15:41: a new config with 自动秘境 on but no domain picked; BetterGI skipped it
+        rep = self.parse("bettergi_2026-11-28_no_domain.log")
+        self.assertEqual(tasks(rep), {"mail": (R.OK, ""), "commissions": (R.PARTIAL, "2/4"),
+                                      "dispatch": (R.NOTHING, ""), "domain": (R.FAIL, ""),
+                                      "daily_reward": (R.FAIL, "未领取")})
+        self.assertIn("tool.bgi_domain", notes(rep))
+
     def test_domain_with_no_resin(self):
         self.assertEqual(self.domain('自动秘境：检测到树脂不足提示："原粹树脂不足"'), (R.NOTHING, ""))
 

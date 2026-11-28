@@ -195,6 +195,22 @@ class BetterGIFailuresTest(Folder, Pictures):
         watch = BetterGIFailures(str(LOGS / "bettergi_2026-11-27_domain.log"), self.snap, self.removed.append)
         self.assertEqual([key for key, _ in watch.close()], ["domain"])
 
+    def test_newer_commission_script_wording(self):
+        # commission script 2026-11: "执行后检查未完成" for an attempt, then "共 2 次尝试后仍未完成"
+        kept = self.watch(
+            bgi("INF", "执行委托：攀高危险 | 蒙德/苍风高地 | Basic | 第 1/2 次"),
+            bgi("ERR", '["processor:自动战斗"] "执行 自动战斗 步骤" 失败: "检测到复苏界面，存在角色被击败，前往七天神像复活"'),
+            bgi("WRN", '委托 "攀高危险" 执行后检查未完成（第 1/2 次）'),
+            bgi("INF", "执行委托：攀高危险 | 蒙德/苍风高地 | Basic | 第 2/2 次"),
+            bgi("WRN", '委托 "攀高危险" 执行后检查未完成（第 2/2 次）'),
+            bgi("WRN", '委托 "攀高危险" 共 2 次尝试后仍未完成，跳过该委托'))
+        self.assertEqual(kept, [("攀高危险", "攀高危险-0.jpg")])
+
+    def test_28_nov_commissions(self):
+        self.setup_pictures()
+        watch = BetterGIFailures(str(LOGS / "bettergi_2026-11-28_no_domain.log"), self.snap, self.removed.append)
+        self.assertEqual([key for key, _ in watch.close()], ["攀高危险", "冒险家测验作战方式", "daily_reward"])
+
     def test_commission_reward_not_claimed(self):
         kept = self.watch(bgi("WRN", '检查每日奖励结果："未领取"，请手动检查！'))
         self.assertEqual(kept, [("daily_reward", "daily_reward-0.jpg")])

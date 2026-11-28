@@ -40,6 +40,8 @@ DOMAIN = re.compile(r"自动秘境任务：执行|自动秘境[\"”]?：")
 # one domain reward claimed; older BetterGI: '"自动秘境"：使用 "原粹树脂", 数量：20',
 # newer: '自动秘境：使用 原粹树脂，消耗：20'
 DOMAIN_CLAIMED = re.compile(r"自动秘境[\"”]?：使用 [\"“]?[^\"”，,\r\n]+[\"”]?[,，] ?(?:数量|消耗)：\d+")
+# 0.67: '一条龙配置内"未选择"需要刷的秘境，跳过' (no domain chosen in the config)
+DOMAIN_UNSET = re.compile(r"需要刷的秘境[，,]\s*跳过")
 DOMAIN_ENDED = ("体力耗尽或者设置轮次已达标，结束自动秘境",  # resin used up, or the set rounds done
                 "自动秘境：检测到树脂不足提示")             # no resin to start with
 # With a set number of rewards ("指定领奖次数"): '自动秘境："原粹树脂" 刷取 1/6' after each one,
@@ -59,7 +61,9 @@ INTERRUPTED = "任务中断:"
 # level, then the message on the next line.
 HEADER = re.compile(r"^\[\d\d:\d\d:\d\d\.\d+\] \[(\w+)\]")
 COMMISSION_START = re.compile(r"^执行委托：(.+?) \| ")
-COMMISSION_FAILED = re.compile(r"^委托 [\"“]?(.+?)[\"”]? 执行失败（第 (\d+)/(\d+) 次）")
+# an attempt that failed; newer versions also check afterwards ("执行后检查未完成")
+COMMISSION_FAILED = re.compile(r"^委托 [\"“]?(.+?)[\"”]? (?:执行失败|执行后检查未完成)（第 (\d+)/(\d+) 次）")
+COMMISSION_GAVE_UP = re.compile(r"^委托 [\"“]?(.+?)[\"”]? 共 \d+ 次尝试后仍未完成")
 COMMISSION_DONE = re.compile(r"^委托执行成功：[\"“]?(.+?)[\"”]?$")
 WIPED = "存在角色被击败"   # the party fell; BetterGI revives them and tries again
 REWARD_MISSED = re.compile(r"^检查每日奖励结果：[\"“]?未领取")
@@ -95,6 +99,10 @@ class BetterGIFailures(FailureShots):
                 self.failed(name, name)
             else:
                 self.error()
+            return
+        m = COMMISSION_GAVE_UP.match(raw)
+        if m:
+            self.failed(m.group(1), m.group(1))
             return
         m = COMMISSION_DONE.match(raw)
         if m:
@@ -222,7 +230,10 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False):
     elif DISPATCH_NOTHING.search(text):
         rep.add("dispatch", R.NOTHING)
 
-    if DOMAIN.search(text):
+    if DOMAIN_UNSET.search(text) and not DOMAIN.search(text):
+        rep.add("domain", R.FAIL)
+        rep.note("tool.bgi_domain")
+    elif DOMAIN.search(text):
         rounds = len(DOMAIN_CLAIMED.findall(text))
         target = domain_target(text)
         detail = f"{target[0]}/{target[1]}" if target else (f"×{rounds}" if rounds else "")

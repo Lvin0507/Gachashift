@@ -12,6 +12,7 @@ a test for what the report should have said, then fix the parser until the test 
 | `bettergi_2026-11-27_domain.log` | BetterGI 0.67 | a domain started by hand, cancelled after one reward |
 | `bettergi_2026-11-27_focus.log` | BetterGI 0.67 | crosses midnight; paused a minute with another window in front, the domain given up |
 | `bettergi_2026-11-28_six_rewards.log` | BetterGI 0.67 | domains set to 6 rewards, resin for one: 1/6 |
+| `bettergi_2026-11-28_no_domain.log` | BetterGI 0.67, newer commission script | domains on with none chosen (skipped); 2/4 commissions with the newer failure wording |
 | `onedragon_2026-11-15.log` | OneDragon | 8 apps done; the log file was new that morning |
 | `onedragon_2026-11-27.log` | OneDragon | 7 apps done, 活跃度奖励 failed; the log file was new that morning and the stall check hid it |
 | `okww_2026-11-13.log` | ok-ww | Weekly garden already at the cap |

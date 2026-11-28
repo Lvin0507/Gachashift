@@ -1,0 +1,2355 @@
+[15:41:29.032] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Service.Instance.InstanceService
+实例 IPC v2 已启动：Primary，进程 17248，Session 1，根管道 "BetterGI.v2.user-S-1-5-21-0-0-0-1001.root"
+
+[15:41:29.064] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.View.MainWindow
+主窗体实例化
+
+[15:41:29.421] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:41:29.422] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]创建推理会话，模型: "PpOcrDetV4"
+
+[15:41:29.444] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]OCR CPU 线程策略，模型 "PpOcrDetV4"，算子内线程 16，算子间线程 1，并行 False，自旋 True
+
+[15:41:29.545] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]创建推理会话，模型: "PpOcrRecV4"
+
+[15:41:29.545] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]OCR CPU 线程策略，模型 "PpOcrRecV4"，算子内线程 4，算子间线程 1，并行 False，自旋 True
+
+[15:41:29.552] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.HomePageViewModel
+已加载默认背景图片
+
+[15:41:29.748] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+创建了类型为 "Paddle" 的 OCR服务
+
+[15:41:29.953] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+参数指定的一条龙配置：resin and commission
+
+[15:41:30.031] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+启用一条龙配置：resin and commission
+
+[15:41:30.031] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+启用任务总数量: 4
+
+[15:41:30.053] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+启用一条龙任务的数量: 4
+
+[15:41:41.290] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Runtime.GameRuntimeService
+游戏运行环境已绑定：Win32Window，窗口句柄 3017568
+
+[15:41:41.345] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动开门" "启用"
+
+[15:41:41.345] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "启用"
+
+[15:41:41.346] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "启用"
+
+[15:41:41.494] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.HomePageViewModel
+更好的原神 "0.67.0"
+
+[15:41:41.495] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.HomePageViewModel
+遮罩窗口已启动，游戏大小1920x1080，素材缩放"1.00"，DPI缩放1
+
+[15:41:41.760] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+当前不在游戏主界面，等待进入主界面后执行任务...
+
+[15:41:41.760] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+如果你已经在游戏内的其他界面，请自行退出当前界面（ESC），或是30秒后将程序将自动尝试到入主界面，使当前任务能够继续运行！
+
+[15:42:36.502] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+启用配置组任务的数量: 1
+
+[15:42:36.503] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+一条龙任务执行: 1/4
+
+[15:42:36.504] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[15:42:36.553] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动开门" "停用"
+
+[15:42:36.553] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "停用"
+
+[15:42:36.553] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "停用"
+
+[15:42:39.321] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+邮件："全部领取"
+
+[15:42:43.362] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[15:42:43.362] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+一条龙任务执行: 2/4
+
+[15:42:43.362] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[15:42:43.364] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+一条龙配置内"未选择"需要刷的秘境，跳过
+
+[15:42:44.379] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[15:42:44.379] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+配置组任务执行: 1/1
+
+[15:42:44.394] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动开门" "启用"
+
+[15:42:44.394] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "启用"
+
+[15:42:44.395] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "启用"
+
+[15:42:44.441] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动开门" "停用"
+
+[15:42:44.889] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Service.ScriptService
+配置组 "commission" 加载完成，共1个脚本，开始执行
+
+[15:42:44.889] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[15:42:44.893] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Service.ScriptService
+------------------------------
+
+[15:42:44.893] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Service.ScriptService
+→ 开始执行JS脚本: "自动每日委托"
+
+[15:42:44.894] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "停用"
+
+[15:42:44.894] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "停用"
+
+[15:42:45.097] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已注册探针类型: "dialog, achievement, completion"
+
+[15:42:45.099] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+当前版本为："1.0.5"
+
+[15:42:45.101] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Http
+[HTTP] 发送HTTP请求: GET https://cnb.cool/bettergi/bettergi-scripts-list/-/git/raw/release/repo/js/AutoCommissionNova/manifest.json Body: null Headers: null
+
+[15:42:45.105] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+获取版本号失败，请在调度器中右键本脚本 -> 修改通用设置 -> JS HTTP权限-> 禁用改为启用
+
+[15:42:45.106] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+==== 不影响脚本正常运行 ====
+
+[15:42:50.126] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+setting:["[runMode, 运行自动每日委托]", "[showConfigEditor, True]"]
+
+[15:42:50.175] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+当前UID: "100000001"，识别值: "100000001"，相似度: "1.000"
+
+[15:42:50.355] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托配置面板已打开,按 ~ 键切换显示,点击关闭按钮继续主流程
+
+[15:42:50.850] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已发送委托配置到面板（1 个分支配置委托）
+
+[15:43:20.922] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托配置面板 30 秒无操作，已自动关闭并继续主流程
+
+[15:43:20.949] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+释放委托配置面板键鼠钩子...
+
+[15:43:20.952] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托配置面板已关闭
+
+[15:43:21.031] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行委托识别
+
+[15:43:21.049] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+Basic委托参考数据: 40 个委托
+
+[15:43:21.050] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+NPC委托参考数据: 58 个委托
+
+[15:43:22.680] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:43:22.702] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:43:28.058] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+位置识别成功: (-1518, 1750)
+
+[15:43:28.315] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+尝试从地图返回委托页面
+
+[15:43:29.609] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 1 | 丘丘人的一小步 | 未完成 | Basic | 蒙德 | 鹰翔海滩 | 坐标: (-1518, 1750)
+
+[15:43:34.805] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+位置识别成功: (-1096, 1854)
+
+[15:43:35.062] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+尝试从地图返回委托页面
+
+[15:43:36.353] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 2 | 攀高危险 | 未完成 | Basic | 蒙德 | 苍风高地 | 坐标: (-1096, 1854)
+
+[15:43:41.627] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+位置识别成功: (-1579, 2238)
+
+[15:43:41.886] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+尝试从地图返回委托页面
+
+[15:43:43.184] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 3 | 临危受命 | 未完成 | Basic | 蒙德 | 千风神殿 | 坐标: (-1579, 2238)
+
+[15:43:44.078] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托名称标准化: "冒险家测验·起飞方式" -> "冒险家测验作战方式"
+
+[15:43:46.240] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地点相似度未达阈值，保持原地点: "摘星崖"
+
+[15:43:48.726] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+缩放:2.3, error:"The input arrays should have at least 4 corresponding point sets to calculate Homography"
+
+[15:43:49.975] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+位置识别成功: (-1516, 2325)
+
+[15:43:50.230] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+尝试从地图返回委托页面
+
+[15:43:51.507] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 4 | 冒险家测验作战方式 | 未完成 | NPC | 蒙德 | 摘星崖 | 坐标: (-1516, 2325)
+
+[15:43:51.526] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托数据保存完成: "100000001"
+
+[15:43:51.526] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托识别完成，共识别到 4 个委托，其中 4 个受支持
+
+[15:43:51.527] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行委托前准备
+
+[15:43:52.993] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+将传送至 "须弥" "道成林" 七天神像
+
+[15:43:53.215] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："须弥 / 道成林 / 化城郭 - 七天神像「七天神像-草」"
+
+[15:43:55.114] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："须弥"
+
+[15:44:01.171] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:44:06.180] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行委托追踪
+
+[15:44:06.193] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行委托：丘丘人的一小步 | 蒙德/鹰翔海滩 | Basic | 第 1/2 次
+
+[15:44:06.194] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+从脚本路径 "process\蒙德\Basic\丘丘人的一小步\鹰翔海滩-1/_path.json" 获取到目标坐标: (-1519, 1758)
+
+[15:44:06.194] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+匹配到流程：蒙德/鹰翔海滩-1/丘丘人的一小步
+
+[15:44:06.194] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+流程匹配详情: "process/蒙德/Basic/丘丘人的一小步/鹰翔海滩-1/process.json" (距离: 7)
+
+[15:44:06.194] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始追踪委托: "丘丘人的一小步"
+
+[15:44:07.824] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:44:07.847] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:44:07.868] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "丘丘人的一小步" 在位置 1
+
+[15:44:16.037] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "丘丘人的一小步" 未配置战斗队伍，跳过切换队伍
+
+[15:44:16.038] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "1": "地图追踪"
+
+[15:44:16.039] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "_path.json"
+
+[15:44:16.039] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/Basic/丘丘人的一小步/鹰翔海滩-1/_path.json"
+
+[15:44:16.354] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:44:16.434] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[15:44:16.542] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+[TemplateMatch]提瓦特大陆地图模板加载中，可能耗时较久，请耐心等待...
+
+[15:44:21.529] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+地图特征点加载完成！
+
+[15:44:22.477] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："蒙德 / 风啸山坡 - 一次性秘境「南风之狮的庙宇」"
+
+[15:44:24.334] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："蒙德"
+
+[15:44:29.197] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:44:29.804] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1435.9","1678.2")
+
+[15:44:33.576] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:44:33.643] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1447.0","1687.1")
+
+[15:44:36.678] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:44:36.761] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1481.0","1719.5")
+
+[15:44:44.857] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:44:44.925] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1507.7","1741.7")
+
+[15:44:51.132] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:44:51.191] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1519.0","1749.8")
+
+[15:44:53.424] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:44:53.426] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+动作：下落攻击
+
+[15:44:55.314] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+动作：下落攻击 结束
+
+[15:44:55.406] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1519.0","1757.7")
+
+[15:44:57.783] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:44:57.785] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[15:44:58.794] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "2": "自动战斗"
+
+[15:44:58.795] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行自动战斗，策略: "根据队伍自动选择"
+
+[15:44:58.825] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:44:58.827] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:44:58.868] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[15:44:58.870] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[15:45:02.356] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[15:45:02.818] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.4 秒
+
+[15:45:06.302] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:45:08.489] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:17.9 秒
+
+[15:45:16.296] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:45:16.703] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow139,106,63;white133,95,56
+
+[15:45:22.333] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[15:45:22.791] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.4 秒
+
+[15:45:25.036] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:45:34.911] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:45:35.320] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到战斗结束
+
+[15:45:35.322] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:45:36.196] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1371, Y = 429, Width = 68, Height = 300, Top = 429, Bottom = 729, Left = 1371, Right = 1439, Location = Point { X = 1371, Y = 429 }, Size = Size { Width = 68, Height = 300 }, TopLeft = Point { X = 1371, Y = 429 }, BottomRight = Point { X = 1439, Y = 729 } }"
+
+[15:45:36.196] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1371 729
+
+[15:45:36.521] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1345, Y = 469, Width = 70, Height = 270, Top = 469, Bottom = 739, Left = 1345, Right = 1415, Location = Point { X = 1345, Y = 469 }, Size = Size { Width = 70, Height = 270 }, TopLeft = Point { X = 1345, Y = 469 }, BottomRight = Point { X = 1415, Y = 739 } }"
+
+[15:45:36.521] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1345 739
+
+[15:45:36.833] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1136, Y = 754, Width = 77, Height = 176, Top = 754, Bottom = 930, Left = 1136, Right = 1213, Location = Point { X = 1136, Y = 754 }, Size = Size { Width = 77, Height = 176 }, TopLeft = Point { X = 1136, Y = 754 }, BottomRight = Point { X = 1213, Y = 930 } }"
+
+[15:45:36.833] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1136 930
+
+[15:45:37.139] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 897, Y = 708, Width = 81, Height = 328, Top = 708, Bottom = 1036, Left = 897, Right = 978, Location = Point { X = 897, Y = 708 }, Size = Size { Width = 81, Height = 328 }, TopLeft = Point { X = 897, Y = 708 }, BottomRight = Point { X = 978, Y = 1036 } }"
+
+[15:45:37.139] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 897 1036
+
+[15:45:37.440] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 261, Y = 737, Width = 74, Height = 191, Top = 737, Bottom = 928, Left = 261, Right = 335, Location = Point { X = 261, Y = 737 }, Size = Size { Width = 74, Height = 191 }, TopLeft = Point { X = 261, Y = 737 }, BottomRight = Point { X = 335, Y = 928 } }"
+
+[15:45:37.440] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 261 928
+
+[15:45:37.735] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 450, Y = 521, Width = 59, Height = 194, Top = 521, Bottom = 715, Left = 450, Right = 509, Location = Point { X = 450, Y = 521 }, Size = Size { Width = 59, Height = 194 }, TopLeft = Point { X = 450, Y = 521 }, BottomRight = Point { X = 509, Y = 715 } }"
+
+[15:45:37.736] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 450 715
+
+[15:45:38.034] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 665, Y = 461, Width = 49, Height = 181, Top = 461, Bottom = 642, Left = 665, Right = 714, Location = Point { X = 665, Y = 461 }, Size = Size { Width = 49, Height = 181 }, TopLeft = Point { X = 665, Y = 461 }, BottomRight = Point { X = 714, Y = 642 } }"
+
+[15:45:38.034] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 665 642
+
+[15:45:38.335] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1257, Y = 494, Width = 54, Height = 200, Top = 494, Bottom = 694, Left = 1257, Right = 1311, Location = Point { X = 1257, Y = 494 }, Size = Size { Width = 54, Height = 200 }, TopLeft = Point { X = 1257, Y = 494 }, BottomRight = Point { X = 1311, Y = 694 } }"
+
+[15:45:38.335] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1257 694
+
+[15:45:38.640] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1430, Y = 412, Width = 69, Height = 408, Top = 412, Bottom = 820, Left = 1430, Right = 1499, Location = Point { X = 1430, Y = 412 }, Size = Size { Width = 69, Height = 408 }, TopLeft = Point { X = 1430, Y = 412 }, BottomRight = Point { X = 1499, Y = 820 } }"
+
+[15:45:38.640] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1430 820
+
+[15:45:38.925] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1248, Y = 617, Width = 79, Height = 323, Top = 617, Bottom = 940, Left = 1248, Right = 1327, Location = Point { X = 1248, Y = 617 }, Size = Size { Width = 79, Height = 323 }, TopLeft = Point { X = 1248, Y = 617 }, BottomRight = Point { X = 1327, Y = 940 } }"
+
+[15:45:38.926] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1248 940
+
+[15:45:39.214] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 910, Y = 632, Width = 68, Height = 285, Top = 632, Bottom = 917, Left = 910, Right = 978, Location = Point { X = 910, Y = 632 }, Size = Size { Width = 68, Height = 285 }, TopLeft = Point { X = 910, Y = 632 }, BottomRight = Point { X = 978, Y = 917 } }"
+
+[15:45:39.215] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 910 917
+
+[15:45:39.513] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 767, Y = 518, Width = 49, Height = 253, Top = 518, Bottom = 771, Left = 767, Right = 816, Location = Point { X = 767, Y = 518 }, Size = Size { Width = 49, Height = 253 }, TopLeft = Point { X = 767, Y = 518 }, BottomRight = Point { X = 816, Y = 771 } }"
+
+[15:45:39.513] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 767 771
+
+[15:45:39.821] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 474, Y = 532, Width = 55, Height = 214, Top = 532, Bottom = 746, Left = 474, Right = 529, Location = Point { X = 474, Y = 532 }, Size = Size { Width = 55, Height = 214 }, TopLeft = Point { X = 474, Y = 532 }, BottomRight = Point { X = 529, Y = 746 } }"
+
+[15:45:39.821] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 474 746
+
+[15:45:40.129] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1337, Y = 379, Width = 42, Height = 183, Top = 379, Bottom = 562, Left = 1337, Right = 1379, Location = Point { X = 1337, Y = 379 }, Size = Size { Width = 42, Height = 183 }, TopLeft = Point { X = 1337, Y = 379 }, BottomRight = Point { X = 1379, Y = 562 } }"
+
+[15:45:40.129] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1337 562
+
+[15:45:40.423] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1268, Y = 495, Width = 61, Height = 290, Top = 495, Bottom = 785, Left = 1268, Right = 1329, Location = Point { X = 1268, Y = 495 }, Size = Size { Width = 61, Height = 290 }, TopLeft = Point { X = 1268, Y = 495 }, BottomRight = Point { X = 1329, Y = 785 } }"
+
+[15:45:40.424] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1268 785
+
+[15:45:40.718] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 597, Y = 701, Width = 75, Height = 258, Top = 701, Bottom = 959, Left = 597, Right = 672, Location = Point { X = 597, Y = 701 }, Size = Size { Width = 75, Height = 258 }, TopLeft = Point { X = 597, Y = 701 }, BottomRight = Point { X = 672, Y = 959 } }"
+
+[15:45:40.718] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 597 959
+
+[15:45:41.011] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 891, Y = 790, Width = 67, Height = 82, Top = 790, Bottom = 872, Left = 891, Right = 958, Location = Point { X = 891, Y = 790 }, Size = Size { Width = 67, Height = 82 }, TopLeft = Point { X = 891, Y = 790 }, BottomRight = Point { X = 958, Y = 872 } }"
+
+[15:45:41.011] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 891 872
+
+[15:45:41.312] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 632, Y = 602, Width = 62, Height = 229, Top = 602, Bottom = 831, Left = 632, Right = 694, Location = Point { X = 632, Y = 602 }, Size = Size { Width = 62, Height = 229 }, TopLeft = Point { X = 632, Y = 602 }, BottomRight = Point { X = 694, Y = 831 } }"
+
+[15:45:41.312] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 632 831
+
+[15:45:41.606] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 708, Y = 594, Width = 60, Height = 222, Top = 594, Bottom = 816, Left = 708, Right = 768, Location = Point { X = 708, Y = 594 }, Size = Size { Width = 60, Height = 222 }, TopLeft = Point { X = 708, Y = 594 }, BottomRight = Point { X = 768, Y = 816 } }"
+
+[15:45:41.606] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 708 816
+
+[15:45:41.908] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1088, Y = 565, Width = 59, Height = 231, Top = 565, Bottom = 796, Left = 1088, Right = 1147, Location = Point { X = 1088, Y = 565 }, Size = Size { Width = 59, Height = 231 }, TopLeft = Point { X = 1088, Y = 565 }, BottomRight = Point { X = 1147, Y = 796 } }"
+
+[15:45:41.909] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1088 796
+
+[15:45:42.203] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1365, Y = 574, Width = 64, Height = 224, Top = 574, Bottom = 798, Left = 1365, Right = 1429, Location = Point { X = 1365, Y = 574 }, Size = Size { Width = 64, Height = 224 }, TopLeft = Point { X = 1365, Y = 574 }, BottomRight = Point { X = 1429, Y = 798 } }"
+
+[15:45:42.204] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1365 798
+
+[15:45:42.502] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1485, Y = 401, Width = 64, Height = 346, Top = 401, Bottom = 747, Left = 1485, Right = 1549, Location = Point { X = 1485, Y = 401 }, Size = Size { Width = 64, Height = 346 }, TopLeft = Point { X = 1485, Y = 401 }, BottomRight = Point { X = 1549, Y = 747 } }"
+
+[15:45:42.502] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1485 747
+
+[15:45:42.799] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 784, Y = 633, Width = 65, Height = 246, Top = 633, Bottom = 879, Left = 784, Right = 849, Location = Point { X = 784, Y = 633 }, Size = Size { Width = 65, Height = 246 }, TopLeft = Point { X = 784, Y = 633 }, BottomRight = Point { X = 849, Y = 879 } }"
+
+[15:45:42.799] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 784 879
+
+[15:45:43.102] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1104, Y = 657, Width = 63, Height = 239, Top = 657, Bottom = 896, Left = 1104, Right = 1167, Location = Point { X = 1104, Y = 657 }, Size = Size { Width = 63, Height = 239 }, TopLeft = Point { X = 1104, Y = 657 }, BottomRight = Point { X = 1167, Y = 896 } }"
+
+[15:45:43.102] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1104 896
+
+[15:45:43.397] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1299, Y = 476, Width = 75, Height = 432, Top = 476, Bottom = 908, Left = 1299, Right = 1374, Location = Point { X = 1299, Y = 476 }, Size = Size { Width = 75, Height = 432 }, TopLeft = Point { X = 1299, Y = 476 }, BottomRight = Point { X = 1374, Y = 908 } }"
+
+[15:45:43.397] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1299 908
+
+[15:45:43.701] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 572, Y = 705, Width = 75, Height = 255, Top = 705, Bottom = 960, Left = 572, Right = 647, Location = Point { X = 572, Y = 705 }, Size = Size { Width = 75, Height = 255 }, TopLeft = Point { X = 572, Y = 705 }, BottomRight = Point { X = 647, Y = 960 } }"
+
+[15:45:43.701] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 572 960
+
+[15:45:43.994] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 530, Y = 605, Width = 62, Height = 232, Top = 605, Bottom = 837, Left = 530, Right = 592, Location = Point { X = 530, Y = 605 }, Size = Size { Width = 62, Height = 232 }, TopLeft = Point { X = 530, Y = 605 }, BottomRight = Point { X = 592, Y = 837 } }"
+
+[15:45:43.994] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 530 837
+
+[15:45:44.294] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1356, Y = 368, Width = 41, Height = 194, Top = 368, Bottom = 562, Left = 1356, Right = 1397, Location = Point { X = 1356, Y = 368 }, Size = Size { Width = 41, Height = 194 }, TopLeft = Point { X = 1356, Y = 368 }, BottomRight = Point { X = 1397, Y = 562 } }"
+
+[15:45:44.294] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1356 562
+
+[15:45:44.588] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1327, Y = 407, Width = 57, Height = 285, Top = 407, Bottom = 692, Left = 1327, Right = 1384, Location = Point { X = 1327, Y = 407 }, Size = Size { Width = 57, Height = 285 }, TopLeft = Point { X = 1327, Y = 407 }, BottomRight = Point { X = 1384, Y = 692 } }"
+
+[15:45:44.588] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1327 692
+
+[15:45:44.892] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 805, Y = 596, Width = 66, Height = 258, Top = 596, Bottom = 854, Left = 805, Right = 871, Location = Point { X = 805, Y = 596 }, Size = Size { Width = 66, Height = 258 }, TopLeft = Point { X = 805, Y = 596 }, BottomRight = Point { X = 871, Y = 854 } }"
+
+[15:45:44.892] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 805 854
+
+[15:45:45.189] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1149, Y = 595, Width = 66, Height = 270, Top = 595, Bottom = 865, Left = 1149, Right = 1215, Location = Point { X = 1149, Y = 595 }, Size = Size { Width = 66, Height = 270 }, TopLeft = Point { X = 1149, Y = 595 }, BottomRight = Point { X = 1215, Y = 865 } }"
+
+[15:45:45.190] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1149 865
+
+[15:45:45.491] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 920, Y = 741, Width = 72, Height = 222, Top = 741, Bottom = 963, Left = 920, Right = 992, Location = Point { X = 920, Y = 741 }, Size = Size { Width = 72, Height = 222 }, TopLeft = Point { X = 920, Y = 741 }, BottomRight = Point { X = 992, Y = 963 } }"
+
+[15:45:45.491] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 920 963
+
+[15:45:45.780] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 760, Y = 684, Width = 73, Height = 250, Top = 684, Bottom = 934, Left = 760, Right = 833, Location = Point { X = 760, Y = 684 }, Size = Size { Width = 73, Height = 250 }, TopLeft = Point { X = 760, Y = 684 }, BottomRight = Point { X = 833, Y = 934 } }"
+
+[15:45:45.780] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 760 934
+
+[15:45:46.086] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1208, Y = 520, Width = 55, Height = 192, Top = 520, Bottom = 712, Left = 1208, Right = 1263, Location = Point { X = 1208, Y = 520 }, Size = Size { Width = 55, Height = 192 }, TopLeft = Point { X = 1208, Y = 520 }, BottomRight = Point { X = 1263, Y = 712 } }"
+
+[15:45:46.086] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1208 712
+
+[15:45:46.382] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1297, Y = 408, Width = 50, Height = 235, Top = 408, Bottom = 643, Left = 1297, Right = 1347, Location = Point { X = 1297, Y = 408 }, Size = Size { Width = 50, Height = 235 }, TopLeft = Point { X = 1297, Y = 408 }, BottomRight = Point { X = 1347, Y = 643 } }"
+
+[15:45:46.383] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1297 643
+
+[15:45:46.680] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 805, Y = 550, Width = 57, Height = 219, Top = 550, Bottom = 769, Left = 805, Right = 862, Location = Point { X = 805, Y = 550 }, Size = Size { Width = 57, Height = 219 }, TopLeft = Point { X = 805, Y = 550 }, BottomRight = Point { X = 862, Y = 769 } }"
+
+[15:45:46.681] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 805 769
+
+[15:45:46.980] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 669, Y = 623, Width = 66, Height = 252, Top = 623, Bottom = 875, Left = 669, Right = 735, Location = Point { X = 669, Y = 623 }, Size = Size { Width = 66, Height = 252 }, TopLeft = Point { X = 669, Y = 623 }, BottomRight = Point { X = 735, Y = 875 } }"
+
+[15:45:46.980] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 669 875
+
+[15:45:47.269] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 880, Y = 742, Width = 72, Height = 231, Top = 742, Bottom = 973, Left = 880, Right = 952, Location = Point { X = 880, Y = 742 }, Size = Size { Width = 72, Height = 231 }, TopLeft = Point { X = 880, Y = 742 }, BottomRight = Point { X = 952, Y = 973 } }"
+
+[15:45:47.269] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 880 973
+
+[15:45:47.576] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1174, Y = 657, Width = 74, Height = 259, Top = 657, Bottom = 916, Left = 1174, Right = 1248, Location = Point { X = 1174, Y = 657 }, Size = Size { Width = 74, Height = 259 }, TopLeft = Point { X = 1174, Y = 657 }, BottomRight = Point { X = 1248, Y = 916 } }"
+
+[15:45:47.577] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1174 916
+
+[15:45:47.878] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1086, Y = 549, Width = 49, Height = 212, Top = 549, Bottom = 761, Left = 1086, Right = 1135, Location = Point { X = 1086, Y = 549 }, Size = Size { Width = 49, Height = 212 }, TopLeft = Point { X = 1086, Y = 549 }, BottomRight = Point { X = 1135, Y = 761 } }"
+
+[15:45:47.878] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1086 761
+
+[15:45:48.179] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1213, Y = 537, Width = 53, Height = 139, Top = 537, Bottom = 676, Left = 1213, Right = 1266, Location = Point { X = 1213, Y = 537 }, Size = Size { Width = 53, Height = 139 }, TopLeft = Point { X = 1213, Y = 537 }, BottomRight = Point { X = 1266, Y = 676 } }"
+
+[15:45:48.179] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1213 676
+
+[15:45:48.482] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 618, Y = 616, Width = 62, Height = 225, Top = 616, Bottom = 841, Left = 618, Right = 680, Location = Point { X = 618, Y = 616 }, Size = Size { Width = 62, Height = 225 }, TopLeft = Point { X = 618, Y = 616 }, BottomRight = Point { X = 680, Y = 841 } }"
+
+[15:45:48.482] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 618 841
+
+[15:45:48.770] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 898, Y = 634, Width = 63, Height = 218, Top = 634, Bottom = 852, Left = 898, Right = 961, Location = Point { X = 898, Y = 634 }, Size = Size { Width = 63, Height = 218 }, TopLeft = Point { X = 898, Y = 634 }, BottomRight = Point { X = 961, Y = 852 } }"
+
+[15:45:48.770] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 898 852
+
+[15:45:49.073] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1096, Y = 544, Width = 65, Height = 308, Top = 544, Bottom = 852, Left = 1096, Right = 1161, Location = Point { X = 1096, Y = 544 }, Size = Size { Width = 65, Height = 308 }, TopLeft = Point { X = 1096, Y = 544 }, BottomRight = Point { X = 1161, Y = 852 } }"
+
+[15:45:49.073] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1096 852
+
+[15:45:49.366] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1099, Y = 572, Width = 62, Height = 288, Top = 572, Bottom = 860, Left = 1099, Right = 1161, Location = Point { X = 1099, Y = 572 }, Size = Size { Width = 62, Height = 288 }, TopLeft = Point { X = 1099, Y = 572 }, BottomRight = Point { X = 1161, Y = 860 } }"
+
+[15:45:49.366] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1099 860
+
+[15:45:49.665] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 767, Y = 564, Width = 67, Height = 321, Top = 564, Bottom = 885, Left = 767, Right = 834, Location = Point { X = 767, Y = 564 }, Size = Size { Width = 67, Height = 321 }, TopLeft = Point { X = 767, Y = 564 }, BottomRight = Point { X = 834, Y = 885 } }"
+
+[15:45:49.665] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 767 885
+
+[15:45:49.960] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 502, Y = 602, Width = 72, Height = 312, Top = 602, Bottom = 914, Left = 502, Right = 574, Location = Point { X = 502, Y = 602 }, Size = Size { Width = 72, Height = 312 }, TopLeft = Point { X = 502, Y = 602 }, BottomRight = Point { X = 574, Y = 914 } }"
+
+[15:45:49.960] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 502 914
+
+[15:45:50.260] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 755, Y = 549, Width = 65, Height = 300, Top = 549, Bottom = 849, Left = 755, Right = 820, Location = Point { X = 755, Y = 549 }, Size = Size { Width = 65, Height = 300 }, TopLeft = Point { X = 755, Y = 549 }, BottomRight = Point { X = 820, Y = 849 } }"
+
+[15:45:50.260] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 755 849
+
+[15:45:50.474] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+超时或视野内没有可拾取物品，结束扫描
+
+[15:45:50.490] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+自动战斗执行完成
+
+[15:45:51.492] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "3": "地图追踪"
+
+[15:45:51.492] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+检查委托描述是否包含 : "消灭所有"
+
+[15:45:51.837] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果: "摧毁丘丘人哨塔0/2"，等待确认...
+
+[15:45:52.084] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果稳定: "摧毁丘丘人哨塔0/2"
+
+[15:45:52.084] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+步骤 desc 不匹配，跳过步骤。识别："摧毁丘丘人哨塔0/2", 期望包含："消灭所有"
+
+[15:45:53.094] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "4": "自动战斗"
+
+[15:45:53.094] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+检查委托描述是否包含 : "消灭所有"
+
+[15:45:53.445] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果: "摧毁丘丘人哨塔0/2"，等待确认...
+
+[15:45:53.692] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果稳定: "摧毁丘丘人哨塔0/2"
+
+[15:45:53.692] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+步骤 desc 不匹配，跳过步骤。识别："摧毁丘丘人哨塔0/2", 期望包含："消灭所有"
+
+[15:45:54.695] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+Basic委托流程执行完成: "丘丘人的一小步"
+
+[15:45:56.317] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:45:57.255] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:45:58.212] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "丘丘人的一小步"，检测完成状态
+
+[15:45:59.173] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "丘丘人的一小步" 状态已更新为 "已完成"，UID: "100000001"
+
+[15:45:59.174] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托执行成功：丘丘人的一小步
+
+[15:45:59.177] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行委托：攀高危险 | 蒙德/苍风高地 | Basic | 第 1/2 次
+
+[15:45:59.178] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+从脚本路径 "process\蒙德\Basic\攀高危险\苍风高地-1/_path.json" 获取到目标坐标: (-1099, 1843)
+
+[15:45:59.178] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+匹配到流程：蒙德/苍风高地-1/攀高危险
+
+[15:45:59.178] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+流程匹配详情: "process/蒙德/Basic/攀高危险/苍风高地-1/process.json" (距离: 12)
+
+[15:45:59.178] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始追踪委托: "攀高危险"
+
+[15:46:00.807] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:46:00.827] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:46:00.851] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "攀高危险" 在位置 1
+
+[15:46:07.930] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "攀高危险" 未配置战斗队伍，跳过切换队伍
+
+[15:46:07.931] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "1": "地图追踪"
+
+[15:46:07.931] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "_path.json"
+
+[15:46:07.931] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/Basic/攀高危险/苍风高地-1/_path.json"
+
+[15:46:09.015] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："蒙德 / 苍风高地 / 清泉镇 - 传送锚点"
+
+[15:46:10.830] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："蒙德"
+
+[15:46:14.040] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:46:14.639] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-918.7","1797.5")
+
+[15:46:16.139] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:16.209] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-945.1","1808.5")
+
+[15:46:22.517] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:22.588] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-966.8","1831.3")
+
+[15:46:26.468] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:26.546] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-982.1","1833.4")
+
+[15:46:29.074] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:29.162] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-996.3","1835.8")
+
+[15:46:31.153] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:31.218] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1014.1","1868.9")
+
+[15:46:35.407] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:35.498] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1027.6","1868.2")
+
+[15:46:37.303] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:37.405] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1054.5","1863.0")
+
+[15:46:40.677] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:40.749] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1068.0","1860.2")
+
+[15:46:42.300] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:42.383] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1079.0","1852.5")
+
+[15:46:45.230] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:45.300] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1086.3","1849.5")
+
+[15:46:47.500] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:47.586] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1099.4","1843.0")
+
+[15:46:49.390] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:46:49.391] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[15:46:50.405] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "2": "自动战斗"
+
+[15:46:50.406] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行自动战斗，策略: "根据队伍自动选择"
+
+[15:46:50.409] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:46:50.411] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:46:50.447] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[15:46:50.447] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[15:46:53.927] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.7 秒
+
+[15:46:54.395] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[15:46:57.343] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:46:58.703] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗过程检测到游泳，前往七天神像重试
+
+[15:46:59.288] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+将传送至 "须弥" "道成林" 七天神像
+
+[15:46:59.511] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："须弥 / 道成林 / 化城郭 - 七天神像「七天神像-草」"
+
+[15:47:01.408] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："须弥"
+
+[15:47:06.333] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:47:11.337] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+血量恢复完成。【设置】-【七天神像设置】可以修改回血相关配置。
+
+[15:47:11.339] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+["processor:自动战斗"] "执行 自动战斗 步骤" 失败: "战斗过程检测到游泳，前往七天神像重试"
+
+[15:47:11.339] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+["processor:自动战斗"] "执行 自动战斗 步骤" 堆栈:
+"Error: 战斗过程检测到游泳，前往七天神像重试
+    at HostDelegate.<anonymous> (<anonymous>)
+    at V8ScriptEngine [internal]:1:896"
+
+[15:47:12.342] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "3": "地图追踪"
+
+[15:47:12.342] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+检查委托描述是否包含 : "丘丘人哨塔"
+
+[15:47:12.708] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果: "摧毁丘丘人哨塔0/2"，等待确认...
+
+[15:47:12.979] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果稳定: "摧毁丘丘人哨塔0/2"
+
+[15:47:12.979] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "二次战斗寻路.json"
+
+[15:47:12.979] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/Basic/攀高危险/苍风高地-1/二次战斗寻路.json"
+
+[15:47:13.268] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1101.2","1861.4")
+
+[15:47:13.897] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35284.418,20060.637）->（34970.40234375,20853.2265625）=852.528282909013，重试
+
+[15:47:14.212] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35282.83,20062.06）->（34970.40234375,20853.2265625）=850.6194995822813，重试
+
+[15:47:14.217] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+重置到上次正确识别的坐标 (35502,20590.117)
+
+[15:47:15.042] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35322,20106）->（34970.40234375,20853.2265625）=825.8138092730464，重试
+
+[15:47:15.358] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35294.984,20078.379）->（34970.40234375,20853.2265625）=840.084748942923，重试
+
+[15:47:15.364] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+重置到上次正确识别的坐标 (35502,20590.117)
+
+[15:47:16.190] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35321.113,20115.215）->（34970.40234375,20853.2265625）=817.1043132271778，重试
+
+[15:47:16.504] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35288.918,20079.44）->（34970.40234375,20853.2265625）=836.7787604881346，重试
+
+[15:47:16.510] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+重置到上次正确识别的坐标 (35502,20590.117)
+
+[15:47:17.336] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35317.746,20115.29）->（34970.40234375,20853.2265625）=815.5975935290102，重试
+
+[15:47:17.651] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35317.754,20115.264）->（34970.40234375,20853.2265625）=815.623893661041，重试
+
+[15:47:17.657] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+重置到上次正确识别的坐标 (35502,20590.117)
+
+[15:47:18.482] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35317.81,20115.363）->（34970.40234375,20853.2265625）=815.5570638257504，重试
+
+[15:47:18.798] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35317.75,20115.297）->（34970.40234375,20853.2265625）=815.5921885331026，重试
+
+[15:47:18.803] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+重置到上次正确识别的坐标 (35502,20590.117)
+
+[15:47:19.377] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+距离过远（35315.07,20116.254）->（34970.40234375,20853.2265625）=813.5875519834553，重试多次后仍然失败，放弃此路径点！
+
+[15:47:19.378] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[15:47:20.385] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "4": "自动战斗"
+
+[15:47:20.385] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+检查委托描述是否包含 : "丘丘人哨塔"
+
+[15:47:20.762] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果: "摧毁丘丘人哨塔0/2"，等待确认...
+
+[15:47:21.014] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果稳定: "摧毁丘丘人哨塔0/2"
+
+[15:47:21.015] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行自动战斗，策略: "根据队伍自动选择"
+
+[15:47:21.019] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:47:21.026] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:47:21.076] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[15:47:21.077] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[15:47:25.645] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+当前所有编号边缘均为白色（背景过白），通过内部黑色像素识别出战编号为2，存在黑色数字的角色编号有3个，总角色数量4
+
+[15:47:27.279] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.5 秒
+
+[15:47:27.761] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9 秒
+
+[15:47:29.158] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到复苏界面，存在角色被击败，前往七天神像复活
+
+[15:47:30.264] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+将传送至 "须弥" "道成林" 七天神像
+
+[15:47:30.487] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："须弥 / 道成林 / 化城郭 - 七天神像「七天神像-草」"
+
+[15:47:33.656] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:47:38.658] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+血量恢复完成。【设置】-【七天神像设置】可以修改回血相关配置。
+
+[15:47:38.660] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+["processor:自动战斗"] "执行 自动战斗 步骤" 失败: "检测到复苏界面，存在角色被击败，前往七天神像复活"
+
+[15:47:38.660] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+["processor:自动战斗"] "执行 自动战斗 步骤" 堆栈:
+"Error: 检测到复苏界面，存在角色被击败，前往七天神像复活
+    at HostDelegate.<anonymous> (<anonymous>)
+    at V8ScriptEngine [internal]:1:896"
+
+[15:47:39.662] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "5": "摧毁哨塔" - "尝试寻找并摧毁可能遗漏的哨塔"
+
+[15:47:39.663] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+检查委托描述是否包含 : "丘丘人哨塔"
+
+[15:47:40.034] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果: "摧毁丘丘人哨塔0/2"，等待确认...
+
+[15:47:40.298] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果稳定: "摧毁丘丘人哨塔0/2"
+
+[15:47:40.298] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行摧毁哨塔步骤，寻路方式: "图标寻路"
+
+[15:47:40.367] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始处理第 1 个哨塔
+
+[15:47:43.182] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4323m
+
+[15:47:43.826] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4321m
+
+[15:47:44.738] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4317m
+
+[15:47:45.652] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4313m
+
+[15:47:46.290] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4310m
+
+[15:47:46.937] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4309m
+
+[15:47:47.580] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4309m
+
+[15:47:48.230] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4309m
+
+[15:47:48.878] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4309m
+
+[15:47:49.523] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4306m
+
+[15:47:50.181] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: "1303"，连续失败次数: 1/5
+
+[15:47:50.508] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4302m
+
+[15:47:51.149] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4301m
+
+[15:47:51.785] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4298m
+
+[15:47:52.438] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4295m
+
+[15:47:53.088] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4293m
+
+[15:47:53.730] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4291m
+
+[15:47:54.387] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4289m
+
+[15:47:55.043] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4287m
+
+[15:47:55.696] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4285m
+
+[15:47:56.337] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4283m
+
+[15:47:56.981] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4281m
+
+[15:47:57.614] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: ""，连续失败次数: 1/5
+
+[15:47:57.937] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 281m
+
+[15:47:58.834] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: ""，连续失败次数: 1/5
+
+[15:47:59.155] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: "428"，连续失败次数: 2/5
+
+[15:47:59.487] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: "12"，连续失败次数: 3/5
+
+[15:47:59.814] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: ""，连续失败次数: 4/5
+
+[15:48:00.137] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: ""，连续失败次数: 5/5
+
+[15:48:00.137] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+连续未识别到距离文字，判断当前图标不是哨塔，结束摧毁哨塔步骤
+
+[15:48:01.143] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+Basic委托流程执行完成: "攀高危险"
+
+[15:48:02.738] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:48:03.665] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:48:03.684] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "攀高危险"，检测完成状态
+
+[15:48:04.641] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "攀高危险" 执行后检查未完成（第 1/2 次）
+
+[15:48:05.651] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行委托：攀高危险 | 蒙德/苍风高地 | Basic | 第 2/2 次
+
+[15:48:05.662] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+从脚本路径 "process\蒙德\Basic\攀高危险\苍风高地-1/_path.json" 获取到目标坐标: (-1099, 1843)
+
+[15:48:05.662] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+匹配到流程：蒙德/苍风高地-1/攀高危险
+
+[15:48:05.662] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+流程匹配详情: "process/蒙德/Basic/攀高危险/苍风高地-1/process.json" (距离: 12)
+
+[15:48:05.663] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始追踪委托: "攀高危险"
+
+[15:48:07.304] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:48:07.328] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:48:07.349] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "攀高危险" 在位置 1
+
+[15:48:14.431] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "攀高危险" 未配置战斗队伍，跳过切换队伍
+
+[15:48:14.431] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "1": "地图追踪"
+
+[15:48:14.431] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "_path.json"
+
+[15:48:14.431] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/Basic/攀高危险/苍风高地-1/_path.json"
+
+[15:48:15.536] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："蒙德 / 苍风高地 / 清泉镇 - 传送锚点"
+
+[15:48:17.391] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："蒙德"
+
+[15:48:20.903] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:48:21.501] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-918.7","1797.5")
+
+[15:48:22.993] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:48:23.090] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-945.1","1808.5")
+
+[15:48:30.858] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:48:30.954] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-966.8","1831.3")
+
+[15:48:36.466] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:48:36.538] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-982.1","1833.4")
+
+[15:48:40.075] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:48:40.161] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-996.3","1835.8")
+
+[15:48:42.726] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:48:42.817] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1014.1","1868.9")
+
+[15:48:48.205] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:48:48.281] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1027.6","1868.2")
+
+[15:48:50.965] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:48:51.051] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1054.5","1863.0")
+
+[15:48:54.849] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:48:54.953] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1068.0","1860.2")
+
+[15:48:56.994] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:48:57.087] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1079.0","1852.5")
+
+[15:49:00.203] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:49:00.288] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1086.3","1849.5")
+
+[15:49:02.481] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:49:02.568] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1099.4","1843.0")
+
+[15:49:04.930] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:49:04.931] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[15:49:05.944] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "2": "自动战斗"
+
+[15:49:05.945] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行自动战斗，策略: "根据队伍自动选择"
+
+[15:49:05.947] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:49:05.953] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:49:06.041] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+无法识别第3位角色，置信度0.7，结果：Yelan。请重新阅读 BetterGI 文档中的《快速上手》！
+
+[15:49:06.047] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+OCR识别第3位角色，结果""，视为未知角色
+
+[15:49:06.051] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,未知角色,云堇"
+
+[15:49:06.051] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未完整匹配到当前队伍，使用匹配度最高的队伍："全配队通用（日常向）"
+
+[15:49:09.595] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:49:19.128] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:49:19.537] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow108,79,50;white109,77,49
+
+[15:49:22.773] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:49:24.230] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:5.1 秒
+
+[15:49:32.073] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:49:32.481] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow107,75,49;white100,66,42
+
+[15:49:35.721] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:49:45.206] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:49:45.613] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow88,59,42;white73,44,30
+
+[15:49:48.853] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:49:50.306] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:5.2 秒
+
+[15:49:58.141] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:49:58.550] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow103,68,48;white91,59,42
+
+[15:50:01.784] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:50:11.248] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:50:11.657] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow106,70,51;white102,71,53
+
+[15:50:14.943] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:50:16.396] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:5.2 秒
+
+[15:50:24.210] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:50:24.619] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow108,78,63;white115,83,68
+
+[15:50:27.884] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:50:29.583] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:17.9 秒
+
+[15:50:37.409] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:50:37.823] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow47,118,60;white53,128,66
+
+[15:50:41.064] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:50:42.540] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:5.1 秒
+
+[15:50:50.361] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:50:50.769] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow72,157,95;white77,170,110
+
+[15:50:54.025] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:51:03.205] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:51:03.613] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+未识别到战斗结束: yellow75,105,102;white46,114,61
+
+[15:51:06.322] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗超时结束
+
+[15:51:06.324] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:51:07.130] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1186, Y = 358, Width = 15, Height = 59, Top = 358, Bottom = 417, Left = 1186, Right = 1201, Location = Point { X = 1186, Y = 358 }, Size = Size { Width = 15, Height = 59 }, TopLeft = Point { X = 1186, Y = 358 }, BottomRight = Point { X = 1201, Y = 417 } }"
+
+[15:51:07.130] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1186 417
+
+[15:51:07.442] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1284, Y = 352, Width = 13, Height = 73, Top = 352, Bottom = 425, Left = 1284, Right = 1297, Location = Point { X = 1284, Y = 352 }, Size = Size { Width = 13, Height = 73 }, TopLeft = Point { X = 1284, Y = 352 }, BottomRight = Point { X = 1297, Y = 425 } }"
+
+[15:51:07.443] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1284 425
+
+[15:51:07.750] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1206, Y = 342, Width = 13, Height = 77, Top = 342, Bottom = 419, Left = 1206, Right = 1219, Location = Point { X = 1206, Y = 342 }, Size = Size { Width = 13, Height = 77 }, TopLeft = Point { X = 1206, Y = 342 }, BottomRight = Point { X = 1219, Y = 419 } }"
+
+[15:51:07.750] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1206 419
+
+[15:51:08.049] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1122, Y = 337, Width = 13, Height = 80, Top = 337, Bottom = 417, Left = 1122, Right = 1135, Location = Point { X = 1122, Y = 337 }, Size = Size { Width = 13, Height = 80 }, TopLeft = Point { X = 1122, Y = 337 }, BottomRight = Point { X = 1135, Y = 417 } }"
+
+[15:51:08.050] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1122 417
+
+[15:51:08.343] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1032, Y = 335, Width = 14, Height = 81, Top = 335, Bottom = 416, Left = 1032, Right = 1046, Location = Point { X = 1032, Y = 335 }, Size = Size { Width = 14, Height = 81 }, TopLeft = Point { X = 1032, Y = 335 }, BottomRight = Point { X = 1046, Y = 416 } }"
+
+[15:51:08.343] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1032 416
+
+[15:51:08.663] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 972, Y = 336, Width = 15, Height = 83, Top = 336, Bottom = 419, Left = 972, Right = 987, Location = Point { X = 972, Y = 336 }, Size = Size { Width = 15, Height = 83 }, TopLeft = Point { X = 972, Y = 336 }, BottomRight = Point { X = 987, Y = 419 } }"
+
+[15:51:08.663] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 972 419
+
+[15:51:08.963] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1169, Y = 311, Width = 16, Height = 115, Top = 311, Bottom = 426, Left = 1169, Right = 1185, Location = Point { X = 1169, Y = 311 }, Size = Size { Width = 16, Height = 115 }, TopLeft = Point { X = 1169, Y = 311 }, BottomRight = Point { X = 1185, Y = 426 } }"
+
+[15:51:08.963] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1169 426
+
+[15:51:09.259] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1147, Y = 361, Width = 18, Height = 108, Top = 361, Bottom = 469, Left = 1147, Right = 1165, Location = Point { X = 1147, Y = 361 }, Size = Size { Width = 18, Height = 108 }, TopLeft = Point { X = 1147, Y = 361 }, BottomRight = Point { X = 1165, Y = 469 } }"
+
+[15:51:09.259] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1147 469
+
+[15:51:09.556] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 819, Y = 420, Width = 17, Height = 101, Top = 420, Bottom = 521, Left = 819, Right = 836, Location = Point { X = 819, Y = 420 }, Size = Size { Width = 17, Height = 101 }, TopLeft = Point { X = 819, Y = 420 }, BottomRight = Point { X = 836, Y = 521 } }"
+
+[15:51:09.556] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 819 521
+
+[15:51:09.859] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1015, Y = 437, Width = 19, Height = 127, Top = 437, Bottom = 564, Left = 1015, Right = 1034, Location = Point { X = 1015, Y = 437 }, Size = Size { Width = 19, Height = 127 }, TopLeft = Point { X = 1015, Y = 437 }, BottomRight = Point { X = 1034, Y = 564 } }"
+
+[15:51:09.859] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1015 564
+
+[15:51:10.166] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1022, Y = 483, Width = 15, Height = 104, Top = 483, Bottom = 587, Left = 1022, Right = 1037, Location = Point { X = 1022, Y = 483 }, Size = Size { Width = 15, Height = 104 }, TopLeft = Point { X = 1022, Y = 483 }, BottomRight = Point { X = 1037, Y = 587 } }"
+
+[15:51:10.166] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1022 587
+
+[15:51:10.469] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 806, Y = 488, Width = 20, Height = 127, Top = 488, Bottom = 615, Left = 806, Right = 826, Location = Point { X = 806, Y = 488 }, Size = Size { Width = 20, Height = 127 }, TopLeft = Point { X = 806, Y = 488 }, BottomRight = Point { X = 826, Y = 615 } }"
+
+[15:51:10.469] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 806 615
+
+[15:51:10.779] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 833, Y = 499, Width = 23, Height = 137, Top = 499, Bottom = 636, Left = 833, Right = 856, Location = Point { X = 833, Y = 499 }, Size = Size { Width = 23, Height = 137 }, TopLeft = Point { X = 833, Y = 499 }, BottomRight = Point { X = 856, Y = 636 } }"
+
+[15:51:10.779] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 833 636
+
+[15:51:11.080] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1338, Y = 512, Width = 20, Height = 144, Top = 512, Bottom = 656, Left = 1338, Right = 1358, Location = Point { X = 1338, Y = 512 }, Size = Size { Width = 20, Height = 144 }, TopLeft = Point { X = 1338, Y = 512 }, BottomRight = Point { X = 1358, Y = 656 } }"
+
+[15:51:11.080] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1338 656
+
+[15:51:11.391] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1270, Y = 487, Width = 37, Height = 193, Top = 487, Bottom = 680, Left = 1270, Right = 1307, Location = Point { X = 1270, Y = 487 }, Size = Size { Width = 37, Height = 193 }, TopLeft = Point { X = 1270, Y = 487 }, BottomRight = Point { X = 1307, Y = 680 } }"
+
+[15:51:11.391] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1270 680
+
+[15:51:11.697] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 859, Y = 528, Width = 32, Height = 170, Top = 528, Bottom = 698, Left = 859, Right = 891, Location = Point { X = 859, Y = 528 }, Size = Size { Width = 32, Height = 170 }, TopLeft = Point { X = 859, Y = 528 }, BottomRight = Point { X = 891, Y = 698 } }"
+
+[15:51:11.697] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 859 698
+
+[15:51:11.992] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 753, Y = 505, Width = 42, Height = 214, Top = 505, Bottom = 719, Left = 753, Right = 795, Location = Point { X = 753, Y = 505 }, Size = Size { Width = 42, Height = 214 }, TopLeft = Point { X = 753, Y = 505 }, BottomRight = Point { X = 795, Y = 719 } }"
+
+[15:51:11.993] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 753 719
+
+[15:51:12.297] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 855, Y = 508, Width = 44, Height = 236, Top = 508, Bottom = 744, Left = 855, Right = 899, Location = Point { X = 855, Y = 508 }, Size = Size { Width = 44, Height = 236 }, TopLeft = Point { X = 855, Y = 508 }, BottomRight = Point { X = 899, Y = 744 } }"
+
+[15:51:12.297] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 855 744
+
+[15:51:12.598] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1018, Y = 568, Width = 51, Height = 258, Top = 568, Bottom = 826, Left = 1018, Right = 1069, Location = Point { X = 1018, Y = 568 }, Size = Size { Width = 51, Height = 258 }, TopLeft = Point { X = 1018, Y = 568 }, BottomRight = Point { X = 1069, Y = 826 } }"
+
+[15:51:12.598] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1018 826
+
+[15:51:12.901] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1107, Y = 602, Width = 53, Height = 282, Top = 602, Bottom = 884, Left = 1107, Right = 1160, Location = Point { X = 1107, Y = 602 }, Size = Size { Width = 53, Height = 282 }, TopLeft = Point { X = 1107, Y = 602 }, BottomRight = Point { X = 1160, Y = 884 } }"
+
+[15:51:12.901] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1107 884
+
+[15:51:13.193] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 863, Y = 554, Width = 56, Height = 296, Top = 554, Bottom = 850, Left = 863, Right = 919, Location = Point { X = 863, Y = 554 }, Size = Size { Width = 56, Height = 296 }, TopLeft = Point { X = 863, Y = 554 }, BottomRight = Point { X = 919, Y = 850 } }"
+
+[15:51:13.193] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 863 850
+
+[15:51:13.492] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 663, Y = 508, Width = 57, Height = 305, Top = 508, Bottom = 813, Left = 663, Right = 720, Location = Point { X = 663, Y = 508 }, Size = Size { Width = 57, Height = 305 }, TopLeft = Point { X = 663, Y = 508 }, BottomRight = Point { X = 720, Y = 813 } }"
+
+[15:51:13.492] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 663 813
+
+[15:51:13.797] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 662, Y = 508, Width = 58, Height = 306, Top = 508, Bottom = 814, Left = 662, Right = 720, Location = Point { X = 662, Y = 508 }, Size = Size { Width = 58, Height = 306 }, TopLeft = Point { X = 662, Y = 508 }, BottomRight = Point { X = 720, Y = 814 } }"
+
+[15:51:13.797] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 662 814
+
+[15:51:14.095] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 861, Y = 551, Width = 60, Height = 305, Top = 551, Bottom = 856, Left = 861, Right = 921, Location = Point { X = 861, Y = 551 }, Size = Size { Width = 60, Height = 305 }, TopLeft = Point { X = 861, Y = 551 }, BottomRight = Point { X = 921, Y = 856 } }"
+
+[15:51:14.095] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 861 856
+
+[15:51:14.389] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1016, Y = 573, Width = 57, Height = 313, Top = 573, Bottom = 886, Left = 1016, Right = 1073, Location = Point { X = 1016, Y = 573 }, Size = Size { Width = 57, Height = 313 }, TopLeft = Point { X = 1016, Y = 573 }, BottomRight = Point { X = 1073, Y = 886 } }"
+
+[15:51:14.389] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1016 886
+
+[15:51:14.686] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1022, Y = 568, Width = 57, Height = 323, Top = 568, Bottom = 891, Left = 1022, Right = 1079, Location = Point { X = 1022, Y = 568 }, Size = Size { Width = 57, Height = 323 }, TopLeft = Point { X = 1022, Y = 568 }, BottomRight = Point { X = 1079, Y = 891 } }"
+
+[15:51:14.686] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1022 891
+
+[15:51:14.991] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 754, Y = 537, Width = 59, Height = 302, Top = 537, Bottom = 839, Left = 754, Right = 813, Location = Point { X = 754, Y = 537 }, Size = Size { Width = 59, Height = 302 }, TopLeft = Point { X = 754, Y = 537 }, BottomRight = Point { X = 813, Y = 839 } }"
+
+[15:51:14.991] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 754 839
+
+[15:51:15.294] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1147, Y = 553, Width = 40, Height = 225, Top = 553, Bottom = 778, Left = 1147, Right = 1187, Location = Point { X = 1147, Y = 553 }, Size = Size { Width = 40, Height = 225 }, TopLeft = Point { X = 1147, Y = 553 }, BottomRight = Point { X = 1187, Y = 778 } }"
+
+[15:51:15.294] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1147 778
+
+[15:51:15.596] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 690, Y = 525, Width = 58, Height = 315, Top = 525, Bottom = 840, Left = 690, Right = 748, Location = Point { X = 690, Y = 525 }, Size = Size { Width = 58, Height = 315 }, TopLeft = Point { X = 690, Y = 525 }, BottomRight = Point { X = 748, Y = 840 } }"
+
+[15:51:15.596] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 690 840
+
+[15:51:15.891] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1107, Y = 548, Width = 35, Height = 221, Top = 548, Bottom = 769, Left = 1107, Right = 1142, Location = Point { X = 1107, Y = 548 }, Size = Size { Width = 35, Height = 221 }, TopLeft = Point { X = 1107, Y = 548 }, BottomRight = Point { X = 1142, Y = 769 } }"
+
+[15:51:15.891] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1107 769
+
+[15:51:16.188] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 619, Y = 517, Width = 62, Height = 329, Top = 517, Bottom = 846, Left = 619, Right = 681, Location = Point { X = 619, Y = 517 }, Size = Size { Width = 62, Height = 329 }, TopLeft = Point { X = 619, Y = 517 }, BottomRight = Point { X = 681, Y = 846 } }"
+
+[15:51:16.188] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 619 846
+
+[15:51:16.479] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1157, Y = 601, Width = 45, Height = 237, Top = 601, Bottom = 838, Left = 1157, Right = 1202, Location = Point { X = 1157, Y = 601 }, Size = Size { Width = 45, Height = 237 }, TopLeft = Point { X = 1157, Y = 601 }, BottomRight = Point { X = 1202, Y = 838 } }"
+
+[15:51:16.479] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1157 838
+
+[15:51:16.776] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1270, Y = 615, Width = 49, Height = 253, Top = 615, Bottom = 868, Left = 1270, Right = 1319, Location = Point { X = 1270, Y = 615 }, Size = Size { Width = 49, Height = 253 }, TopLeft = Point { X = 1270, Y = 615 }, BottomRight = Point { X = 1319, Y = 868 } }"
+
+[15:51:16.777] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1270 868
+
+[15:51:17.073] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1026, Y = 587, Width = 45, Height = 247, Top = 587, Bottom = 834, Left = 1026, Right = 1071, Location = Point { X = 1026, Y = 587 }, Size = Size { Width = 45, Height = 247 }, TopLeft = Point { X = 1026, Y = 587 }, BottomRight = Point { X = 1071, Y = 834 } }"
+
+[15:51:17.073] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1026 834
+
+[15:51:17.386] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 870, Y = 549, Width = 46, Height = 366, Top = 549, Bottom = 915, Left = 870, Right = 916, Location = Point { X = 870, Y = 549 }, Size = Size { Width = 46, Height = 366 }, TopLeft = Point { X = 870, Y = 549 }, BottomRight = Point { X = 916, Y = 915 } }"
+
+[15:51:17.386] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 870 915
+
+[15:51:17.686] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 634, Y = 520, Width = 32, Height = 160, Top = 520, Bottom = 680, Left = 634, Right = 666, Location = Point { X = 634, Y = 520 }, Size = Size { Width = 32, Height = 160 }, TopLeft = Point { X = 634, Y = 520 }, BottomRight = Point { X = 666, Y = 680 } }"
+
+[15:51:17.686] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 634 680
+
+[15:51:17.972] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 561, Y = 611, Width = 39, Height = 224, Top = 611, Bottom = 835, Left = 561, Right = 600, Location = Point { X = 561, Y = 611 }, Size = Size { Width = 39, Height = 224 }, TopLeft = Point { X = 561, Y = 611 }, BottomRight = Point { X = 600, Y = 835 } }"
+
+[15:51:17.972] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 561 835
+
+[15:51:18.272] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 738, Y = 595, Width = 41, Height = 218, Top = 595, Bottom = 813, Left = 738, Right = 779, Location = Point { X = 738, Y = 595 }, Size = Size { Width = 41, Height = 218 }, TopLeft = Point { X = 738, Y = 595 }, BottomRight = Point { X = 779, Y = 813 } }"
+
+[15:51:18.272] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 738 813
+
+[15:51:18.570] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1028, Y = 545, Width = 46, Height = 269, Top = 545, Bottom = 814, Left = 1028, Right = 1074, Location = Point { X = 1028, Y = 545 }, Size = Size { Width = 46, Height = 269 }, TopLeft = Point { X = 1028, Y = 545 }, BottomRight = Point { X = 1074, Y = 814 } }"
+
+[15:51:18.570] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1028 814
+
+[15:51:18.884] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1179, Y = 612, Width = 47, Height = 230, Top = 612, Bottom = 842, Left = 1179, Right = 1226, Location = Point { X = 1179, Y = 612 }, Size = Size { Width = 47, Height = 230 }, TopLeft = Point { X = 1179, Y = 612 }, BottomRight = Point { X = 1226, Y = 842 } }"
+
+[15:51:18.884] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1179 842
+
+[15:51:19.187] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 923, Y = 571, Width = 50, Height = 256, Top = 571, Bottom = 827, Left = 923, Right = 973, Location = Point { X = 923, Y = 571 }, Size = Size { Width = 50, Height = 256 }, TopLeft = Point { X = 923, Y = 571 }, BottomRight = Point { X = 973, Y = 827 } }"
+
+[15:51:19.187] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 923 827
+
+[15:51:19.497] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 700, Y = 594, Width = 45, Height = 242, Top = 594, Bottom = 836, Left = 700, Right = 745, Location = Point { X = 700, Y = 594 }, Size = Size { Width = 45, Height = 242 }, TopLeft = Point { X = 700, Y = 594 }, BottomRight = Point { X = 745, Y = 836 } }"
+
+[15:51:19.497] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 700 836
+
+[15:51:19.790] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 696, Y = 597, Width = 41, Height = 219, Top = 597, Bottom = 816, Left = 696, Right = 737, Location = Point { X = 696, Y = 597 }, Size = Size { Width = 41, Height = 219 }, TopLeft = Point { X = 696, Y = 597 }, BottomRight = Point { X = 737, Y = 816 } }"
+
+[15:51:19.790] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 696 816
+
+[15:51:20.096] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 960, Y = 577, Width = 49, Height = 258, Top = 577, Bottom = 835, Left = 960, Right = 1009, Location = Point { X = 960, Y = 577 }, Size = Size { Width = 49, Height = 258 }, TopLeft = Point { X = 960, Y = 577 }, BottomRight = Point { X = 1009, Y = 835 } }"
+
+[15:51:20.096] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 960 835
+
+[15:51:20.389] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1182, Y = 611, Width = 54, Height = 247, Top = 611, Bottom = 858, Left = 1182, Right = 1236, Location = Point { X = 1182, Y = 611 }, Size = Size { Width = 54, Height = 247 }, TopLeft = Point { X = 1182, Y = 611 }, BottomRight = Point { X = 1236, Y = 858 } }"
+
+[15:51:20.389] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1182 858
+
+[15:51:20.689] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1191, Y = 632, Width = 52, Height = 230, Top = 632, Bottom = 862, Left = 1191, Right = 1243, Location = Point { X = 1191, Y = 632 }, Size = Size { Width = 52, Height = 230 }, TopLeft = Point { X = 1191, Y = 632 }, BottomRight = Point { X = 1243, Y = 862 } }"
+
+[15:51:20.689] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1191 862
+
+[15:51:20.996] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 929, Y = 581, Width = 51, Height = 248, Top = 581, Bottom = 829, Left = 929, Right = 980, Location = Point { X = 929, Y = 581 }, Size = Size { Width = 51, Height = 248 }, TopLeft = Point { X = 929, Y = 581 }, BottomRight = Point { X = 980, Y = 829 } }"
+
+[15:51:20.996] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 929 829
+
+[15:51:21.298] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 683, Y = 589, Width = 49, Height = 256, Top = 589, Bottom = 845, Left = 683, Right = 732, Location = Point { X = 683, Y = 589 }, Size = Size { Width = 49, Height = 256 }, TopLeft = Point { X = 683, Y = 589 }, BottomRight = Point { X = 732, Y = 845 } }"
+
+[15:51:21.299] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 683 845
+
+[15:51:21.505] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+超时或视野内没有可拾取物品，结束扫描
+
+[15:51:21.523] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+自动战斗执行完成
+
+[15:51:22.531] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "3": "地图追踪"
+
+[15:51:22.531] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+检查委托描述是否包含 : "丘丘人哨塔"
+
+[15:51:22.909] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+第一行仍为委托名称，使用第二行描述: "摧毁丘丘人哨塔1/2"
+
+[15:51:22.909] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果: "摧毁丘丘人哨塔1/2"，等待确认...
+
+[15:51:23.170] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+第一行仍为委托名称，使用第二行描述: "摧毁丘丘人哨塔1/2"
+
+[15:51:23.171] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果稳定: "摧毁丘丘人哨塔1/2"
+
+[15:51:23.171] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "二次战斗寻路.json"
+
+[15:51:23.171] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/Basic/攀高危险/苍风高地-1/二次战斗寻路.json"
+
+[15:51:23.450] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1101.2","1861.4")
+
+[15:51:25.591] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:51:25.592] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[15:51:26.596] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "4": "自动战斗"
+
+[15:51:26.596] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+检查委托描述是否包含 : "丘丘人哨塔"
+
+[15:51:26.959] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+第一行仍为委托名称，使用第二行描述: "摧毁丘丘人哨塔1/2"
+
+[15:51:26.960] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果: "摧毁丘丘人哨塔1/2"，等待确认...
+
+[15:51:27.249] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+第一行仍为委托名称，使用第二行描述: "摧毁丘丘人哨塔1/2"
+
+[15:51:27.249] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果稳定: "摧毁丘丘人哨塔1/2"
+
+[15:51:27.250] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行自动战斗，策略: "根据队伍自动选择"
+
+[15:51:27.253] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:51:27.258] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:51:27.301] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[15:51:27.301] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[15:51:30.417] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到复苏界面，存在角色被击败，前往七天神像复活
+
+[15:51:31.608] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+将传送至 "须弥" "道成林" 七天神像
+
+[15:51:31.830] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："须弥 / 道成林 / 化城郭 - 七天神像「七天神像-草」"
+
+[15:51:33.861] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："须弥"
+
+[15:51:39.015] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:51:44.024] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+血量恢复完成。【设置】-【七天神像设置】可以修改回血相关配置。
+
+[15:51:44.025] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+["processor:自动战斗"] "执行 自动战斗 步骤" 失败: "检测到复苏界面，存在角色被击败，前往七天神像复活"
+
+[15:51:44.025] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+["processor:自动战斗"] "执行 自动战斗 步骤" 堆栈:
+"Error: 检测到复苏界面，存在角色被击败，前往七天神像复活
+    at HostDelegate.<anonymous> (<anonymous>)
+    at V8ScriptEngine [internal]:1:896"
+
+[15:51:45.036] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "5": "摧毁哨塔" - "尝试寻找并摧毁可能遗漏的哨塔"
+
+[15:51:45.037] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+检查委托描述是否包含 : "丘丘人哨塔"
+
+[15:51:45.402] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果: "摧毁丘丘人哨塔1/2"，等待确认...
+
+[15:51:45.655] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+OCR结果稳定: "摧毁丘丘人哨塔1/2"
+
+[15:51:45.655] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行摧毁哨塔步骤，寻路方式: "图标寻路"
+
+[15:51:45.705] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始处理第 1 个哨塔
+
+[15:51:48.774] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: "13231"，连续失败次数: 1/5
+
+[15:51:49.114] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4323m
+
+[15:51:49.756] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4320m
+
+[15:51:50.408] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4318m
+
+[15:51:51.053] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4315m
+
+[15:51:51.692] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4313m
+
+[15:51:52.602] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4310m
+
+[15:51:53.509] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4310m
+
+[15:51:54.143] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4310m
+
+[15:51:54.783] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4310m
+
+[15:51:55.428] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4308m
+
+[15:51:56.082] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+哨塔距离: 4305m
+
+[15:51:56.712] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: ""，连续失败次数: 1/5
+
+[15:51:57.041] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: ""，连续失败次数: 2/5
+
+[15:51:57.357] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: ""，连续失败次数: 3/5
+
+[15:51:57.685] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: ""，连续失败次数: 4/5
+
+[15:51:58.015] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+未解析到哨塔距离文本: ""，连续失败次数: 5/5
+
+[15:51:58.015] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+连续未识别到距离文字，判断当前图标不是哨塔，结束摧毁哨塔步骤
+
+[15:51:59.030] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+Basic委托流程执行完成: "攀高危险"
+
+[15:52:00.635] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:52:01.567] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:52:01.582] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "攀高危险"，检测完成状态
+
+[15:52:02.554] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "攀高危险" 执行后检查未完成（第 2/2 次）
+
+[15:52:02.554] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "攀高危险" 共 2 次尝试后仍未完成，跳过该委托
+
+[15:52:02.567] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行委托：临危受命 | 蒙德/千风神殿 | Basic | 第 1/2 次
+
+[15:52:02.568] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+从脚本路径 "process\蒙德\Basic\临危受命\千风神殿-1/_path.json" 获取到目标坐标: (-1578, 2238)
+
+[15:52:02.568] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+匹配到流程：蒙德/千风神殿-1/临危受命
+
+[15:52:02.568] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+流程匹配详情: "process/蒙德/Basic/临危受命/千风神殿-1/process.json" (距离: 1)
+
+[15:52:02.568] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始追踪委托: "临危受命"
+
+[15:52:04.209] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:52:04.230] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:52:04.275] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "临危受命" 在位置 2
+
+[15:52:12.405] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "临危受命" 未配置战斗队伍，跳过切换队伍
+
+[15:52:12.405] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "1": "地图追踪"
+
+[15:52:12.405] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "_path.json"
+
+[15:52:12.405] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/Basic/临危受命/千风神殿-1/_path.json"
+
+[15:52:13.506] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："蒙德 / 坠星山谷 / 摘星崖 - 传送锚点"
+
+[15:52:15.403] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："蒙德"
+
+[15:52:16.492] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+点击候选列表："传送锚点"
+
+[15:52:19.459] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:52:20.028] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1527.3","2276.6")
+
+[15:52:24.449] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:52:24.529] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1536.4","2261.0")
+
+[15:52:27.916] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:52:28.004] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1547.0","2247.6")
+
+[15:52:30.669] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:52:30.743] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1577.8","2238.3")
+
+[15:52:35.564] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:52:35.565] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[15:52:36.574] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "2": "自动战斗"
+
+[15:52:36.574] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行自动战斗，策略: "根据队伍自动选择"
+
+[15:52:36.576] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:52:36.580] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:52:36.621] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[15:52:36.621] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[15:52:37.060] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到复苏界面，存在角色被击败，前往七天神像复活
+
+[15:52:38.254] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+将传送至 "须弥" "道成林" 七天神像
+
+[15:52:38.475] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："须弥 / 道成林 / 化城郭 - 七天神像「七天神像-草」"
+
+[15:52:40.413] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："须弥"
+
+[15:52:45.488] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:52:50.494] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+血量恢复完成。【设置】-【七天神像设置】可以修改回血相关配置。
+
+[15:52:50.496] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+["processor:自动战斗"] "执行 自动战斗 步骤" 失败: "检测到复苏界面，存在角色被击败，前往七天神像复活"
+
+[15:52:50.496] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+["processor:自动战斗"] "执行 自动战斗 步骤" 堆栈:
+"Error: 检测到复苏界面，存在角色被击败，前往七天神像复活
+    at HostDelegate.<anonymous> (<anonymous>)
+    at V8ScriptEngine [internal]:1:896"
+
+[15:52:51.509] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+Basic委托流程执行完成: "临危受命"
+
+[15:52:53.111] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:52:54.035] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:52:54.078] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "临危受命"，检测完成状态
+
+[15:52:55.044] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "临危受命" 执行后检查未完成（第 1/2 次）
+
+[15:52:56.058] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行委托：临危受命 | 蒙德/千风神殿 | Basic | 第 2/2 次
+
+[15:52:56.060] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+从脚本路径 "process\蒙德\Basic\临危受命\千风神殿-1/_path.json" 获取到目标坐标: (-1578, 2238)
+
+[15:52:56.060] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+匹配到流程：蒙德/千风神殿-1/临危受命
+
+[15:52:56.060] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+流程匹配详情: "process/蒙德/Basic/临危受命/千风神殿-1/process.json" (距离: 1)
+
+[15:52:56.060] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始追踪委托: "临危受命"
+
+[15:52:57.689] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:52:57.711] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:52:57.748] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "临危受命" 在位置 2
+
+[15:53:04.796] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "临危受命" 未配置战斗队伍，跳过切换队伍
+
+[15:53:04.796] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "1": "地图追踪"
+
+[15:53:04.796] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "_path.json"
+
+[15:53:04.796] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/Basic/临危受命/千风神殿-1/_path.json"
+
+[15:53:05.922] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："蒙德 / 坠星山谷 / 摘星崖 - 传送锚点"
+
+[15:53:07.790] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："蒙德"
+
+[15:53:08.895] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+点击候选列表："传送锚点"
+
+[15:53:11.651] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:53:12.259] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1527.3","2276.6")
+
+[15:53:16.690] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:53:16.758] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1536.4","2261.0")
+
+[15:53:20.313] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:53:20.412] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1547.0","2247.6")
+
+[15:53:23.016] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:53:23.091] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-1577.8","2238.3")
+
+[15:53:27.771] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:53:27.773] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[15:53:28.780] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "2": "自动战斗"
+
+[15:53:28.780] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行自动战斗，策略: "根据队伍自动选择"
+
+[15:53:28.782] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:53:28.784] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:53:28.816] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[15:53:28.816] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[15:53:32.792] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[15:53:33.309] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[15:53:35.452] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[15:53:44.972] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+打开编队界面检查战斗是否结束
+
+[15:53:45.377] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到战斗结束
+
+[15:53:45.378] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:53:48.038] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Fetching: "Rect { X = 1254, Y = 98, Width = 14, Height = 35, Top = 98, Bottom = 133, Left = 1254, Right = 1268, Location = Point { X = 1254, Y = 98 }, Size = Size { Width = 14, Height = 35 }, TopLeft = Point { X = 1254, Y = 98 }, BottomRight = Point { X = 1268, Y = 133 } }"
+
+[15:53:48.038] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+Using coord: 1254 133
+
+[15:54:00.663] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+超时或视野内没有可拾取物品，结束扫描
+
+[15:54:00.692] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+自动战斗执行完成
+
+[15:54:01.694] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+Basic委托流程执行完成: "临危受命"
+
+[15:54:03.319] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[15:54:04.253] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[15:54:04.314] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托名称标准化: "冒险家测验·起飞方式" -> "冒险家测验作战方式"
+
+[15:54:05.228] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "临危受命"，检测完成状态
+
+[15:54:06.192] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "临危受命" 状态已更新为 "已完成"，UID: "100000001"
+
+[15:54:06.192] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托执行成功：临危受命
+
+[15:54:06.198] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行委托：冒险家测验作战方式 | 蒙德/摘星崖 | NPC | 第 1/2 次
+
+[15:54:06.199] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+ReadTextSync 异常: "Could not find a part of the path 'C:\Users\Player\Downloads\BetterGI_v0.66.0\BetterGI\User\JsScript\AutoCommissionNova\process\蒙德\NPC\冒险家测验作战方式\摘星崖\process.json'."
+
+[15:54:06.199] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+NPC委托 "冒险家测验作战方式" 在 "摘星崖" 的流程文件解析错误: "process/蒙德/NPC/冒险家测验作战方式/摘星崖/process.json"
+
+[15:54:06.199] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+没有找到有效的流程步骤
+
+[15:54:06.200] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "冒险家测验作战方式" 执行失败（第 1/2 次）
+
+[15:54:07.205] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+执行委托：冒险家测验作战方式 | 蒙德/摘星崖 | NPC | 第 2/2 次
+
+[15:54:07.205] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+ReadTextSync 异常: "Could not find a part of the path 'C:\Users\Player\Downloads\BetterGI_v0.66.0\BetterGI\User\JsScript\AutoCommissionNova\process\蒙德\NPC\冒险家测验作战方式\摘星崖\process.json'."
+
+[15:54:07.205] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+NPC委托 "冒险家测验作战方式" 在 "摘星崖" 的流程文件解析错误: "process/蒙德/NPC/冒险家测验作战方式/摘星崖/process.json"
+
+[15:54:07.206] [ERR] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+没有找到有效的流程步骤
+
+[15:54:07.206] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "冒险家测验作战方式" 执行失败（第 2/2 次）
+
+[15:54:07.206] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "冒险家测验作战方式" 共 2 次尝试后仍未完成，跳过该委托
+
+[15:54:07.221] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+委托追踪全部执行完成，共执行 2/4 个委托
+
+[15:54:07.222] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+前往安全地点
+
+[15:54:07.819] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+将传送至 "须弥" "道成林" 七天神像
+
+[15:54:08.045] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："须弥 / 道成林 / 化城郭 - 七天神像「七天神像-草」"
+
+[15:54:10.077] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："须弥"
+
+[15:54:15.027] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:54:20.032] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+每日委托执行完成
+
+[15:54:20.032] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Script.Dependence.Log
+自动委托执行完毕
+
+[15:54:20.035] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Service.ScriptService
+→ 脚本执行结束: "自动每日委托", 耗时: 11分35.142秒
+
+[15:54:20.035] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Service.ScriptService
+------------------------------
+
+[15:54:21.035] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[15:54:21.036] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Service.ScriptService
+配置组 "commission" 执行结束
+
+[15:54:21.050] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "启用"
+
+[15:54:21.051] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "启用"
+
+[15:54:22.039] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+一条龙任务执行: 3/4
+
+[15:54:22.039] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[15:54:22.041] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+→ "前往冒险家协会领取奖励" 开始
+
+[15:54:22.099] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "停用"
+
+[15:54:22.100] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "停用"
+
+[15:54:24.383] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"历练点："未找到领取历练点奖励按钮
+
+[15:54:25.519] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+"历练点："未找到领取历练点奖励按钮
+
+[15:54:26.810] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[15:54:26.842] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[15:54:27.886] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："枫丹 / 枫丹廷区 / 枫丹廷·利奥奈区 - 传送锚点"
+
+[15:54:29.706] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："枫丹"
+
+[15:54:30.815] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+点击候选列表："传送锚点"
+
+[15:54:34.784] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[15:54:35.426] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("4500.6","3630.7")
+
+[15:54:37.193] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:54:37.301] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("4495.9","3638.5")
+
+[15:54:39.287] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[15:54:39.289] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近目标点，位置("4495.9","3638.5")
+
+[15:54:44.092] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.Job.ChooseTalkOptionTask
+识别到橙色文字区域占比:0
+
+[15:54:44.093] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+▶ "领取『每日委托』奖励" 未完成或者已领取
+
+[15:54:46.523] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.Job.ChooseTalkOptionTask
+识别到橙色文字区域占比:0
+
+[15:54:46.523] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+▶ "探索派遣" 未探索完成或已领取
+
+[15:54:49.512] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+退出当前对话
+
+[15:54:49.513] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+→ "前往冒险家协会领取奖励" 结束
+
+[15:54:51.409] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+纪行："无需领取"
+
+[15:54:55.637] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+纪行："无需领取"
+
+[15:54:57.604] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[15:54:57.604] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[15:55:01.989] [WRN] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.Common.TaskControl
+检查每日奖励结果："未领取"，请手动检查！
+
+[15:55:03.663] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+一条龙和配置组任务结束
+
+[15:55:04.103] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+游戏已退出，BetterGI 自动停止截图器
+
+[15:55:05.603] [INF] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[15:55:05.620] [DBG] [Primary:S1:P17248:T1795851688716] BetterGenshinImpact.View.MainWindow
+主窗体退出
+

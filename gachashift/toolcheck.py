@@ -273,6 +273,25 @@ def _find_key(data, wanted):
     return None
 
 
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+def domain_unset(flow):
+    """True when a one-dragon config runs domains (自动秘境) without one chosen: BetterGI then
+    skips them. With a domain per weekday, a day left empty falls back to the main choice."""
+    if not isinstance(flow, dict):
+        return False
+    names = flow.get("TaskDefinitions") or {}
+    enabled = flow.get("TaskEnabledList") or {}
+    if not any(enabled.get(tid) and "秘境" in str(name) for tid, name in names.items()):
+        return False
+    if str(flow.get("DomainName") or "").strip():
+        return False
+    if not flow.get("WeeklyDomainEnabled"):
+        return True
+    return any(not str(flow.get(f"{day}DomainName") or "").strip() for day in WEEKDAYS)
+
+
 def check_bgi(files, exists=_exists):
     if not files:
         return []
@@ -290,6 +309,8 @@ def check_bgi(files, exists=_exists):
         elif "软件" not in text and "software" not in text.lower() and "bettergi" not in text.lower():
             # Gachashift knows BetterGI is done when it exits
             problems.append("tool.bgi_finish")
+    if domain_unset(files.get("flow")):
+        problems.append("tool.bgi_domain")
     return problems
 
 

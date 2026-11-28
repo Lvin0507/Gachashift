@@ -1,5 +1,6 @@
 """The tool settings check, with trimmed copies of each tool's real config files."""
 
+import copy
 import json
 import os
 import tempfile
@@ -226,6 +227,31 @@ class BetterGITest(unittest.TestCase):
             os.makedirs(os.path.join(tmp, "User", "OneDragon"))
             cfg = {"bgi_path": os.path.join(tmp, "BetterGI.exe"), "onedragon_config": "默认配置"}
             self.assertEqual(toolcheck.check_game("genshin", cfg), ["tool.bgi_game_path", "tool.bgi_config"])
+
+
+class BetterGIDomainTest(unittest.TestCase):
+    TASKS = {"TaskDefinitions": {"a": "领取邮件", "b": "自动秘境"}, "TaskEnabledList": {"a": True, "b": True}}
+
+    def flow(self, **fields):
+        return {**copy.deepcopy(self.TASKS), "DomainName": "", "WeeklyDomainEnabled": False, **fields}
+
+    def test_no_domain_chosen(self):
+        self.assertTrue(toolcheck.domain_unset(self.flow()))
+        self.assertIn("tool.bgi_domain", toolcheck.check_bgi({"flow": self.flow()}, exists=lambda p: True))
+
+    def test_domain_chosen(self):
+        self.assertFalse(toolcheck.domain_unset(self.flow(DomainName="椛染之庭")))
+
+    def test_domains_switched_off(self):
+        flow = self.flow()
+        flow["TaskEnabledList"]["b"] = False
+        self.assertFalse(toolcheck.domain_unset(flow))
+
+    def test_a_domain_per_weekday(self):
+        days = {f"{d}DomainName": "椛染之庭" for d in toolcheck.WEEKDAYS}
+        self.assertFalse(toolcheck.domain_unset(self.flow(WeeklyDomainEnabled=True, **days)))
+        days["SundayDomainName"] = ""   # skipped on Sundays (nothing to fall back to)
+        self.assertTrue(toolcheck.domain_unset(self.flow(WeeklyDomainEnabled=True, **days)))
 
 
 class BetterGIConfigListTest(unittest.TestCase):

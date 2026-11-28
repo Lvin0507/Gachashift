@@ -139,7 +139,9 @@ WATCH = [
         "paths": ["repo/js/AutoCommissionNova"],
         "strings": ["当前每日委托奖励进度: ", "委托执行成功：",
                     "log.info(`委托 ${commission.id} | ${commission.name || \"-\"} | ${commission.status",
-                    'COMPLETED: "已完成"'],
+                    'COMPLETED: "已完成"',
+                    "执行后检查未完成（第 {attempt}/{total} 次）", "执行失败（第 {attempt}/{total} 次）",
+                    "次尝试后仍未完成，跳过该委托"],
     },
 ]
 

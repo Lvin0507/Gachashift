@@ -211,7 +211,8 @@ def bgi_config_field(app, gid, key, title, hint):
             # each config has its own finishing action: an empty one leaves BetterGI open
             problems = check_bgi(bgi_files({"bgi_path": game_cfg.get("bgi_path", ""),
                                             "onedragon_config": text}))
-            message = "\n".join(app.tr(p) for p in problems if p in ("tool.bgi_finish", "tool.power"))
+            message = "\n".join(app.tr(p) for p in problems
+                                 if p in ("tool.bgi_finish", "tool.power", "tool.bgi_domain"))
         error.setText(message)
         error.setVisible(bool(message))
 
