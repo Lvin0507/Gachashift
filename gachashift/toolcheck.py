@@ -185,6 +185,33 @@ def baas_configs(cfg):
     return list(baas_config_paths(cfg).values()) or None
 
 
+def baas_setup(cfg):
+    """BAAS's setup.toml (next to its launcher), or None. The launcher brings BAAS up to date
+    every time it starts, unless this file says not to."""
+    folder = cfg.get("baas_dir") or ""
+    path = os.path.join(folder, "setup.toml")
+    if not folder or not os.path.isfile(path):
+        return None
+    try:
+        import tomllib
+        with open(path, "rb") as f:
+            return tomllib.load(f)
+    except (ImportError, OSError, ValueError):
+        return None
+
+
+def baas_updates_itself(setup):
+    """False when setup.toml turns the update at launch off: "no_update", or "launch" (which
+    skips the whole setup step). Older files use [General], newer ones [general]."""
+    if not isinstance(setup, dict):
+        return True
+    for name in ("General", "general"):
+        section = setup.get(name)
+        if isinstance(section, dict) and (section.get("no_update") is True or section.get("launch") is True):
+            return False
+    return True
+
+
 def _exits_baas(then):
     text = str(then).lower()
     return "baas" in text and any(word in text for word in ("退出", "exit", "終了", "quit", "close"))
@@ -326,7 +353,11 @@ def check_game(gid, cfg):
         if gid == "wuthering":
             return check_okww(okww_configs(cfg), bool(cfg.get("steam_client")))
         if gid == "bluearchive":
-            return check_baas(baas_configs(cfg))
+            problems = check_baas(baas_configs(cfg))
+            if not baas_updates_itself(baas_setup(cfg)):
+                # BA's events bring new pop-ups that only a newer BAAS knows how to close
+                problems.append("tool.baas_no_update")
+            return problems
         if gid == "zzz":
             return check_onedragon(onedragon_file(cfg))
         if gid == "genshin":

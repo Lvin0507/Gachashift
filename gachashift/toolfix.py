@@ -206,6 +206,19 @@ def baas_exit(game_cfg):
     baas_each_running(game_cfg, lambda data: data.__setitem__("then", BAAS_EXIT))
 
 
+def baas_update(game_cfg):
+    """Turn BAAS's update at launch back on: no_update and launch to false in setup.toml."""
+    path = os.path.join(game_cfg.get("baas_dir") or "", "setup.toml")
+    if not os.path.isfile(path):
+        raise FixError("fix.no_file")
+    with open(path, encoding="utf-8", newline="") as f:
+        text = f.read()  # as it is, comments and all
+    new, count = re.subn(r"^(\s*(?:no_update|launch)\s*=\s*)true\b", r"\g<1>false", text, flags=re.M)
+    if not count:
+        raise FixError("fix.choose_in_tool")
+    save_text(path, new)
+
+
 def onedragon_instance(game_cfg):
     path = C.onedragon_path(game_cfg)
     if not os.path.isfile(path):
@@ -255,6 +268,7 @@ FIXES = {
     ("bluearchive", "tool.baas_emulator"): baas_emulator,
     ("bluearchive", "tool.baas_exit"): baas_exit,
     ("bluearchive", "tool.power"): baas_exit,
+    ("bluearchive", "tool.baas_no_update"): baas_update,
     ("zzz", "tool.od_instance"): onedragon_instance,
     ("genshin", "tool.bgi_game_path"): bgi_game_path,
     ("genshin", "tool.bgi_finish"): bgi_finish,

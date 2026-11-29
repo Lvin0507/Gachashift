@@ -203,6 +203,24 @@ class BaasFixTest(Base):
         data = json.loads(read(self.path("BAAS", "config", "1", "config.json")))
         self.assertEqual(data["then"], "退出 Baas")
 
+    def test_update_at_launch_turned_back_on(self):
+        # 29 Nov: a new event pop-up only a newer BAAS can close; the launcher updates BAAS
+        # every time it starts, unless setup.toml says not to
+        self.config("1", autostart=True, then="退出 Baas", open_emulator_stat=False)
+        write(self.path("BAAS", "setup.toml"),
+              "[General]\r\n# keep this comment\r\nlaunch = false\r\nforce_launch = true\r\nno_update = true\r\n")
+        cfg = {"baas_dir": self.path("BAAS")}
+        self.assertEqual(toolcheck.check_game("bluearchive", cfg), ["tool.baas_no_update"])
+        self.assertIsNone(self.fix("bluearchive", "tool.baas_no_update", cfg))
+        self.assertEqual(toolcheck.check_game("bluearchive", cfg), [])
+        self.assertEqual(read(self.path("BAAS", "setup.toml")),
+                         "[General]\r\n# keep this comment\r\nlaunch = false\r\nforce_launch = true\r\nno_update = false\r\n")
+
+    def test_newer_setup_layout(self):
+        self.assertFalse(toolcheck.baas_updates_itself({"general": {"launch": True}}))
+        self.assertTrue(toolcheck.baas_updates_itself({"general": {"no_update": False}}))
+        self.assertTrue(toolcheck.baas_updates_itself(None))   # no setup.toml: nothing to say
+
     def test_two_servers_is_a_choice(self):
         self.config("1")
         self.config("2")
