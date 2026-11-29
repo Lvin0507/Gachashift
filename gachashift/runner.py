@@ -9,7 +9,7 @@ import time
 import psutil
 
 from . import report as R
-from . import toolcheck
+from . import toolcheck, toolupdate
 from .config import app_dir, load_config
 from .games import ordered
 from .i18n import game_name, t
@@ -97,6 +97,8 @@ def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None
             offset, hour = game.reset
             wait_for_reset(offset, hour, on_wait=lambda m: print(
                 f"[{ts()}] " + t(lang, "log.wait_reset", game=game_name(game.id, lang), minutes=m)))
+        # the tool's version before and after: tools update themselves as they start
+        before = toolupdate.read_version(game.id, game_cfg)
         started = time.time()
         try:
             rep = game.run()
@@ -104,6 +106,7 @@ def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None
             rep.seconds = time.time() - started
             rep.screenshot = game.shot or ""
             rep.failure_shots = list(game.failure_shots)
+        note_tool_update(rep, game.id, before, game_cfg)
         if game.stalled:
             rep.note("note.stalled", minutes=game.stalled)
         rep.update = game.update
@@ -116,6 +119,15 @@ def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None
         rep.screenshot = game.shot or ""
         rep.failure_shots = list(game.failure_shots)
         return explain(rep, game_cfg, game)
+
+
+def note_tool_update(rep, gid, before, game_cfg):
+    """Add "the tool updated itself today" when its version changed during the game."""
+    note = toolupdate.update_note(gid, before, toolupdate.read_version(gid, game_cfg))
+    if note:
+        key, params = note
+        print(f"[{ts()}] {gid}: its tool updated itself ({params.get('old', '?')} -> {params.get('new', '?')})")
+        rep.note(key, **params)
 
 
 def explain(rep, game_cfg, game=None):
@@ -201,10 +213,33 @@ def prune_screenshots(keep_days=SCREENSHOT_DAYS):
 # more minutes of dailies.
 # BAAS stopped partway: a second run does only what is left, since BAAS skips finished dailies
 RETRY_NOTES = ("note.baas_stopped_after_work", "note.baas_stuck_at", "note.baas_stopped_at")
+# what the run log says before each kind of second attempt
+RETRY_LOGS = {"note.retried": "log.retry", "note.retried_rest": "log.retry_rest",
+              "note.retried_after_update": "log.retry_update"}
 
 
 def stuck_partway(rep):
     return any(key in RETRY_NOTES for key, _ in rep.notes)
+
+
+def tool_updated(rep):
+    return any(key in toolupdate.UPDATE_NOTES for key, _ in rep.notes)
+
+
+def failed_after_update(rep):
+    """The tool updated itself during the game and something failed: the update (a restart,
+    a new first-run screen) may be what got in the way, so the game gets a second try on the
+    new version, even when other tasks worked."""
+    return tool_updated(rep) and (R.nothing_done(rep) or any(task.status == R.FAIL for task in rep.tasks))
+
+
+def retry_reason(rep):
+    """The note a second attempt gets, or None when the game isn't tried again."""
+    if needs_retry(rep) and rep.seconds < RETRY_MAX_MINUTES * 60:
+        return "note.retried_rest" if stuck_partway(rep) else "note.retried"
+    if failed_after_update(rep):
+        return "note.retried_after_update"
+    return None
 
 
 def needs_retry(rep):
@@ -289,8 +324,7 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
                 if getattr(reports[-1], "update", None):
                     later.append((len(reports) - 1, game_cls, game_cfg, 1))
                 # a test run of one game has someone watching it; they can just run it again
-                elif (not only and game_cfg.get("retry", True) and needs_retry(reports[-1])
-                        and reports[-1].seconds < RETRY_MAX_MINUTES * 60):
+                elif not only and game_cfg.get("retry", True) and retry_reason(reports[-1]):
                     retry.append((len(reports) - 1, game_cls, game_cfg))
 
             while later:
@@ -311,10 +345,11 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
                 updates.finish_all()
 
         for index, game_cls, game_cfg in retry:
-            # "nothing got done" or "got stuck partway": the report says which
-            why = "note.retried_rest" if stuck_partway(reports[index]) else "note.retried"
-            log(f"[{ts()}] " + t(lang, "log.retry_rest" if why == "note.retried_rest" else "log.retry",
-                                 game=game_name(game_cls.id, lang)))
+            # "nothing got done", "got stuck partway" or "failed as its tool updated itself":
+            # the report says which
+            why = retry_reason(reports[index]) or "note.retried"
+            first_updates = [(k, p) for k, p in reports[index].notes if k in toolupdate.UPDATE_NOTES]
+            log(f"[{ts()}] " + t(lang, RETRY_LOGS[why], game=game_name(game_cls.id, lang)))
             status(t(lang, "tray.retrying", game=plain(game_cls.id, lang)))
             try:
                 rep = run_game(game_cls, game_cfg, lang, wait_reset=False, shots=shots)
@@ -324,7 +359,11 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
                     reports[index] = stop.report
                 reports.append(stopped_report())
                 return reports, True
-            # the second attempt is what the game is in now, so it replaces the first
+            # the second attempt is what the game is in now, so it replaces the first; the
+            # update happened in the first, so its note is carried over
+            for note in first_updates:
+                if note not in rep.notes:
+                    rep.notes.append(note)
             rep.note(why)
             discard_pictures(reports[index])
             reports[index] = rep

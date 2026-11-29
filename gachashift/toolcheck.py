@@ -111,6 +111,12 @@ def maa_current(data):
     return current if isinstance(current, dict) else None
 
 
+# MAA looks for a new version as it opens and downloads it while its tasks run; the next time it
+# opens, it installs that download (through MAA.Updater.exe) before anything else. Installing
+# right after the tasks (AutoInstallUpdatePackage) isn't needed for that.
+MAA_UPDATE = ("CheckOnStartup", "AutoDownloadUpdatePackage")
+
+
 def check_maa(data, exists=_exists):
     """Only MAA's newer config format (gui.new.json) is read."""
     if not isinstance(data, dict):
@@ -135,6 +141,9 @@ def check_maa(data, exists=_exists):
         problems.append("tool.maa_startup")
     if POWER.search(str(gui.get("PostActions") or "")):
         problems.append("tool.power")
+    update = data.get("Update")
+    if isinstance(update, dict) and any(update.get(key) is False for key in MAA_UPDATE):
+        problems.append("tool.maa_no_update")
     return problems
 
 
@@ -147,12 +156,31 @@ def okww_config_dir(cfg):
     return folder if os.path.isdir(folder) else None
 
 
+def okww_app_json(cfg):
+    """ok-ww's launcher keeps the installed version and how to update in app.json, in the
+    folder that holds working/ (data/apps/ok-ww)."""
+    log = cfg.get("log_path") or ""
+    if log:
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(log))), "app.json")
+        if os.path.isfile(path):
+            return path
+    folder = os.path.dirname(cfg.get("okww_path") or "")
+    path = os.path.join(folder, "data", "apps", "ok-ww", "app.json") if folder else ""
+    return path if path and os.path.isfile(path) else None
+
+
 def okww_configs(cfg):
     folder = okww_config_dir(cfg)
     if not folder:
         return None
-    return {name: read_json(os.path.join(folder, name))
-            for name in ("devices.json", "Basic Options.json")}
+    files = {name: read_json(os.path.join(folder, name))
+             for name in ("devices.json", "Basic Options.json")}
+    app = okww_app_json(cfg)
+    files["app.json"] = read_json(app) if app else None
+    return files
+
+
+OKWW_MANUAL, OKWW_AUTO = "MANUAL_UPDATE", "AUTO_UPDATE"
 
 
 def check_okww(files, steam_client=False, exists=_exists):
@@ -167,6 +195,10 @@ def check_okww(files, steam_client=False, exists=_exists):
         basic = files.get("Basic Options.json")
         if isinstance(basic, dict) and basic.get("Auto Start Game When App Starts") is False:
             problems.append("tool.okww_autostart")
+    # the launcher brings ok-ww up to date before starting it, unless set to update by hand
+    app = files.get("app.json")
+    if isinstance(app, dict) and app.get("update_method") == OKWW_MANUAL:
+        problems.append("tool.okww_no_update")
     return problems
 
 
@@ -250,6 +282,24 @@ def onedragon_file(cfg):
         return None
 
 
+def onedragon_env_path(cfg):
+    folder = cfg.get("od_dir") or ""
+    return os.path.join(folder, "config", "env.yml") if folder else ""
+
+
+OD_NO_UPDATE = re.compile(r"^(\s*auto_update_code:\s*)false(\s*)$", re.M | re.I)
+
+
+def onedragon_updates_itself(cfg):
+    """False when env.yml turns off pulling the latest code at launch (auto_update_code,
+    on unless set; "自动更新" in OneDragon's settings)."""
+    try:
+        with open(onedragon_env_path(cfg), encoding="utf-8-sig") as f:
+            return not OD_NO_UPDATE.search(f.read())
+    except OSError:
+        return True
+
+
 def check_onedragon(text):
     """`-o` runs the one-dragon list for every account instance marked for it."""
     if not text or "instance_list" not in text:
@@ -319,6 +369,9 @@ def domain_unset(flow):
     return any(not str(flow.get(f"{day}DomainName") or "").strip() for day in WEEKDAYS)
 
 
+BGI_SCRIPT_UPDATE = ("autoUpdateSubscribedScripts", "autoUpdateBeforeCommandLineRun")
+
+
 def check_bgi(files, exists=_exists):
     if not files:
         return []
@@ -338,6 +391,12 @@ def check_bgi(files, exists=_exists):
             problems.append("tool.bgi_finish")
     if domain_unset(files.get("flow")):
         problems.append("tool.bgi_domain")
+    # a run started by Gachashift updates the subscribed scripts (the commission script among
+    # them) only with both on; both are off until changed
+    scripts = (files.get("config") or {}).get("scriptConfig")
+    if isinstance(scripts, dict) and "autoUpdateBeforeCommandLineRun" in scripts and not all(
+            scripts.get(key) is True for key in BGI_SCRIPT_UPDATE):
+        problems.append("tool.bgi_script_update")
     return problems
 
 
@@ -359,7 +418,10 @@ def check_game(gid, cfg):
                 problems.append("tool.baas_no_update")
             return problems
         if gid == "zzz":
-            return check_onedragon(onedragon_file(cfg))
+            problems = check_onedragon(onedragon_file(cfg))
+            if not onedragon_updates_itself(cfg):
+                problems.append("tool.od_no_update")
+            return problems
         if gid == "genshin":
             return check_bgi(bgi_files(cfg))
     except Exception as e:  # a check must never stop the app or a run

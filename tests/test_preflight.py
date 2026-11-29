@@ -151,7 +151,8 @@ class EndfieldSteamTest(unittest.TestCase):
                                  pause=lambda s: None, process_running=lambda n: False,
                                  kill=lambda names: None, kill_processes=lambda p: None,
                                  gryphlink_processes=lambda: [], read_since=lambda *a: "",
-                                 archive_log=lambda d: None), \
+                                 archive_log=lambda d: None, written_since=lambda *a: True,
+                                 updaters_in=lambda folder: [], wait_for_updaters=lambda folder: None), \
                 mock.patch.object(endfield.subprocess, "Popen", lambda *a, **k: calls.append("maaend")), \
                 mock.patch.object(endfield.time, "sleep", lambda s: None), \
                 mock.patch.object(Game, "capture", lambda self, *a: None):

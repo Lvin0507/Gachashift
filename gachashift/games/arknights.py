@@ -9,6 +9,7 @@ import time
 from .. import report as R
 from ..system import (StopRequested, gryphlink_processes, kill, kill_processes, log_size, pause,
                       process_running, read_since, ts)
+from ..toolupdate import ToolAlive, updaters_in, wait_for_updaters
 from .base import FailureShots, Game, remove_file
 
 # MAA writes gui.log in its UI language. Each list holds the text in zh-CN, zh-TW, en-US,
@@ -77,7 +78,11 @@ class Arknights(Game):
     def run(self, timeout=1800):
         path, log = self.cfg["maa_path"], self.cfg["maa_log"]
         offset = log_size(log)
-        reason, missing, stop, failures = "timeout", 0, None, None
+        folder = os.path.dirname(path)
+        reason, stop, failures = "timeout", None, None
+        # MAA hands over to MAA.Updater.exe to install an update (at launch, or once its tasks
+        # are done) and is started again by it, so a gap only counts once it lasts
+        alive = ToolAlive(lambda: process_running("MAA.exe") or bool(updaters_in(folder)), name="MAA")
         try:
             print(f"[{ts()}] starting {path}")
             subprocess.Popen([path], cwd=os.path.dirname(path))
@@ -99,9 +104,7 @@ class Arknights(Game):
                 if any(m in read_since(log, offset) for m in DONE_MARKERS):
                     reason = "done"
                     break
-                # MAA disappears briefly while self-updating, so require two misses in a row
-                missing = 0 if process_running("MAA.exe") else missing + 1
-                if missing >= 2:
+                if alive.gone():
                     reason = "exited"
                     break
             pause(10)  # let MAA finish writing its log
@@ -110,6 +113,7 @@ class Arknights(Game):
         finally:
             if failures:
                 self.failure_shots = failures.close()
+            wait_for_updaters(folder)
             # the Arknights PC client can bring up GRYPHLINK too
             leftovers = ["MAA.exe", self.cfg.get("game_exe") or "Arknights.exe"]
             self.capture(leftovers)

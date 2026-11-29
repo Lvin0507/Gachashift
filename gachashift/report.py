@@ -16,7 +16,8 @@ OK, FAIL, SKIPPED, ALREADY, PARTIAL, WARN, NOTHING = (
 CLEAN = (OK, ALREADY, NOTHING)          # nothing to look at
 SUCCESS = CLEAN + (PARTIAL,)            # at least something got done
 INFO_NOTES = ("note.finished", "note.retried", "note.retried_rest", "note.updated",
-              "note.baas_restarted")  # notes that don't mean a problem
+              "note.baas_restarted", "note.tool_updated", "note.tool_updated_to",
+              "note.retried_after_update", "note.bgi_scripts_updated")  # notes that don't mean a problem
 
 
 @dataclass
@@ -143,8 +144,12 @@ def render_compact(report, lang):
             else t(lang, "compact.done"))
     if "note.finished" in notes:
         line += t(lang, "compact.minutes", minutes=notes["note.finished"]["minutes"])
-    if "note.retried" in notes or "note.retried_rest" in notes:
+    if any(key in notes for key in ("note.retried", "note.retried_rest", "note.retried_after_update")):
         line += t(lang, "compact.retried")
+    if "note.tool_updated_to" in notes:
+        line += t(lang, "compact.tool_updated_to", **notes["note.tool_updated_to"])
+    elif "note.tool_updated" in notes:
+        line += t(lang, "compact.tool_updated", **notes["note.tool_updated"])
     if "note.updated" in notes:
         line += t(lang, "compact.updated")
     if "note.baas_restarted" in notes:

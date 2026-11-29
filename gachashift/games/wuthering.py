@@ -13,6 +13,7 @@ import time
 from .. import report as R
 from ..system import (StopRequested, kill, kill_processes, launch_and_click, log_size, pause,
                       processes_in, read_since, restart_steam_if_running, ts)
+from ..toolupdate import ToolAlive, wait_for_updaters
 from .base import Game
 
 GAME_EXE = "Client-Win64-Shipping.exe"
@@ -101,7 +102,11 @@ class WutheringWaves(Game):
             subprocess.Popen([path, "-t", self.cfg.get("task") or "GardenTask", "-e"], cwd=folder)
             pause(15)
             ended_at, watch = None, self.watch(log)
-            while processes_in(folder) and time.time() - start < timeout:
+            # ok-ww's launcher brings ok-ww up to date before starting it and may start itself
+            # again to do so; once the task's end is in the log, ok-ww closing is the real end
+            alive = ToolAlive(lambda: bool(processes_in(folder)),
+                              settled=lambda: ended(read_since(log, offset)), name="ok-ww")
+            while not alive.gone() and time.time() - start < timeout:
                 pause(10)
                 if self.stuck(watch):
                     break
@@ -116,6 +121,7 @@ class WutheringWaves(Game):
         finally:
             # ok-ww stays open after a failure; never leave it running for the next game
             leftovers = [GAME_EXE, self.cfg.get("launcher_exe") if self.cfg.get("steam_client") else None]
+            wait_for_updaters(folder)
             self.capture(leftovers, folder)
             kill_processes(processes_in(folder))
             kill(leftovers)

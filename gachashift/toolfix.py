@@ -169,6 +169,12 @@ def maa_power(data, game_cfg):
     _maa_gui(data)[1]["PostActions"] = "None"
 
 
+def maa_update(data, game_cfg):
+    update = data.setdefault("Update", {})
+    for key in C.MAA_UPDATE:
+        update[key] = True
+
+
 # --- the rest -----------------------------------------------------------------------------
 
 def okww_path(game_cfg):
@@ -180,6 +186,10 @@ def okww_path(game_cfg):
 def okww_autostart(game_cfg):
     edit(os.path.join(C.okww_config_dir(game_cfg) or "", "Basic Options.json"),
          lambda data: data.__setitem__("Auto Start Game When App Starts", True))
+
+
+def okww_update(game_cfg):
+    edit(C.okww_app_json(game_cfg), lambda data: data.__setitem__("update_method", C.OKWW_AUTO))
 
 
 def baas_each_running(game_cfg, change):
@@ -233,6 +243,19 @@ def onedragon_instance(game_cfg):
     save_text(path, new)
 
 
+def onedragon_update(game_cfg):
+    """auto_update_code back to true in env.yml, the file kept as it is otherwise."""
+    path = C.onedragon_env_path(game_cfg)
+    if not os.path.isfile(path):
+        raise FixError("fix.no_file")
+    with open(path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    new, count = C.OD_NO_UPDATE.subn(r"\g<1>true\g<2>", text)
+    if not count:
+        raise FixError("fix.choose_in_tool")
+    save_text(path, new)
+
+
 def bgi_game_path(game_cfg):
     path = need_game_path(game_cfg)
     config = (C.bgi_paths(game_cfg) or ("",))[0]
@@ -246,6 +269,16 @@ def bgi_finish(game_cfg):
         key = next((k for k in data if k.lower() == "completionaction"), "CompletionAction")
         data[key] = BGI_CLOSE_BOTH
     edit(flow, change)
+
+
+def bgi_script_update(game_cfg):
+    config = (C.bgi_paths(game_cfg) or ("",))[0]
+
+    def change(data):
+        scripts = data.setdefault("scriptConfig", {})
+        for key in C.BGI_SCRIPT_UPDATE:
+            scripts[key] = True
+    edit(config, change)
 
 
 def _json_fix(path_of, change):
@@ -262,17 +295,21 @@ FIXES = {
     ("arknights", "tool.maa_client"): _json_fix(C.maa_config_path, maa_client),
     ("arknights", "tool.maa_startup"): _json_fix(C.maa_config_path, maa_startup),
     ("arknights", "tool.power"): _json_fix(C.maa_config_path, maa_power),
+    ("arknights", "tool.maa_no_update"): _json_fix(C.maa_config_path, maa_update),
     ("wuthering", "tool.okww_path"): okww_path,
     ("wuthering", "tool.okww_autostart"): okww_autostart,
+    ("wuthering", "tool.okww_no_update"): okww_update,
     ("bluearchive", "tool.baas_autostart"): baas_autostart,
     ("bluearchive", "tool.baas_emulator"): baas_emulator,
     ("bluearchive", "tool.baas_exit"): baas_exit,
     ("bluearchive", "tool.power"): baas_exit,
     ("bluearchive", "tool.baas_no_update"): baas_update,
     ("zzz", "tool.od_instance"): onedragon_instance,
+    ("zzz", "tool.od_no_update"): onedragon_update,
     ("genshin", "tool.bgi_game_path"): bgi_game_path,
     ("genshin", "tool.bgi_finish"): bgi_finish,
     ("genshin", "tool.power"): bgi_finish,
+    ("genshin", "tool.bgi_script_update"): bgi_script_update,
 }
 
 

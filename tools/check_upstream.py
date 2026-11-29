@@ -132,6 +132,65 @@ WATCH = [
             "任务中断:{Msg}",
         ],
     },
+    # How each tool updates itself: the settings Home checks (tool.*_no_update), where the
+    # version is read, and what tells a restart for an update from the end of a run
+    {
+        "repo": "MistEO/MXU",
+        "game": "Endfield",
+        "used_in": "gachashift/games/endfield.py",
+        "paths": ["src"],
+        "strings": [
+            "getPendingUpdateInfo(result.interface.version)",  # a waiting update installs at launch
+            "autoRunOnLaunch",
+        ],
+    },
+    {
+        "repo": "MaaAssistantArknights/MaaAssistantArknights",
+        "game": "Arknights",
+        "used_in": "gachashift/toolcheck.py",
+        "paths": ["src/MaaWpfGui/Configuration/Global", "src/MaaWpfGui/Main"],
+        "strings": [
+            "public bool CheckOnStartup",
+            "public bool AutoDownloadUpdatePackage",
+            "TryApplyPendingUpdatePackage",   # a downloaded update installs at the next launch
+            "MAA.Updater.exe",
+        ],
+    },
+    {
+        "repo": "ok-oldking/pyappify",
+        "game": "Wuthering Waves",
+        "used_in": "gachashift/toolcheck.py",
+        "paths": ["src-tauri/src"],
+        "strings": [
+            'UPDATE_METHOD_OPTION_MANUAL: &str = "MANUAL_UPDATE"',
+            'UPDATE_METHOD_OPTION_AUTO: &str = "AUTO_UPDATE"',
+            "pub current_version: Option<String>",
+            'get_app_base_path(app_name).join("app.json")',
+        ],
+    },
+    {
+        "repo": "OneDragon-Anything/ZenlessZoneZero-OneDragon",
+        "game": "Zenless Zone Zero",
+        "used_in": "gachashift/toolcheck.py",
+        "paths": ["src/one_dragon/envs", "src/one_dragon/launcher"],
+        "strings": [
+            "self.get('auto_update_code', True)",
+            "not env_config.auto_update_code",
+        ],
+    },
+    {
+        "repo": "babalae/better-genshin-impact",
+        "game": "Genshin Impact",
+        "used_in": "gachashift/toolcheck.py",
+        "paths": ["BetterGenshinImpact/Core/Script", "BetterGenshinImpact/Core/Config",
+                  "BetterGenshinImpact/Service"],
+        "strings": [
+            "自动更新订阅脚本完成: 成功 {Success} 个",
+            "_autoUpdateSubscribedScripts",
+            "_autoUpdateBeforeCommandLineRun",
+            "scriptConfig.AutoUpdateBeforeCommandLineRun",
+        ],
+    },
     {
         "repo": "babalae/bettergi-scripts-list",
         "game": "Genshin Impact",

@@ -13,6 +13,7 @@ from .. import report as R
 from ..config import app_dir
 from ..system import (StopRequested, gryphlink_processes, kill, kill_processes, pause, process_running,
                       read_since, start_steam_elevated, ts)
+from ..toolupdate import ToolAlive, updaters_in, wait_for_updaters, written_since
 from . import maaend_tasks
 from .base import FailureShots, Game, remove_file
 
@@ -196,6 +197,7 @@ class Endfield(Game):
 
     def run(self, timeout=5400):
         path = self.cfg["maaend_path"]
+        folder = os.path.dirname(path)
         log = os.path.join(self.cfg["log_dir"], "go-service.log")
         stop = failures = None
         try:
@@ -206,13 +208,19 @@ class Endfield(Game):
             # only what this run writes: an old log left behind mustn't trigger pictures
             log_start = os.path.getsize(log) if os.path.exists(log) else 0
             print(f"[{ts()}] starting {path}")
+            launched = time.time()
             subprocess.Popen([path], cwd=os.path.dirname(path))
             pause(15)
             start = time.time()
             watch = self.watch(log)
             failures = FailureWatch(log, self.snap, remove_file, log_start) if self.shot_dir else None
+            # MaaEnd installs an update it downloaded last time as it opens, then starts again
+            # and runs the tasks on the new version. Its tasks write go-service.log, so a
+            # MaaEnd gone before that is given time to come back.
+            alive = ToolAlive(lambda: process_running("MaaEnd.exe") or bool(updaters_in(folder)),
+                              settled=lambda: written_since(log, launched), name="MaaEnd")
             rounds = 0
-            while process_running("MaaEnd.exe") and time.time() - start < timeout:
+            while not alive.gone() and time.time() - start < timeout:
                 # every 2 s for the failure pictures; the rest every 10 s as before
                 pause(2)
                 rounds += 1
@@ -231,6 +239,7 @@ class Endfield(Game):
         finally:
             if failures:
                 self.failure_shots = failures.close()
+            wait_for_updaters(folder)
             self.capture(["MaaEnd.exe", "Endfield.exe"])
             kill(["MaaEnd.exe", "Endfield.exe"])
             kill_processes(gryphlink_processes())

@@ -13,6 +13,7 @@ import time
 from .. import report as R
 from ..system import (StopRequested, kill, kill_processes, launch_and_click, log_size, pause,
                       process_running, processes_in, read_since, restart_steam_if_running, ts)
+from ..toolupdate import ToolAlive, wait_for_updaters
 from .base import FailureShots, Game, minutes_since, remove_file
 
 GAME_EXE = "ZenlessZoneZero.exe"
@@ -134,8 +135,9 @@ class ZenlessZoneZero(Game):
 
     def run(self, timeout=3600):
         od_dir = self.cfg["od_dir"]
-        # The runtime launcher (in some OneDragon builds) starts without pulling code or
-        # reinstalling packages, so an unattended run can't stop at an update prompt
+        # The runtime launcher pulls the latest code first when auto_update_code is on (the
+        # default) and runs it in the same process, without an update prompt; the older full
+        # launcher is used when there is no runtime launcher
         runtime = os.path.join(od_dir, "OneDragon-RuntimeLauncher.exe")
         od_exe = runtime if os.path.exists(runtime) else os.path.join(od_dir, "OneDragon-Launcher.exe")
         log = os.path.join(od_dir, ".log", "log.txt")
@@ -156,6 +158,10 @@ class ZenlessZoneZero(Game):
                              creationflags=subprocess.CREATE_NEW_CONSOLE)
             watch = self.watch(log)
             failures = OneDragonFailures(log, self.snap, remove_file, offset) if self.shot_dir else None
+            # gone before any app line: give it time in case it is restarting after an update
+            alive = ToolAlive(lambda: bool(processes_in(od_dir)),
+                              settled=lambda: any(LINE.search(line) for line in read_since(log, offset).splitlines()),
+                              name="OneDragon")
             rounds = 0
             while time.time() - start < timeout:
                 # every 3 s for the failure pictures; the rest every 15 s as before
@@ -174,7 +180,7 @@ class ZenlessZoneZero(Game):
                     saw_game, game_gone = True, 0
                 elif saw_game:
                     game_gone += 1
-                if saw_od and not procs:
+                if saw_od and alive.gone():
                     reason = "exited"
                     break
                 if game_gone >= 2:  # -c closes the game at the end
@@ -186,6 +192,7 @@ class ZenlessZoneZero(Game):
             if failures:
                 self.failure_shots = failures.close()
             leftovers = [GAME_EXE, self.cfg.get("launcher_exe") if steam else None]
+            wait_for_updaters(od_dir)
             self.capture(leftovers, od_dir)
             kill_processes(processes_in(od_dir))
             kill(leftovers)

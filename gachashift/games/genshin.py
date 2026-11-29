@@ -16,6 +16,7 @@ import time
 from .. import report as R
 from ..system import (StopRequested, bring_to_front, kill, log_size, main_window_of, pause,
                       process_running, read_since, seconds_since_input, ts)
+from ..toolupdate import ToolAlive, updaters_in, wait_for_updaters
 from .base import FailureShots, Game, LiveLog, minutes_since, remove_file
 from .zzz import SERVER_UTC
 
@@ -32,6 +33,8 @@ DAILY = re.compile(r"检查每日奖励结果：[\"“]?([^\"”\r\n]+)")
 CLAIMED = "今日奖励已领取"
 REWARD_TASK = "前往冒险家协会领取奖励"  # the one-dragon task that claims the commission reward
 DONE = "一条龙和配置组任务结束"
+# BetterGI updating the scripts the player subscribed to (the commission script among them)
+SCRIPTS_UPDATED = re.compile(r"自动更新订阅脚本完成: 成功 (\d+) 个")
 # The commission script lists the four commissions it found ("委托 1 | name | 已完成 | ..."),
 # which newer versions log even when they can't read the reward progress
 LISTED = re.compile(r"^委托 (\d) \| .*? \| (已完成|未完成|未知) \|", re.M)
@@ -216,6 +219,10 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False):
         rep.note("note.no_records")
         return rep
 
+    scripts = sum(int(n) for n in SCRIPTS_UPDATED.findall(text))
+    if scripts:
+        rep.note("note.bgi_scripts_updated", count=scripts)
+
     mail = MAIL.findall(text)
     if mail:
         rep.add("mail", R.OK)
@@ -300,6 +307,10 @@ class Genshin(Game):
             watch = self.watch(log)
             failures = BetterGIFailures(log, self.snap, remove_file, offset) if self.shot_dir else None
             focus = FocusWatch(log, offset, bring_game_back)
+            # BetterGI updates only its scripts by itself, in the same process; its own update
+            # needs a click. The grace still covers an updater someone started.
+            alive = ToolAlive(lambda: process_running(TOOL_EXE) or bool(updaters_in(folder)),
+                              settled=lambda: DONE in read_since(log, offset), name="BetterGI")
             rounds = 0
             while time.time() - start < timeout:
                 # every 3 s for the failure pictures; the rest every 15 s as before
@@ -315,9 +326,10 @@ class Genshin(Game):
                     break
                 if process_running(TOOL_EXE):
                     saw_bgi = True
-                elif saw_bgi:
-                    reason = "exited"  # the finishing action closed it: the run is over
-                    break
+                if saw_bgi:
+                    if alive.gone():
+                        reason = "exited"  # the finishing action closed it: the run is over
+                        break
                 elif time.time() - start > start_timeout:
                     reason = "not_started"
                     break
@@ -332,6 +344,7 @@ class Genshin(Game):
         finally:
             if failures:
                 self.failure_shots = failures.close()
+            wait_for_updaters(folder)
             self.capture([TOOL_EXE, *GAME_EXES])
             kill([TOOL_EXE, *GAME_EXES])
             time.sleep(3)
