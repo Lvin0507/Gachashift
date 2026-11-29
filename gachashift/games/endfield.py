@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from .. import report as R
+from .. import toolcheck
 from ..config import app_dir
 from ..system import (StopRequested, gryphlink_processes, kill, kill_processes, pause, process_running,
                       read_since, start_steam_elevated, ts)
@@ -154,6 +155,15 @@ def parse_endfield_log(text, rep, interrupted=False, expected=None, labels=None)
     return rep
 
 
+def kept_shots(first, merged, new_shots, limit=3):
+    """The redo's failure pictures, plus the first run's for a task that is still unfinished
+    and has no newer picture."""
+    bad = {t.key for t in merged.tasks if t.status in maaend_tasks.REDO_STATUSES}
+    newer = {key for key, _ in new_shots}
+    older = [(key, path) for key, path in first.failure_shots if key in bad and key not in newer]
+    return (list(new_shots) + older)[:limit]
+
+
 def archive_log(log_dir, keep_days=14):
     """MaaEnd overwrites go-service.log on every launch, so keep a dated copy."""
     try:
@@ -174,6 +184,12 @@ def archive_log(log_dir, keep_days=14):
 class Endfield(Game):
     id = "endfield"
     required = ("maaend_path", "log_dir")
+    redo_from = None  # the first run's report, when this run only redoes what it left unfinished
+
+    @staticmethod
+    def redo_unfinished(rep):
+        """The tasks a second, partial run would do (runner: the game's second try)."""
+        return maaend_tasks.unfinished(rep)
 
     def game_exes(self):
         return ("Endfield.exe",)
@@ -200,6 +216,23 @@ class Endfield(Game):
         folder = os.path.dirname(path)
         log = os.path.join(self.cfg["log_dir"], "go-service.log")
         stop = failures = None
+        first, args, active = self.redo_from, [path], None
+        if first is not None:
+            active = (toolcheck.maaend_config(self.cfg) or {}).get("lastActiveInstanceId")
+            # only what the first run left unfinished, from a copy of the player's config that
+            # MaaEnd runs by name and closes after (its command line: --autostart -i ... -q)
+            entries = maaend_tasks.unfinished(first)
+            try:
+                name = maaend_tasks.write_redo(self.cfg, entries, ALIASES)
+            except (OSError, ValueError) as e:
+                print(f"[{ts()}] could not write MaaEnd's redo config: {type(e).__name__}: {e}")
+                name = None
+            if not name:
+                rep = maaend_tasks.merge_redo(first, self.new_report(), entries)
+                self.failure_shots = list(first.failure_shots)
+                return rep
+            print(f"[{ts()}] redoing in MaaEnd: {', '.join(entries)}")
+            args += ["--autostart", "-i", name, "--quit-after-run"]
         try:
             if self.cfg.get("via_steam"):
                 # MaaEnd starts the game through Steam; a Steam without admin rights would make
@@ -209,7 +242,7 @@ class Endfield(Game):
             log_start = os.path.getsize(log) if os.path.exists(log) else 0
             print(f"[{ts()}] starting {path}")
             launched = time.time()
-            subprocess.Popen([path], cwd=os.path.dirname(path))
+            subprocess.Popen(args, cwd=os.path.dirname(path))
             pause(15)
             start = time.time()
             watch = self.watch(log)
@@ -245,9 +278,15 @@ class Endfield(Game):
             kill_processes(gryphlink_processes())
             time.sleep(5)
             archive_log(self.cfg["log_dir"])
-        expected, labels = maaend_tasks.plan(self.cfg, ALIASES)
+            if first is not None:
+                maaend_tasks.restore_active(self.cfg, active)
+        expected, labels = maaend_tasks.plan(self.cfg, ALIASES,
+                                             maaend_tasks.REDO_NAME if first is not None else None)
         rep = parse_endfield_log(read_since(log, 0), self.new_report(), interrupted=bool(stop),
                                  expected=expected, labels=labels)
+        if first is not None:
+            rep = maaend_tasks.merge_redo(first, rep, entries)
+            self.failure_shots = kept_shots(first, rep, self.failure_shots)
         if stop:
             stop.report = rep  # show what was finished before the stop
             raise stop

@@ -79,14 +79,17 @@ def screenshot_folder():
     return app_dir() / "logs" / "screens"
 
 
-def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None):
+def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None, redo=None):
     """Run one game, turning any unexpected error into a report instead of a crash.
     shots: folder for the screenshot taken before cleanup, or None for no screenshot.
+    redo: the game's first report, for a second run that only does what it left unfinished.
     updates: the run's updater.Updates when updates are handled; an update the game's
     launcher started is attached to the report as rep.update."""
     game = game_cls(game_cfg)
     game.shot_dir = shots
     game.updater = updates
+    if redo is not None:
+        game.redo_from = redo
     rep = R.GameReport(game.id)
     missing = game.missing_settings()
     if missing:
@@ -215,7 +218,7 @@ def prune_screenshots(keep_days=SCREENSHOT_DAYS):
 RETRY_NOTES = ("note.baas_stopped_after_work", "note.baas_stuck_at", "note.baas_stopped_at")
 # what the run log says before each kind of second attempt
 RETRY_LOGS = {"note.retried": "log.retry", "note.retried_rest": "log.retry_rest",
-              "note.retried_after_update": "log.retry_update"}
+              "note.retried_after_update": "log.retry_update", "note.redid": "log.redo"}
 
 
 def stuck_partway(rep):
@@ -239,6 +242,18 @@ def retry_reason(rep):
         return "note.retried_rest" if stuck_partway(rep) else "note.retried"
     if failed_after_update(rep):
         return "note.retried_after_update"
+    return None
+
+
+def second_try(game_cls, game_cfg, rep):
+    """How a game gets a second go after the others, or None: "note.redid" to run only the
+    tasks it left unfinished (Endfield, whose tasks shouldn't be done twice), else the
+    retry_reason when the game's retry switch is on."""
+    redo = getattr(game_cls, "redo_unfinished", None)
+    if redo and game_cfg.get("redo_failed", True) and redo(rep):
+        return "note.redid"
+    if game_cfg.get("retry", True):
+        return retry_reason(rep)
     return None
 
 
@@ -324,7 +339,7 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
                 if getattr(reports[-1], "update", None):
                     later.append((len(reports) - 1, game_cls, game_cfg, 1))
                 # a test run of one game has someone watching it; they can just run it again
-                elif not only and game_cfg.get("retry", True) and retry_reason(reports[-1]):
+                elif not only and second_try(game_cls, game_cfg, reports[-1]):
                     retry.append((len(reports) - 1, game_cls, game_cfg))
 
             while later:
@@ -347,18 +362,32 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
         for index, game_cls, game_cfg in retry:
             # "nothing got done", "got stuck partway" or "failed as its tool updated itself":
             # the report says which
-            why = retry_reason(reports[index]) or "note.retried"
+            why = second_try(game_cls, game_cfg, reports[index]) or "note.retried"
+            redo = why == "note.redid"
             first_updates = [(k, p) for k, p in reports[index].notes if k in toolupdate.UPDATE_NOTES]
             log(f"[{ts()}] " + t(lang, RETRY_LOGS[why], game=game_name(game_cls.id, lang)))
             status(t(lang, "tray.retrying", game=plain(game_cls.id, lang)))
             try:
-                rep = run_game(game_cls, game_cfg, lang, wait_reset=False, shots=shots)
+                rep = run_game(game_cls, game_cfg, lang, wait_reset=False, shots=shots,
+                               redo=reports[index] if redo else None)
             except StopRequested as stop:
                 if getattr(stop, "report", None):
-                    stop.report.note(why)
+                    if not redo:  # a redo's report already says what was redone
+                        stop.report.note(why)
                     reports[index] = stop.report
                 reports.append(stopped_report())
                 return reports, True
+            if redo:
+                # the first run's results are kept for what went well, and so is its time;
+                # its pictures only where the redo still needs them
+                rep.seconds += reports[index].seconds
+                kept = {path for _, path in rep.failure_shots}
+                remove_file(reports[index].screenshot)
+                for _, path in reports[index].failure_shots:
+                    if path not in kept:
+                        remove_file(path)
+                reports[index] = rep
+                continue
             # the second attempt is what the game is in now, so it replaces the first; the
             # update happened in the first, so its note is carried over
             for note in first_updates:

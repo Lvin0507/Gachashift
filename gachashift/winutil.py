@@ -41,7 +41,7 @@ TOOLS = {
 # bgi_config (a list of BetterGI's one-dragon configs)
 FIELDS = {
     "endfield": [("maaend_path", "exe", None), ("game_path", "exe", None), ("log_dir", "dir", None),
-                 ("via_steam", "bool", None)],
+                 ("via_steam", "bool", None), ("redo_failed", "bool", None)],
     "arknights": [("maa_path", "exe", None), ("game_path", "exe", None), ("maa_log", "file", None), ("game_exe", "text", None)],
     "wuthering": [("okww_path", "exe", None), ("game_path", "exe", None), ("log_path", "file", None),
                   ("steam_client", "bool", None), ("steam_appid", "text", None),

@@ -38,15 +38,16 @@ def load(path):
     return json.loads(body), layout
 
 
-def save_text(path, text):
-    shutil.copy2(path, path + BACKUP)
+def save_text(path, text, backup=True):
+    if backup:
+        shutil.copy2(path, path + BACKUP)
     temp = path + ".gachashift-new"
     with open(temp, "w", encoding="utf-8", newline="") as f:
         f.write(text)
     os.replace(temp, path)
 
 
-def save(path, data, layout):
+def save(path, data, layout, backup=True):
     text = json.dumps(data, ensure_ascii=False, indent=layout["indent"])
     if layout["trailing"]:
         text += "\n"
@@ -54,7 +55,7 @@ def save(path, data, layout):
         text = text.replace("\n", "\r\n")
     if layout["bom"]:
         text = "﻿" + text
-    save_text(path, text)
+    save_text(path, text, backup)
 
 
 def edit(path, change):

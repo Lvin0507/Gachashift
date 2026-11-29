@@ -17,7 +17,7 @@ CLEAN = (OK, ALREADY, NOTHING)          # nothing to look at
 SUCCESS = CLEAN + (PARTIAL,)            # at least something got done
 INFO_NOTES = ("note.finished", "note.retried", "note.retried_rest", "note.updated",
               "note.baas_restarted", "note.tool_updated", "note.tool_updated_to",
-              "note.retried_after_update", "note.bgi_scripts_updated")  # notes that don't mean a problem
+              "note.retried_after_update", "note.bgi_scripts_updated", "note.redid")  # notes that don't mean a problem
 
 
 @dataclass
@@ -26,6 +26,7 @@ class TaskResult:
     status: str           # one of the constants above
     detail: str = ""      # language-neutral extra info, e.g. "3/3" or "x4"
     new: bool = False     # task the label table doesn't know yet
+    redone: bool = False  # run again on its own after the other games (Endfield)
 
 
 @dataclass
@@ -59,6 +60,8 @@ def render_game(report, lang):
         label = report.label(task.key, lang)
         if task.new:
             label += " " + t(lang, "note.new_task")
+        if task.redone:
+            label += " 🔁"
         status = t(lang, f"status.{task.status}")
         if task.detail:
             status += f" ({task.detail})"
@@ -144,7 +147,8 @@ def render_compact(report, lang):
             else t(lang, "compact.done"))
     if "note.finished" in notes:
         line += t(lang, "compact.minutes", minutes=notes["note.finished"]["minutes"])
-    if any(key in notes for key in ("note.retried", "note.retried_rest", "note.retried_after_update")):
+    if any(key in notes for key in ("note.retried", "note.retried_rest", "note.retried_after_update",
+                                    "note.redid")):
         line += t(lang, "compact.retried")
     if "note.tool_updated_to" in notes:
         line += t(lang, "compact.tool_updated_to", **notes["note.tool_updated_to"])

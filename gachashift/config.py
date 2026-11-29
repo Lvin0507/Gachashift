@@ -62,6 +62,8 @@ DEFAULT_CONFIG = {
 # hand-ins), so a second run there is better left to the player.
 for _gid, _game in DEFAULT_CONFIG["games"].items():
     _game["retry"] = _gid != "endfield"
+# Endfield instead runs again only the tasks that didn't finish (runner.second_try)
+DEFAULT_CONFIG["games"]["endfield"]["redo_failed"] = True
 
 
 def app_dir():
