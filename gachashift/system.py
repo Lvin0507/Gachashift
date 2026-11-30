@@ -32,6 +32,21 @@ def stop_requested():
     return stop_file().exists()
 
 
+# Held together anywhere, these stop the run: in the dark, with the screen dimmed to almost
+# nothing, a key combination is easier to find than the tray icon (1 Dec)
+STOP_KEYS = (0x11, 0x12, 0x10, ord("S"))   # Ctrl, Alt, Shift, S
+STOP_KEYS_TEXT = "Ctrl+Alt+Shift+S"
+
+
+def stop_keys_held():
+    """True while Ctrl+Alt+Shift+S are all held down, whichever window has the focus."""
+    try:
+        user32 = ctypes.windll.user32
+        return all(user32.GetAsyncKeyState(key) & 0x8000 for key in STOP_KEYS)
+    except Exception:
+        return False
+
+
 def clear_stop():
     try:
         stop_file().unlink()
@@ -61,6 +76,9 @@ def pause(seconds):
                 _PUMP()
             except Exception:
                 pass
+        if stop_keys_held() and not stop_requested():
+            print(f"[{ts()}] {STOP_KEYS_TEXT} pressed; stopping the run")
+            stop_file().touch()  # so every later check sees the stop too
         if stop_requested():
             raise StopRequested()
         left = end - time.time()

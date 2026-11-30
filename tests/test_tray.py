@@ -48,3 +48,40 @@ class PauseTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StopKeysTest(unittest.TestCase):
+    """Ctrl+Alt+Shift+S stops the run from anywhere (1 Dec: hard to find the tray icon in the dark)."""
+
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.TemporaryDirectory()
+        self.stop = mock.patch.object(system, "stop_file",
+                                      lambda: __import__("pathlib").Path(self.dir.name) / "stop.request")
+        self.stop.start()
+
+    def tearDown(self):
+        self.stop.stop()
+        self.dir.cleanup()
+
+    def held(self, keys):
+        user32 = mock.Mock()
+        user32.GetAsyncKeyState.side_effect = lambda key: 0x8000 if key in keys else 0
+        return mock.patch("ctypes.windll", mock.Mock(user32=user32), create=True)
+
+    def test_all_four_keys(self):
+        with self.held({0x11, 0x12, 0x10, ord("S")}):
+            self.assertTrue(system.stop_keys_held())
+        with self.held({0x11, 0x12, ord("S")}):   # no Shift
+            self.assertFalse(system.stop_keys_held())
+
+    def test_pause_stops_and_leaves_the_stop_file(self):
+        with self.held({0x11, 0x12, 0x10, ord("S")}), \
+                mock.patch.object(system.time, "sleep", lambda s: None):
+            with self.assertRaises(system.StopRequested):
+                system.pause(5)
+        self.assertTrue(system.stop_requested())   # later checks (no update after a stop) see it
+
+    def test_not_on_windows_never_stops(self):
+        with mock.patch("ctypes.windll", None, create=True):
+            self.assertFalse(system.stop_keys_held())

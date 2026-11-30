@@ -121,10 +121,10 @@ def _keep_on_top(hwnd):
 
 
 class RunOverlay:
-    def __init__(self, text, log_path=None, clock=time.time):
+    def __init__(self, text, log_path=None, clock=time.time, hint=""):
         self.clock, self.started = clock, clock()
         self.window = None
-        self.text = text
+        self.text, self.hint = text, hint
         self.tail = LogTail(log_path or run_log_path())
         self.read_at = self.topmost_at = 0.0
         try:
@@ -148,7 +148,8 @@ class RunOverlay:
         window.setStyleSheet(
             "QWidget#panel { background: rgba(18, 20, 28, 230); border-radius: 10px; }"
             "QLabel { color: #e8e8ee; background: transparent; }"
-            "QLabel#title { color: #F4B860; font-weight: 600; }")
+            "QLabel#title { color: #F4B860; font-weight: 600; }"
+            "QLabel#hint { color: #9aa0b4; font-size: 8pt; }")
         panel = QWidget(window)
         panel.setObjectName("panel")
         panel.setGeometry(0, 0, WIDTH, HEIGHT)
@@ -168,6 +169,10 @@ class RunOverlay:
         self.log.setFont(mono)
         layout.addWidget(self.title)
         layout.addWidget(self.log, 1)
+        if self.hint:
+            footer = QLabel(self.hint, panel)
+            footer.setObjectName("hint")
+            layout.addWidget(footer)
 
         area = app.primaryScreen().availableGeometry()
         window.move(*place((area.x(), area.y(), area.width(), area.height())))

@@ -471,7 +471,8 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
         if opts.get("overlay", True):
             from . import system
             from .overlay import RunOverlay
-            overlay = RunOverlay(t(lang, "tray.starting"))
+            overlay = RunOverlay(t(lang, "tray.starting"),
+                                 hint=t(lang, "overlay.stop_hint", keys=system.STOP_KEYS_TEXT))
             system.set_pump(lambda: (icon.pump(), overlay.refresh()))
 
     def status(text):

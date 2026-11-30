@@ -59,7 +59,7 @@ class RunTray:
             self.title.setEnabled(False)
             self.menu.addAction(self.title)
             self.menu.addSeparator()
-            stop = QAction(t(lang, "tray.stop"), self.menu)
+            stop = QAction(f"{t(lang, 'tray.stop')}  ({system.STOP_KEYS_TEXT})", self.menu)
             stop.triggered.connect(self.stop)
             self.menu.addAction(stop)
             self.icon.setContextMenu(self.menu)

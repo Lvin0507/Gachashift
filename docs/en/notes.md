@@ -13,7 +13,7 @@ Read this before leaving Gachashift to run overnight. Most mornings that go wron
 
 - **Leave the mouse and keyboard alone.** Most tools use the real mouse, and touching it gets in their way: BAAS, for one, stops when the mouse moves. Wuthering Waves' ok-ww can run in the background and is less affected.
 - **To see how far it got**, look at the see-through window on the right of the screen: the game being run, for how long, and the last lines of the log. Clicks go through it and screenshots can't see it, so it doesn't bother the tools. Turn it off under General → "Show a small progress window while running".
-- **To stop partway**, press **Stop** at the bottom of the app, or right-click the tray icon and choose **Stop the run**. The game being run is closed, the sound and brightness come back, the PC stays on, and the report lists what finished before the stop.
+- **To stop partway**, **hold Ctrl+Alt+Shift+S for about a second**, whatever is on the screen: no window to find, even with the screen dimmed. Or press **Stop** at the bottom of the app, or right-click the tray icon and choose **Stop the run**. The game being run is closed, the sound and brightness come back, the PC stays on, and the report lists what finished before the stop.
 - **If you're using the PC when the schedule fires**, "Gachashift is about to start" gives you 60 seconds to choose **Skip this time** or **Start now**. With no answer, nobody is taken to be there and the run starts.
 
 ## The tools

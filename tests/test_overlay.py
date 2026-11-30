@@ -86,11 +86,18 @@ class WindowTest(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def make(self, hidden_from_screenshots):
+    def make(self, hidden_from_screenshots, hint=""):
         clock = [100.0]
         with mock.patch.object(overlay, "exclude_from_capture", lambda hwnd: hidden_from_screenshots):
-            win = overlay.RunOverlay("Starting...", self.path, clock=lambda: clock[0])
+            win = overlay.RunOverlay("Starting...", self.path, clock=lambda: clock[0], hint=hint)
         return win, clock
+
+    def test_says_how_to_stop(self):
+        from PySide6.QtWidgets import QLabel
+        win, _ = self.make(True, hint="Hold Ctrl+Alt+Shift+S to stop")
+        texts = [label.text() for label in win.window.findChildren(QLabel)]
+        self.assertIn("Hold Ctrl+Alt+Shift+S to stop", texts)
+        win.close()
 
     def test_shows_game_time_and_log(self):
         win, clock = self.make(True)

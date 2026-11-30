@@ -18,7 +18,7 @@ Gachashift read the tool's own settings file and found a setting that would make
 
 ### How do I stop a run?
 
-Press **Stop** at the bottom of the app, or right-click the tray icon and choose **Stop the run**. The game being run is closed, the PC stays on, and the report lists what finished before the stop.
+**Hold Ctrl+Alt+Shift+S for about a second**, whatever is on the screen. It is the easiest way in the middle of the night, with the screen dimmed and the tray icon hard to find. Or press **Stop** at the bottom of the app, or right-click the tray icon and choose **Stop the run**. The game being run is closed, the brightness and sound come back, the PC stays on, and the report lists what finished before the stop.
 
 ### What is the see-through window on the right? Does it get in the tools' way?
 
