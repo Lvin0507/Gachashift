@@ -25,6 +25,7 @@ DEFAULT_CONFIG = {
         "shutdown": True,        # shut the PC down when everything is done
         "check_updates": True,   # ask GitHub for a newer release when the app opens
         "screenshots": True,     # send a screenshot of a game that didn't go well
+        "overlay": True,         # a small see-through window with the game and log while running
         "update_games": False,   # check for and run client updates first (updater.py)
     },
     "appearance": {

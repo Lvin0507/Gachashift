@@ -18,6 +18,7 @@
     "shutdown": true,
     "check_updates": true,
     "screenshots": true,
+    "overlay": true,
     "update_games": false
   },
   "appearance": {

@@ -142,7 +142,8 @@ def build(app):
     inner.addWidget(label(app.tr("general.while_running"), "h2"))
     options = app.cfg["options"]
     for key, text in (("mute", "general.mute"), ("dim_screen", "general.dim"),
-                      ("shutdown", "general.shutdown"), ("screenshots", "general.screenshots")):
+                      ("shutdown", "general.shutdown"), ("screenshots", "general.screenshots"),
+                      ("overlay", "general.overlay")):
         inner.addLayout(switch_row(app.tr(text), bool(options.get(key, True)),
                                    lambda on, key=key: app.set_option(key, on)))
         if key == "dim_screen":
@@ -150,6 +151,8 @@ def build(app):
             inner.addWidget(dim_controls(app, options))
         if key == "screenshots":
             inner.addWidget(label(app.tr("general.screenshots_hint"), "hint", wrap=True))
+        if key == "overlay":
+            inner.addWidget(label(app.tr("general.overlay_hint"), "hint", wrap=True))
     inner.addLayout(switch_row(app.tr("general.update_games"), bool(options.get("update_games", False)),
                                lambda on: app.set_option("update_games", on)))
     inner.addWidget(label(app.tr("general.update_games_hint"), "hint", wrap=True))

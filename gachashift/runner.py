@@ -464,10 +464,22 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
         rep.note("note.previous_unfinished", started=cut_off)
         notices.append(rep)
     running_file().write_text(json.dumps({"pid": os.getpid(), "started": ts(), "only": only}))
-    icon = None
+    icon = overlay = None
     if tray:
         from .tray import RunTray
         icon = RunTray(lang)
+        if opts.get("overlay", True):
+            from . import system
+            from .overlay import RunOverlay
+            overlay = RunOverlay(t(lang, "tray.starting"))
+            system.set_pump(lambda: (icon.pump(), overlay.refresh()))
+
+    def status(text):
+        """What is running now, for the tray icon and the progress window."""
+        if icon:
+            icon.status(text)
+        if overlay:
+            overlay.status(text)
     try:
         # On the lock screen no tool can see or click anything, so report it instead of hanging
         if not only and not wait_for_unlock():
@@ -481,11 +493,13 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             with KeepAwake():
                 reports, stopped = run_games(cfg, only, lang, opts, log, shots=shots,
                                              dim=dim or (ask_first and opts.get("dim_screen", False)),
-                                             status=icon.status if icon else None)
+                                             status=status if icon else None)
     except StopRequested:  # stopped while waiting for the lock screen to clear
         stopped = True
         reports.append(stopped_report())
     finally:
+        if overlay:
+            overlay.close()
         if icon:
             icon.close()
         try:
