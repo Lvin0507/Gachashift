@@ -745,6 +745,32 @@ def shutdown(delay=5):
 _OUR_STEAM = set()  # pids of the Steam this process started (it already has admin rights)
 
 
+def process_elevated(pid):
+    """True if the process runs with admin rights, False if not, None if that can't be told."""
+    try:
+        kernel32, advapi32 = ctypes.windll.kernel32, ctypes.windll.advapi32
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        process = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not process:
+            return None
+        try:
+            token = wintypes.HANDLE()
+            if not advapi32.OpenProcessToken(process, 0x0008, ctypes.byref(token)):  # TOKEN_QUERY
+                return None
+            try:
+                elevated, size = wintypes.DWORD(), wintypes.DWORD()
+                if not advapi32.GetTokenInformation(token, 20, ctypes.byref(elevated),  # TokenElevation
+                                                    ctypes.sizeof(elevated), ctypes.byref(size)):
+                    return None
+                return bool(elevated.value)
+            finally:
+                kernel32.CloseHandle(token)
+        finally:
+            kernel32.CloseHandle(process)
+    except Exception:
+        return None
+
+
 def restart_steam_if_running():
     """A Steam that is already running without admin rights makes admin-only games ask for
     elevation (a UAC prompt no script can click). Close it gracefully so that our elevated
@@ -754,6 +780,11 @@ def restart_steam_if_running():
         return
     if running & _OUR_STEAM:
         return  # started by us: restarting would only interrupt its downloads
+    if all(process_elevated(pid) for pid in running):
+        # already has admin rights, e.g. restarted for this game's update check a moment ago
+        # (30 Nov: Steam was restarted twice for one game, about 20 s each time)
+        _OUR_STEAM.update(running)
+        return
     print(f"[{ts()}] Steam is already running; restarting it with admin rights")
     os.startfile("steam://exit")  # graceful exit
     for _ in range(30):
