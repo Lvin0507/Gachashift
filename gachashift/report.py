@@ -17,7 +17,8 @@ CLEAN = (OK, ALREADY, NOTHING)          # nothing to look at
 SUCCESS = CLEAN + (PARTIAL,)            # at least something got done
 INFO_NOTES = ("note.finished", "note.retried", "note.retried_rest", "note.updated",
               "note.baas_restarted", "note.tool_updated", "note.tool_updated_to",
-              "note.retried_after_update", "note.bgi_scripts_updated", "note.redid")  # notes that don't mean a problem
+              "note.retried_after_update", "note.bgi_scripts_updated", "note.redid",
+              "note.bgi_scripts")  # notes that don't mean a problem
 
 
 @dataclass
@@ -154,6 +155,8 @@ def render_compact(report, lang):
         line += t(lang, "compact.tool_updated_to", **notes["note.tool_updated_to"])
     elif "note.tool_updated" in notes:
         line += t(lang, "compact.tool_updated", **notes["note.tool_updated"])
+    if "note.bgi_scripts" in notes:
+        line += t(lang, "compact.bgi_scripts", **notes["note.bgi_scripts"])
     if "note.updated" in notes:
         line += t(lang, "compact.updated")
     if "note.baas_restarted" in notes:

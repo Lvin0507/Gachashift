@@ -186,6 +186,7 @@ WATCH = [
                   "BetterGenshinImpact/Service"],
         "strings": [
             "自动更新订阅脚本完成: 成功 {Success} 个",
+            "更新脚本成功: {Path}",
             "_autoUpdateSubscribedScripts",
             "_autoUpdateBeforeCommandLineRun",
             "scriptConfig.AutoUpdateBeforeCommandLineRun",

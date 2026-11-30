@@ -35,6 +35,8 @@ REWARD_TASK = "前往冒险家协会领取奖励"  # the one-dragon task that cl
 DONE = "一条龙和配置组任务结束"
 # BetterGI updating the scripts the player subscribed to (the commission script among them)
 SCRIPTS_UPDATED = re.compile(r"自动更新订阅脚本完成: 成功 (\d+) 个")
+SCRIPT_UPDATED = re.compile(r'更新脚本成功: "([^"]+)"')  # one per script: "js/AutoCommissionNova"
+SHOWN_SCRIPTS = 4
 # The commission script lists the four commissions it found ("委托 1 | name | 已完成 | ..."),
 # which newer versions log even when they can't read the reward progress
 LISTED = re.compile(r"^委托 (\d) \| .*? \| (已完成|未完成|未知) \|", re.M)
@@ -188,6 +190,18 @@ def bring_game_back():
     return False
 
 
+def script_names(paths, shown=SHOWN_SCRIPTS):
+    """ "js/AutoCommissionNova", "combat/全配队通用（日常向）.txt" -> "AutoCommissionNova, 全配队通用（日常向）",
+    the first few only."""
+    names = []
+    for path in paths:
+        name = os.path.splitext(path.replace("\\", "/").rstrip("/").split("/")[-1])[0]
+        if name and name not in names:
+            names.append(name)
+    text = ", ".join(names[:shown])
+    return text + (", …" if len(names) > shown else "")
+
+
 def count_commissions(text):
     """(done, total) of today's four commissions, or None if the script didn't run.
     The progress line is only logged when the commission page is read, usually before the
@@ -221,7 +235,7 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False):
 
     scripts = sum(int(n) for n in SCRIPTS_UPDATED.findall(text))
     if scripts:
-        rep.note("note.bgi_scripts_updated", count=scripts)
+        rep.note("note.bgi_scripts", count=scripts, scripts=script_names(SCRIPT_UPDATED.findall(text)))
 
     mail = MAIL.findall(text)
     if mail:

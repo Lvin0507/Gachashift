@@ -44,6 +44,7 @@ STRINGS = {
         "note.tool_updated": "🆕 {tool} updated itself today",
         "note.tool_updated_to": "🆕 {tool} updated itself today ({old} → {new})",
         "note.bgi_scripts_updated": "🆕 BetterGI updated {count} subscribed script(s) before the run",
+        "note.bgi_scripts": "🆕 BetterGI updated {count} subscribed script(s) before the run: {scripts}",
         "note.previous_unfinished": "⚠️ The run that started {started} never finished (power cut, crash or the PC turned off), so it sent no report.",
         "crash.message": "❌ Gachashift stopped with an error and couldn't finish this morning's run.\n{error}\nDetails are in {log}.",
         "note.stopped": "⏹️ Stopped by you. Everything Gachashift had opened was closed, and the PC was left on.",
@@ -105,6 +106,7 @@ STRINGS = {
         "compact.restarted": " · BAAS restarted after getting stuck at “{task}”",
         "compact.tool_updated": " · {tool} updated itself",
         "compact.tool_updated_to": " · {tool} updated {old} → {new}",
+        "compact.bgi_scripts": " · BetterGI updated {count} script(s): {scripts}",
     },
     "zh": {
         "report.title": "🌅 Gachashift 战报 ({date})",
@@ -142,6 +144,7 @@ STRINGS = {
         "note.tool_updated": "🆕 {tool} 今天自己更新了",
         "note.tool_updated_to": "🆕 {tool} 今天自己更新了（{old} → {new}）",
         "note.bgi_scripts_updated": "🆕 BetterGI 跑之前更新了 {count} 个订阅脚本",
+        "note.bgi_scripts": "🆕 BetterGI 跑之前更新了 {count} 个订阅脚本：{scripts}",
         "note.previous_unfinished": "⚠️ {started} 开始的那次运行没有正常结束（断电、程序出错或电脑被关掉），所以没有发出战报。",
         "crash.message": "❌ Gachashift 出错停下了，今天早上的运行没有完成。\n{error}\n详细信息在 {log}。",
         "note.stopped": "⏹️ 已由你停止。Gachashift 打开的程序都已关闭，电脑保持开机。",
@@ -203,6 +206,7 @@ STRINGS = {
         "compact.restarted": " · 卡在「{task}」后重开过 BAAS",
         "compact.tool_updated": " · {tool} 自己更新了",
         "compact.tool_updated_to": " · {tool} 更新了 {old} → {new}",
+        "compact.bgi_scripts": " · BetterGI 更新了 {count} 个脚本：{scripts}",
     },
 }
 

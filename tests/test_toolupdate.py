@@ -275,10 +275,33 @@ class ReportTest(unittest.TestCase):
         self.assertIn("MAA updated itself today (v6.23.1 → v6.24.0)", R.render_game(rep, "en"))
 
     def test_bettergi_scripts(self):
-        text = ("[04:00:01.000] [INF] BetterGenshinImpact.Core.Script.ScriptRepoUpdater\n"
-                "自动更新订阅脚本完成: 成功 3 个, 失败 0 个\n")
+        head = "[06:42:32.353] [INF] [Primary:S1:P1:T1] BetterGenshinImpact.Core.Script.ScriptRepoUpdater\n"
+        text = "".join(head + line + "\n\n" for line in [
+            '更新脚本成功: "combat/全配队通用（日常向）.txt"',
+            '更新脚本成功: "js/AutoCommissionNova"',
+            '更新脚本成功: "js/使用历练点完成每日委托"',
+            '更新脚本成功: "pathing/地方特产"',
+            "自动更新订阅脚本完成: 成功 4 个, 失败 0 个",
+            genshin.DONE,
+        ])
         rep = genshin.parse_bgi_log(text, R.GameReport("genshin"), 10, "exited")
-        self.assertIn(("note.bgi_scripts_updated", {"count": 3}), rep.notes)
+        names = "全配队通用（日常向）, AutoCommissionNova, 使用历练点完成每日委托, 地方特产"
+        self.assertIn(("note.bgi_scripts", {"count": 4, "scripts": names}), rep.notes)
+        rep.add("commission", R.OK)
+        line = R.render_compact(rep, "zh")  # an all-done game is one line on the phone
+        self.assertEqual(line.count("\n"), 0, line)
+        self.assertIn(f"BetterGI 更新了 4 个脚本：{names}", line)
+        self.assertIn(f"updated 4 subscribed script(s) before the run: {names}", R.render_game(rep, "en"))
+
+    def test_script_names(self):
+        paths = ["js/A", "js/B", "pathing/C", "combat/D.txt", "js/E", "js/A"]
+        self.assertEqual(genshin.script_names(paths), "A, B, C, D, …")
+        self.assertEqual(genshin.script_names(["js\\Win"]), "Win")
+        self.assertEqual(genshin.script_names([]), "")
+
+    def test_older_reports_still_show(self):
+        rep = report(R.OK, notes=[("note.bgi_scripts_updated", {"count": 3})])
+        self.assertIn("3", R.render_game(rep, "en"))  # saved before the names were kept
 
 
 # --- setup checks: each tool's own update stays on ------------------------------------------
