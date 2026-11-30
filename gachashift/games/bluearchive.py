@@ -234,6 +234,7 @@ class BlueArchive(Game):
                 rep.add("baas", R.FAIL)
                 rep.note("note.not_started", hint="hint.launcher")
                 return rep
+            self.game_started = True
             start = launched = time.time()  # time BAAS itself, not the launcher
             before = read_events(event_paths(baas_dir))
             ticks = _ticks(before)

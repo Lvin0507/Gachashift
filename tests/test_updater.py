@@ -581,6 +581,31 @@ class BeforeRunTest(unittest.TestCase):
         updates.before_run([self.game(screen=FakeScreen([picture("update")]), opened=opened)])
         self.assertEqual((opened, updates.pending), ([], {}))
 
+    def test_launcher_left_in_the_tray_is_no_update(self):
+        # 30 Nov: Wuthering Waves' launcher stayed in the tray after the game closed; the
+        # cleanup found no window and reported "the client update didn't finish"
+        class NoWindow(FakeScreen):
+            def window(self, restore=False):
+                return None
+        updater.remember_start_button("bluearchive:bluearchive launcher.exe", BUTTON,
+                                      updater.look(picture("start"), BUTTON))
+        updates = updater.Updates(log=lambda m: None)
+        game = self.game(screen=NoWindow([picture("start")]))
+        self.assertIsNone(updates.start_in_run(game))
+        self.assertEqual(updates.pending, {})
+        self.assertEqual(updates.failed, {})
+
+    def test_no_update_looked_for_once_this_run_started_the_game(self):
+        # the game was started from its launcher this run, so the launcher had no update; it
+        # simply stays open after the game closes
+        updates = mock.Mock()
+        game = self.game(screen=FakeScreen([picture("update")]))
+        game.updater, game.game_started = updates, True
+        with mock.patch("gachashift.games.base.process_running", lambda n: n.startswith("BlueArchive L")):
+            game.check_launcher()
+        self.assertTrue(game.launcher_left)      # still there for the report's explanation
+        updates.start_in_run.assert_not_called()
+
     def test_update_found_at_cleanup(self):
         frames = [picture("pause", progress=p / 10) for p in range(10)]
         screen = FakeScreen([picture("update")] * 20)

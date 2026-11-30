@@ -129,9 +129,10 @@ class ZenlessZoneZero(Game):
         return open_it
 
     def _open_through_steam(self):
-        return launch_and_click(
+        self.game_started = launch_and_click(
             self.open_launcher(), self.cfg["launcher_exe"], self.cfg["start_button"], GAME_EXE,
             wait_after=60, remember=self.launcher_key(), careful=self.clicks_carefully())
+        return self.game_started
 
     def run(self, timeout=3600):
         od_dir = self.cfg["od_dir"]

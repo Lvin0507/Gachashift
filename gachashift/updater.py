@@ -589,7 +589,12 @@ class Updates:
         self.log(f"{game.id}: the launcher was left open; looking for an update")
         update = LauncherUpdate(game.id, game.launcher_screen(), game.launcher_key(),
                                 game.launcher_group())
-        if update.check() == "no_update":
+        found = update.check()
+        if found == "no_update":
+            return None
+        if found in ("no_window", "no_picture"):
+            # only its process is left (in the tray): no page showing an update (30 Nov)
+            self.log(f"{game.id}: the launcher has no window open; nothing to update")
             return None
         return self._started(game, update, update.begin())
 

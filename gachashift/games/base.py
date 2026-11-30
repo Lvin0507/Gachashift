@@ -135,6 +135,7 @@ class Game:
         self.shot = None      # the screenshot taken before cleanup, if any
         self.stalled = 0      # minutes without progress, if the game was ended for that
         self.launcher_left = False  # its launcher was open but the game wasn't, at cleanup
+        self.game_started = False   # Gachashift's click on the launcher started the game this run
         self.updater = None   # updater.Updates when "Update games first" is on
         self.update = None    # an update this run started for the game, still downloading
         self.failure_shots = []  # (task key, path) taken while the tool ran, as a task failed
@@ -154,9 +155,11 @@ class Game:
     def check_launcher(self):
         if self.launcher_running():
             self.launcher_left = not any(process_running(n) for n in self.game_exes() if n)
-        if self.launcher_left and self.updater and not stop_requested():
+        if self.launcher_left and self.updater and not stop_requested() and not self.game_started:
             # the launcher is still showing this game's page: start the update right here
-            # (not after a stop: the player wants everything closed, not an update clicked)
+            # (not after a stop: the player wants everything closed, not an update clicked).
+            # A game this run started had no update waiting: its launcher simply stays open
+            # after the game closes (Kuro's does), so there is nothing to look for (30 Nov)
             try:
                 self.update = self.updater.start_in_run(self)
             except Exception as e:  # cleanup must go on (a stop request is seen again later)
