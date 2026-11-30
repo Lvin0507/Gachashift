@@ -47,9 +47,13 @@ def set_pump(pump):
     _PUMP = pump
 
 
+PUMP_STEP = 0.1   # seconds between two looks at the tray icon's clicks while waiting
+
+
 def pause(seconds):
     """Sleep, but give up at once with StopRequested if the user asked to stop. Every wait in a
-    run goes through here, so a stop takes effect within a second wherever the run is."""
+    run goes through here, so a stop takes effect within a second wherever the run is. With a
+    tray icon, its clicks are handled every PUMP_STEP so its menu opens and works at once."""
     end = time.time() + seconds
     while True:
         if _PUMP is not None:
@@ -62,7 +66,7 @@ def pause(seconds):
         left = end - time.time()
         if left <= 0:
             return
-        time.sleep(min(1.0, left))
+        time.sleep(min(PUMP_STEP if _PUMP is not None else 1.0, left))
 
 
 def seconds_since_input():

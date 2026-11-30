@@ -2,13 +2,34 @@
 stop. The run has no window, so without it a scheduled run is invisible until the report.
 
 Qt only handles the icon's clicks while the run waits in system.pause(), which happens at
-least every few seconds in every game, so the menu can take a moment to respond."""
+least every few seconds in every game, so the menu can take a moment to respond.
+
+A run has admin rights (the games need them) and the taskbar doesn't, and Windows keeps a
+program without admin rights from sending messages to one with them. The taskbar tells the icon
+about a click with such a message, so without allow_taskbar_clicks() the icon shows but a
+right-click on it does nothing (30 Nov)."""
 
 import sys
 from pathlib import Path
 
 from . import system
 from .i18n import t
+
+
+# The message Qt has the taskbar send for clicks on its tray icons (MYWM_NOTIFYICON in Qt's
+# qwindowssystemtrayicon.cpp)
+WM_APP = 0x8000
+QT_TRAY_MESSAGE = WM_APP + 101
+MSGFLT_ADD = 1
+
+
+def allow_taskbar_clicks():
+    """Let the taskbar's click messages through to an icon of a run with admin rights."""
+    try:
+        import ctypes
+        ctypes.windll.user32.ChangeWindowMessageFilter(QT_TRAY_MESSAGE, MSGFLT_ADD)
+    except Exception as e:  # not on Windows, or too old: the icon still shows
+        print(f"tray clicks may not reach the icon: {type(e).__name__}: {e}")
 
 
 def icon_file():
@@ -29,6 +50,7 @@ class RunTray:
             self.app.setQuitOnLastWindowClosed(False)
             if not QSystemTrayIcon.isSystemTrayAvailable():
                 return
+            allow_taskbar_clicks()
             path = icon_file()
             image = QIcon(path) if path else self.app.style().standardIcon(QStyle.SP_MediaPlay)
             self.icon = QSystemTrayIcon(image)
