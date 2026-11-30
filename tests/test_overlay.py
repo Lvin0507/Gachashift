@@ -66,6 +66,14 @@ class LayoutTest(unittest.TestCase):
             self.assertFalse(overlay.exclude_from_capture(42))
 
 
+try:
+    import PySide6  # noqa: F401  (the test machine only installs what the tests need)
+    HAVE_QT = True
+except ImportError:
+    HAVE_QT = False
+
+
+@unittest.skipUnless(HAVE_QT, "PySide6 isn't installed")
 class WindowTest(unittest.TestCase):
     """The window itself, drawn off screen."""
 
