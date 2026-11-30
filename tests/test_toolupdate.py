@@ -295,7 +295,7 @@ class ReportTest(unittest.TestCase):
 
     def test_script_names(self):
         paths = ["js/A", "js/B", "pathing/C", "combat/D.txt", "js/E", "js/A"]
-        self.assertEqual(genshin.script_names(paths), "A, B, C, D, …")
+        self.assertEqual(genshin.script_names(paths), "A, B, C, D, E")  # all of them, once each
         self.assertEqual(genshin.script_names(["js\\Win"]), "Win")
         self.assertEqual(genshin.script_names([]), "")
 

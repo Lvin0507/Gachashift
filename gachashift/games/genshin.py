@@ -36,7 +36,6 @@ DONE = "一条龙和配置组任务结束"
 # BetterGI updating the scripts the player subscribed to (the commission script among them)
 SCRIPTS_UPDATED = re.compile(r"自动更新订阅脚本完成: 成功 (\d+) 个")
 SCRIPT_UPDATED = re.compile(r'更新脚本成功: "([^"]+)"')  # one per script: "js/AutoCommissionNova"
-SHOWN_SCRIPTS = 4
 # The commission script lists the four commissions it found ("委托 1 | name | 已完成 | ..."),
 # which newer versions log even when they can't read the reward progress
 LISTED = re.compile(r"^委托 (\d) \| .*? \| (已完成|未完成|未知) \|", re.M)
@@ -190,16 +189,15 @@ def bring_game_back():
     return False
 
 
-def script_names(paths, shown=SHOWN_SCRIPTS):
+def script_names(paths):
     """ "js/AutoCommissionNova", "combat/全配队通用（日常向）.txt" -> "AutoCommissionNova, 全配队通用（日常向）",
-    the first few only."""
+    every one of them, so the report says exactly what changed."""
     names = []
     for path in paths:
         name = os.path.splitext(path.replace("\\", "/").rstrip("/").split("/")[-1])[0]
         if name and name not in names:
             names.append(name)
-    text = ", ".join(names[:shown])
-    return text + (", …" if len(names) > shown else "")
+    return ", ".join(names)
 
 
 def count_commissions(text):
