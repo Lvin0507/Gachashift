@@ -18,7 +18,7 @@ SUCCESS = CLEAN + (PARTIAL,)            # at least something got done
 INFO_NOTES = ("note.finished", "note.retried", "note.retried_rest", "note.updated",
               "note.baas_restarted", "note.tool_updated", "note.tool_updated_to",
               "note.retried_after_update", "note.bgi_scripts_updated", "note.redid",
-              "note.bgi_scripts")  # notes that don't mean a problem
+              "note.bgi_scripts", "note.ba_notice_closed")  # notes that don't mean a problem
 
 
 @dataclass
@@ -28,6 +28,8 @@ class TaskResult:
     detail: str = ""      # language-neutral extra info, e.g. "3/3" or "x4"
     new: bool = False     # task the label table doesn't know yet
     redone: bool = False  # run again on its own after the other games (Endfield)
+    first: str = ""       # a redone task's status in the first run
+    first_detail: str = ""
 
 
 @dataclass
@@ -55,6 +57,21 @@ class GameReport:
         self.notes.append((key, params))
 
 
+def status_text(status, detail, lang):
+    text = t(lang, f"status.{status}")
+    return f"{text} ({detail})" if detail else text
+
+
+def redo_lines(report, lang):
+    """One line per redone task: its first result, then the redo's ("Delivery jobs: ❌ Failed
+    (1/3) → ❌ Failed (2/3)"). Reports from before the first result was kept list nothing."""
+    sep = ": " if lang == "en" else "："
+    return [f"  · {report.label(task.key, lang)}{sep}"
+            f"{status_text(task.first, task.first_detail, lang)} → "
+            f"{status_text(task.status, task.detail, lang)}"
+            for task in report.tasks if task.redone and task.first]
+
+
 def render_game(report, lang):
     lines = [f"『{game_name(report.game, lang)}』"]
     for task in report.tasks:
@@ -63,15 +80,15 @@ def render_game(report, lang):
             label += " " + t(lang, "note.new_task")
         if task.redone:
             label += " 🔁"
-        status = t(lang, f"status.{task.status}")
-        if task.detail:
-            status += f" ({task.detail})"
+        status = status_text(task.status, task.detail, lang)
         lines.append(f"{label}: {status}" if lang == "en" else f"{label}：{status}")
     for key, params in report.notes:
         # params that are themselves string keys (e.g. "hint.steam") get translated too
         params = {k: t(lang, v) if isinstance(v, str) and v.startswith("hint.") else v
                   for k, v in params.items()}
         lines.append(t(lang, key, **params))
+        if key == "note.redid":
+            lines.extend(redo_lines(report, lang))
     return "\n".join(lines)
 
 

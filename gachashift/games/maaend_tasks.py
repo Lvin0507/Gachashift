@@ -209,6 +209,7 @@ def merge_redo(first, redo, entries):
             continue
         redone += 1
         task.redone = True
+        task.first, task.first_detail = task.status, task.detail
         if task.key == "SeizeDeliveryJobs":
             task.status, task.detail = _add_deliveries(task, new)
         else:

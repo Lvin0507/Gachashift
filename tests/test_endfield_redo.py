@@ -155,6 +155,25 @@ class MergeTest(unittest.TestCase):
         text = R.render_game(merged, "zh")
         self.assertIn("🔁", text)
 
+    def test_report_lists_first_and_second_result(self):
+        merged = maaend_tasks.merge_redo(first_report(), self.redo_report(delivery=(R.FAIL, "1/3")),
+                                         ["SeizeDeliveryJobs", "DailyRewardStart"])
+        en = R.render_game(merged, "en").split("\n")
+        at = next(i for i, line in enumerate(en) if line.startswith("🔁 Redo"))
+        self.assertEqual(en[at + 1:at + 3], [
+            "  · Delivery jobs: ❌ Failed (1/3) → ❌ Failed (2/3)",
+            "  · Daily rewards: ⚠️ Not run → ✅ Done",
+        ])
+        zh = R.render_game(merged, "zh")
+        self.assertIn("：❌失败 (1/3) → ❌失败 (2/3)", zh)
+
+    def test_old_report_without_first_results(self):
+        # a report saved before the first result was kept: just the sentence
+        merged = maaend_tasks.merge_redo(first_report(), self.redo_report(), ["SeizeDeliveryJobs"])
+        for task in merged.tasks:
+            task.first = ""
+        self.assertNotIn("  · ", R.render_game(merged, "en"))
+
     def test_deliveries_add_up_but_a_failure_stays(self):
         merged = maaend_tasks.merge_redo(first_report(), self.redo_report(delivery=(R.FAIL, "0/3")),
                                          ["SeizeDeliveryJobs"])

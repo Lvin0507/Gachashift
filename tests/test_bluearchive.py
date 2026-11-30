@@ -23,17 +23,25 @@ RUNNING = [P("BlueArchiveAutoScript.exe"), P("pythonw.exe")]
 
 
 class Runs:
-    def play(self, sightings, frozen_from=None, events=None, tap_unfreezes=False, stop_at=None):
+    def play(self, sightings, frozen_from=None, events=None, tap_unfreezes=False, stop_at=None,
+             notice=None, notice_stays=False):
         """sightings: what is running in the BAAS folder at each look; the last one stays.
         frozen_from: seconds after the start from which nothing on the screen moves.
         events: seconds since the start -> event.json contents; None means no event.json.
         tap_unfreezes: the tap on a still screen gets things moving again.
-        stop_at: seconds after the start at which the player presses Stop."""
+        stop_at: seconds after the start at which the player presses Stop.
+        notice: (from, to) seconds after the start during which the game shows a notice
+        BAAS doesn't know; while it shows, nothing else moves. Tapping its × closes it,
+        unless notice_stays."""
         clock = [1000.0]
         looks = iter(sightings)
         last = [sightings[-1]]
         frame = [0]
-        self.taps, self.starts = [], []
+        self.taps, self.starts, self.closed = [], [], []
+
+        def notice_up():
+            return (notice is not None and notice[0] <= elapsed() < notice[1]
+                    and (notice_stays or not self.closed))
 
         def elapsed():
             return clock[0] - 1000
@@ -48,6 +56,8 @@ class Runs:
                 raise bluearchive.StopRequested()
 
         def fingerprint():
+            if notice_up():
+                return (0,) * 4
             if frozen_from is not None and elapsed() >= frozen_from and not (tap_unfreezes and self.taps):
                 return (0,) * 4
             frame[0] += 1
@@ -55,6 +65,12 @@ class Runs:
 
         def tap(game):
             self.taps.append(elapsed())
+            return True
+
+        def close_notice(game):
+            if not notice_up():
+                return False
+            self.closed.append(elapsed())
             return True
 
         def read_events(paths):
@@ -68,6 +84,7 @@ class Runs:
                                  screen_fingerprint=fingerprint, event_paths=lambda folder: ["event.json"],
                                  read_events=read_events), \
                 mock.patch.object(bluearchive.BlueArchive, "tap_popup", tap), \
+                mock.patch.object(bluearchive.BlueArchive, "close_notice", close_notice), \
                 mock.patch.object(bluearchive.subprocess, "Popen",
                                   lambda *a, **k: self.starts.append(elapsed())), \
                 mock.patch.object(bluearchive.subprocess, "CREATE_NEW_CONSOLE", 16, create=True), \
@@ -94,7 +111,8 @@ class BlueArchiveTest(Runs, unittest.TestCase):
         self.assertAlmostEqual(params["minutes"], 32, delta=1)
         self.assertEqual(len(self.taps), 1)   # tapped once before giving up
         self.assertEqual(len(self.starts), 1)  # with no record, BAAS isn't started again
-        self.assertEqual(self.game.stalled, 8)   # and the general "nothing moved" note applies
+        # and the general "nothing moved" note applies
+        self.assertEqual(self.game.stalled, bluearchive.STILL_MINUTES + bluearchive.AFTER_TAP_MINUTES)
         self.assertFalse(R.nothing_done(rep))
 
     def test_27_nov_first_attempt(self):
@@ -112,7 +130,27 @@ class BlueArchiveTest(Runs, unittest.TestCase):
         rep = self.play([BAAS] + [RUNNING] * 120 + [[]], frozen_from=10 * MIN, tap_unfreezes=True)
         self.assertEqual([(t.key, t.status) for t in rep.tasks], [("baas", R.OK)])
         self.assertEqual(len(self.taps), 1)
-        self.assertAlmostEqual(self.taps[0], 15 * MIN, delta=30)   # after 5 still minutes
+        # after the still minutes
+        self.assertAlmostEqual(self.taps[0], (10 + bluearchive.STILL_MINUTES) * MIN, delta=30)
+
+    def test_notice_is_closed_at_once(self):
+        # 27-29 Nov: the 同行実習 notice at login stopped BAAS until Gachashift gave up on it
+        rep = self.play([BAAS] + [RUNNING] * 120 + [[]], notice=(30, 10 ** 6))
+        self.assertEqual(len(self.closed), 1)
+        self.assertLess(self.closed[0], 60)       # within seconds, not minutes
+        self.assertEqual(self.taps, [])           # no blind tap needed
+        self.assertEqual(len(self.starts), 1)     # nor a restart
+        self.assertEqual([(t.key, t.status) for t in rep.tasks], [("baas", R.OK)])
+        self.assertIn(("note.ba_notice_closed", {"count": 1}), rep.notes)
+        self.assertEqual(R.outcome(rep), "ok")   # closing it isn't a problem
+
+    def test_notice_that_wont_close_is_left_after_a_few_taps(self):
+        # something that only looks like a notice: tapping stops, the usual handling takes over
+        self.play([BAAS] + [RUNNING] * 1000, notice=(30, 10 ** 6), notice_stays=True)
+        self.assertEqual(len(self.closed), bluearchive.MAX_NOTICE_TAPS)
+        gaps = [b - a for a, b in zip(self.closed, self.closed[1:])]
+        self.assertTrue(all(gap >= bluearchive.NOTICE_GAP for gap in gaps))
+        self.assertEqual(len(self.taps), 1)   # then the blind tap
 
     def test_restart_while_updating_is_not_an_exit(self):
         # BAAS closes and starts again when it updates itself: a short gap isn't the end

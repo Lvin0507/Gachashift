@@ -14,18 +14,22 @@ import subprocess
 import time
 
 from .. import report as R
+from ..buttonfind import grab_client
 from ..system import (StallWatch, StopRequested, click_in_window, kill, kill_processes,
                       launch_and_click, main_window_of, pause, processes_in, screen_fingerprint, ts)
 from ..toolcheck import baas_config_paths, read_json
+from . import ba_popup
 from .base import Game, minutes_since
 
 REG_KEY = r"Software\YostarJP\BlueArchive"
 RESTART_GRACE = 45   # seconds BAAS may be gone while it restarts itself (an update)
 WORKED_MINUTES = 3   # a runner that worked this long before being stopped did part of its list
-STILL_MINUTES = 5          # the screen this long unchanged: tap where BAAS closes pop-ups
-AFTER_TAP_MINUTES = 3      # still unchanged this long after the tap: BAAS is stuck
+STILL_MINUTES = 3          # the screen this long unchanged: tap where BAAS closes pop-ups
+AFTER_TAP_MINUTES = 2      # still unchanged this long after the tap: BAAS is stuck
 NO_PROGRESS_MINUTES = 20   # no daily finished for this long, even with the screen moving
 MAX_RESTARTS = 2           # times BAAS is started again in one run after getting stuck
+NOTICE_GAP = 20            # seconds between two taps on a notice's × (it takes a moment to go)
+MAX_NOTICE_TAPS = 5        # a notice still there after this many taps isn't one the × closes
 # where BAAS's own pop-up handler taps to close 報酬獲得 and rank-up pop-ups, as a fraction
 # of the 1280x720 window (core/picture.py, deal_with_pop_ups)
 TAP = (640 / 1280, 100 / 720)
@@ -159,6 +163,22 @@ class BlueArchive(Game):
               f"closes pop-ups")
         return click_in_window(hwnd, *TAP)
 
+    def close_notice(self):
+        """Close a game notice that BAAS doesn't know (see ba_popup) by tapping its ×.
+        Returns True if it tapped."""
+        hwnd = main_window_of(GAME_EXE)
+        if not hwnd:
+            return False
+        try:
+            picture = grab_client(hwnd, max_width=ba_popup.GRAB_WIDTH)
+        except Exception as e:  # a look that fails must never stop the run
+            print(f"[{ts()}] could not look at the game for a notice: {type(e).__name__}: {e}")
+            return False
+        if not ba_popup.popup_shown(picture):
+            return False
+        print(f"[{ts()}] the game shows a notice BAAS doesn't close; tapping its ×")
+        return click_in_window(hwnd, *ba_popup.CLOSE)
+
     def run(self, start_timeout=300, timeout=3600):
         baas_dir = self.cfg["baas_dir"]
         baas_exe = self.cfg.get("baas_exe") or os.path.join(baas_dir, "BlueArchiveAutoScript.exe")
@@ -174,6 +194,7 @@ class BlueArchive(Game):
         restarts = []      # the daily BAAS was stuck at, each time it was started again
         still_for = 0      # minutes BAAS had made no progress when it was last found stuck
         gave_up_at = None  # the daily BAAS got stuck at a second time
+        notices = []       # times a game notice's × was tapped
         start = time.time()
         try:
             ok = launch_and_click(self.open_launcher(), launcher_exe, self.cfg["start_button"],
@@ -195,6 +216,11 @@ class BlueArchive(Game):
                 pause(2 if time.time() - launched < 60 else 15)
                 now = time.time()
                 why = None
+                # a notice BAAS doesn't know stops it at once: close it as soon as it shows
+                if (len(notices) < MAX_NOTICE_TAPS and (not notices or now - notices[-1] >= NOTICE_GAP)
+                        and self.close_notice()):
+                    notices.append(now)
+                    continue
                 if runner_up:
                     if still.stuck():
                         if tapped_at is None and self.tap_popup():
@@ -271,6 +297,9 @@ class BlueArchive(Game):
             kill([GAME_EXE, launcher_exe])
             time.sleep(3)
 
+        if notices:
+            print(f"[{ts()}] tapped the × of a game notice {len(notices)} time(s)")
+            rep.note("note.ba_notice_closed", count=len(notices))
         minutes = minutes_since(start)
         stalled = still_for * 60 if reason == "stalled" else 0
         worked = (time.time() - ran_since - stalled) / 60 if ran_since else 0
