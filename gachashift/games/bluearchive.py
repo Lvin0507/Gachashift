@@ -28,8 +28,10 @@ STILL_MINUTES = 3          # the screen this long unchanged: tap where BAAS clos
 AFTER_TAP_MINUTES = 2      # still unchanged this long after the tap: BAAS is stuck
 NO_PROGRESS_MINUTES = 20   # no daily finished for this long, even with the screen moving
 MAX_RESTARTS = 2           # times BAAS is started again in one run after getting stuck
-NOTICE_GAP = 20            # seconds between two taps on a notice's × (it takes a moment to go)
-MAX_NOTICE_TAPS = 5        # a notice still there after this many taps isn't one the × closes
+POPUP_GAP = 20             # seconds between two taps on a pop-up (it takes a moment to go)
+MAX_POPUP_TAPS = 8         # in one run; a pop-up still there after this isn't one a tap closes
+REWARD_WAIT = 10           # seconds a reward screen must stay before it counts as BAAS stuck
+POPUP_NOTES = {"notice": "note.ba_notice_closed", "reward": "note.ba_reward_closed"}
 # where BAAS's own pop-up handler taps to close 報酬獲得 and rank-up pop-ups, as a fraction
 # of the 1280x720 window (core/picture.py, deal_with_pop_ups)
 TAP = (640 / 1280, 100 / 720)
@@ -163,21 +165,38 @@ class BlueArchive(Game):
               f"closes pop-ups")
         return click_in_window(hwnd, *TAP)
 
-    def close_notice(self):
-        """Close a game notice that BAAS doesn't know (see ba_popup) by tapping its ×.
-        Returns True if it tapped."""
+    reward_since = None  # when the reward screen was first seen, while it stays
+
+    def close_popup(self):
+        """Close a pop-up BAAS doesn't get past (see ba_popup): a notice it doesn't know, by
+        its ×, or a reward screen it stays on, by TOUCH. Returns what was tapped ("notice" or
+        "reward"), or None."""
         hwnd = main_window_of(GAME_EXE)
         if not hwnd:
-            return False
+            return None
         try:
             picture = grab_client(hwnd, max_width=ba_popup.GRAB_WIDTH)
         except Exception as e:  # a look that fails must never stop the run
-            print(f"[{ts()}] could not look at the game for a notice: {type(e).__name__}: {e}")
-            return False
-        if not ba_popup.popup_shown(picture):
-            return False
-        print(f"[{ts()}] the game shows a notice BAAS doesn't close; tapping its ×")
-        return click_in_window(hwnd, *ba_popup.CLOSE)
+            print(f"[{ts()}] could not look at the game for a pop-up: {type(e).__name__}: {e}")
+            return None
+        found = ba_popup.find(picture)
+        kind = found[0] if found else None
+        if kind != "reward":
+            self.reward_since = None
+        if kind is None:
+            return None
+        if kind == "reward":
+            # BAAS taps these away itself within a second or two: only one that stays is stuck
+            now = time.time()
+            if self.reward_since is None:
+                self.reward_since = now
+            if now - self.reward_since < REWARD_WAIT:
+                return None
+            self.reward_since = None
+            print(f"[{ts()}] the game has stayed on 報酬獲得！; tapping TOUCH")
+        else:
+            print(f"[{ts()}] the game shows a notice BAAS doesn't close; tapping its ×")
+        return kind if click_in_window(hwnd, *found[1]) else None
 
     def run(self, start_timeout=300, timeout=3600):
         baas_dir = self.cfg["baas_dir"]
@@ -194,7 +213,7 @@ class BlueArchive(Game):
         restarts = []      # the daily BAAS was stuck at, each time it was started again
         still_for = 0      # minutes BAAS had made no progress when it was last found stuck
         gave_up_at = None  # the daily BAAS got stuck at a second time
-        notices = []       # times a game notice's × was tapped
+        popups = []        # (time, kind) of each pop-up Gachashift tapped away
         start = time.time()
         try:
             ok = launch_and_click(self.open_launcher(), launcher_exe, self.cfg["start_button"],
@@ -216,11 +235,12 @@ class BlueArchive(Game):
                 pause(2 if time.time() - launched < 60 else 15)
                 now = time.time()
                 why = None
-                # a notice BAAS doesn't know stops it at once: close it as soon as it shows
-                if (len(notices) < MAX_NOTICE_TAPS and (not notices or now - notices[-1] >= NOTICE_GAP)
-                        and self.close_notice()):
-                    notices.append(now)
-                    continue
+                # a pop-up BAAS doesn't get past stops it for good: close it as soon as it's seen
+                if len(popups) < MAX_POPUP_TAPS and (not popups or now - popups[-1][0] >= POPUP_GAP):
+                    tapped = self.close_popup()
+                    if tapped:
+                        popups.append((now, tapped))
+                        continue
                 if runner_up:
                     if still.stuck():
                         if tapped_at is None and self.tap_popup():
@@ -297,9 +317,11 @@ class BlueArchive(Game):
             kill([GAME_EXE, launcher_exe])
             time.sleep(3)
 
-        if notices:
-            print(f"[{ts()}] tapped the × of a game notice {len(notices)} time(s)")
-            rep.note("note.ba_notice_closed", count=len(notices))
+        for kind, key in POPUP_NOTES.items():
+            count = sum(1 for _, tapped in popups if tapped == kind)
+            if count:
+                print(f"[{ts()}] tapped away a {kind} pop-up {count} time(s)")
+                rep.note(key, count=count)
         minutes = minutes_since(start)
         stalled = still_for * 60 if reason == "stalled" else 0
         worked = (time.time() - ran_since - stalled) / 60 if ran_since else 0

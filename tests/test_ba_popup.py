@@ -28,6 +28,44 @@ def picture(panel=True, cross=True, background=DIM, cross_shift=(0, 0)):
     return pixels, W, H
 
 
+def reward(header=True, touch=True, panel_under_touch=False):
+    """The 報酬獲得！ screen (Nov 2026): yellow header letters at the top, TOUCH in white
+    letters on the dark background at the bottom. The rewards in between don't matter."""
+    pixels = [(20, 36, 56)] * (W * H)
+
+    def fill(x0, y0, x1, y1, colour):
+        for y in range(int(y0 * H), int(y1 * H)):
+            for x in range(int(x0 * W), int(x1 * W)):
+                pixels[y * W + x] = colour
+
+    if header:
+        for i in range(6):   # six big letters
+            left = 0.39 + i * 0.037
+            fill(left, 0.185, left + 0.025, 0.26, (255, 225, 60))
+    if panel_under_touch:
+        fill(0.40, 0.70, 0.60, 0.99, WHITE)
+    if touch:
+        for i in range(5):   # T O U C H
+            left = 0.452 + i * 0.022
+            fill(left, 0.865, left + 0.012, 0.89, WHITE)
+    return pixels, W, H
+
+
+class RewardTest(unittest.TestCase):
+    def test_reward_screen_is_seen(self):
+        self.assertEqual(ba_popup.find(reward()), ("reward", ba_popup.TOUCH_AT))
+
+    def test_needs_both_the_header_and_touch(self):
+        self.assertIsNone(ba_popup.find(reward(header=False)))
+        self.assertIsNone(ba_popup.find(reward(touch=False)))
+
+    def test_white_panel_is_not_touch(self):
+        self.assertIsNone(ba_popup.find(reward(panel_under_touch=True)))
+
+    def test_notice_comes_first(self):
+        self.assertEqual(ba_popup.find(picture()), ("notice", ba_popup.CLOSE))
+
+
 class PopupTest(unittest.TestCase):
     def test_notice_is_seen(self):
         self.assertTrue(ba_popup.popup_shown(picture()))
