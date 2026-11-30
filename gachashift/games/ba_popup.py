@@ -1,79 +1,122 @@
 """Blue Archive pop-ups that BAAS doesn't get past.
 
-Two kinds, each recognised by its layout and never by what it shows, so the next event or a
-different reward is caught the same way:
+Two kinds, each recognised by its shape and never by what it shows, so the next event, notice
+or reward is caught the same way:
 
-- A notice BAAS doesn't know (closed with its ×).
+- Any pop-up with a × to close it, such as an event notice BAAS has no picture for (since
+  2026-11 the 同行実習 notice at login) or the notice it stopped on on 30 Nov. find_close()
+  looks for a × anywhere in the upper right of the game, so the × may be in a different place
+  on each pop-up (同行実習: outside the panel at 1117, 191; お知らせ: inside it at 909, 136).
+  It is only looked for once the screen has been still for a while: during a normal run BAAS
+  taps on, and a × on the screen is then none of Gachashift's business.
 - The 報酬獲得！ reward screen BAAS sometimes stays on (closed by tapping TOUCH).
 
-At login the game can show an event notice that BAAS has no picture for (since 2026-11 the
-同行実習 notice). BAAS then waits on it, and neither tapping where BAAS closes pop-ups nor
-starting BAAS again gets past it. The notice is a white panel in the middle of the dimmed
-game, with a white × outside the panel's top-right corner. Tapping the × closes it; OK would
-go to the event instead.
+Tapping where BAAS closes pop-ups (high up in the middle) lands on the game behind these, not
+on the pop-up; OK on a notice would go to the event instead of closing it."""
 
-The check looks at the layout, not at the event's art, so the next notice of the same kind is
-caught too: the × as two bright diagonals on a dark background, a bright panel to its lower
-left and the dimmed game to its right.
+# --- a × anywhere in the upper right --------------------------------------------------------
 
-The reward screen (2026-11-30, the café's earnings) has 報酬獲得！ in big yellow letters at the
-top and TOUCH in white letters on the dark background below the rewards. BAAS taps it away
-itself; Gachashift only taps when it is still there a look later. Tapping where BAAS closes
-pop-ups (high up the screen) lands on the game behind it, not on the reward screen."""
-
-from ..updater import _cells
-
-# Where the × is, as fractions of the game's client area (measured at 1280 x 720)
-CLOSE = (1117.5 / 1280, 190.5 / 720)
-X_SIZE = (27 / 1280, 27 / 720)   # a box just around the ×
-X_GRID = 5                       # the box as 5 x 5 cells; the × lies on their two diagonals
-SHIFTS = (-6, -4, -2, 0, 2, 4, 6)  # pixels (at 1280 x 720) the × may be off in each direction
-PANEL = (0.56, 0.30, 0.84, 0.70)   # the panel's text and button, left of and below the ×
-BESIDE = (0.89, 0.35, 0.99, 0.80)  # the dimmed game right of the panel
-GRAB_WIDTH = 640                 # the picture is taken at this width (the × is ~14 px across)
-
-MIN_SHAPE = 0.75     # how closely the box must look like a × (correlation with one)
-MIN_CONTRAST = 50    # how much brighter the × is than the background around it
-MAX_AROUND = 120     # the background around the × is dimmed
-MIN_PANEL = 170      # the panel is mostly white
-MAX_BESIDE = 120     # beside the panel the game is dimmed
+CLOSE_GRAB_WIDTH = 1280          # the × is looked for at full size (it is ~27 px across)
+SEARCH = (0.45, 0.12, 0.97, 0.45)  # where pop-ups have their × (fractions of the client area);
+                                   # above it are the game's own buttons (home, settings)
+X_SIZES = (18 / 1280, 22 / 1280, 26 / 1280, 30 / 1280)  # box sizes tried around a ×
+X_GRID = 5                       # the box as 5 x 5 cells; a × lies on their two diagonals
+STRIDE = 2                       # pixels between two boxes tried; a likely one is refined
+PRE_SHAPE = 0.6                  # worth refining
+MIN_SHAPE = 0.88                 # how closely the box must follow a × (correlation)
+MIN_CONTRAST = 20                # strokes against the background, bright or dark
+MAX_SPREAD = 45                  # the background around the strokes is plain, not a picture
 
 _MASK = [1.0 if col == row or col == X_GRID - 1 - row else 0.0
          for row in range(X_GRID) for col in range(X_GRID)]
+_MASK_MEAN = sum(_MASK) / len(_MASK)
+_MASK_DEV = [m - _MASK_MEAN for m in _MASK]
+_MASK_VAR = sum(v * v for v in _MASK_DEV)
+_ON = [i for i, m in enumerate(_MASK) if m]
+_OFF = [i for i, m in enumerate(_MASK) if not m]
 
 
-def _correlation(a, b):
-    mean_a, mean_b = sum(a) / len(a), sum(b) / len(b)
-    da = [v - mean_a for v in a]
-    db = [v - mean_b for v in b]
-    var_a, var_b = sum(v * v for v in da), sum(v * v for v in db)
-    if not var_a or not var_b:
-        return 0.0
-    return sum(x * y for x, y in zip(da, db)) / (var_a * var_b) ** 0.5
+def grey_table(picture):
+    """A summed-area table of the picture's brightness, so any box's mean costs four reads."""
+    pixels, width, height = picture
+    row_width = width + 1
+    table = [0.0] * (row_width * (height + 1))
+    for y in range(height):
+        row, base, above, here = 0.0, y * width, y * row_width, (y + 1) * row_width
+        for x in range(width):
+            r, g, b = pixels[base + x]
+            row += r * 0.299 + g * 0.587 + b * 0.114
+            table[here + x + 1] = table[above + x + 1] + row
+    return table, width, height
 
 
-def _mean(picture, box):
-    return _cells(picture, *box, (1, 1))[0]
+def _grid(table, cx, cy, size):
+    sums, width, _ = table
+    row_width = width + 1
+    step = size / X_GRID
+    xs = [int(cx - size / 2 + i * step) for i in range(X_GRID + 1)]
+    ys = [int(cy - size / 2 + i * step) for i in range(X_GRID + 1)]
+    cells = []
+    for r in range(X_GRID):
+        top, bottom = ys[r], max(ys[r] + 1, ys[r + 1])
+        for c in range(X_GRID):
+            left, right = xs[c], max(xs[c] + 1, xs[c + 1])
+            total = (sums[bottom * row_width + right] - sums[top * row_width + right]
+                     - sums[bottom * row_width + left] + sums[top * row_width + left])
+            cells.append(total / ((right - left) * (bottom - top)))
+    return cells
 
 
-def x_at(picture, position=CLOSE):
-    """(shape, contrast, around) of the best-looking × near position: how closely the cells
-    follow a × (correlation), how much brighter its strokes are than the rest of the box, and
-    how bright the rest of the box is."""
-    best = (0.0, 0.0, 255.0)
-    w, h = X_SIZE
-    for dx in SHIFTS:
-        for dy in SHIFTS:
-            x, y = position[0] + dx / 1280, position[1] + dy / 720
-            cells = _cells(picture, x - w / 2, y - h / 2, x + w / 2, y + h / 2, (X_GRID, X_GRID))
-            on = [c for c, m in zip(cells, _MASK) if m]
-            off = [c for c, m in zip(cells, _MASK) if not m]
-            around = sum(off) / len(off)
-            found = (_correlation(cells, _MASK), sum(on) / len(on) - around, around)
-            if found[0] > best[0]:
-                best = found
-    return best
+def x_score(table, cx, cy, size):
+    """(shape, contrast, spread) of the box of this size centred on cx, cy: how closely its
+    cells follow a × (correlation; negative for a dark × on a light background), how much
+    brighter the diagonals are than the rest, and how plain the rest is."""
+    cells = _grid(table, cx, cy, size)
+    mean = sum(cells) / len(cells)
+    dev = [v - mean for v in cells]
+    var = sum(v * v for v in dev)
+    shape = sum(a * b for a, b in zip(dev, _MASK_DEV)) / (var * _MASK_VAR) ** 0.5 if var else 0.0
+    off = [cells[i] for i in _OFF]
+    around = sum(off) / len(off)
+    spread = (sum((v - around) ** 2 for v in off) / len(off)) ** 0.5
+    return shape, sum(cells[i] for i in _ON) / len(_ON) - around, spread
 
+
+def _is_x(score):
+    shape, contrast, spread = score
+    return (abs(shape) >= MIN_SHAPE and abs(contrast) >= MIN_CONTRAST and spread <= MAX_SPREAD
+            and (shape > 0) == (contrast > 0))
+
+
+def find_close(picture):
+    """Where the clearest × in the upper right of the game is (x, y fractions), or None."""
+    if not picture or not picture[0]:
+        return None
+    _, width, height = picture
+    table = grey_table(picture)
+    best = None
+    for fraction in X_SIZES:
+        size = max(X_GRID, round(fraction * width))
+        margin = size // 2 + 2
+        for cy in range(max(margin, int(SEARCH[1] * height)), min(height - margin, int(SEARCH[3] * height)), STRIDE):
+            for cx in range(max(margin, int(SEARCH[0] * width)), min(width - margin, int(SEARCH[2] * width)), STRIDE):
+                if abs(x_score(table, cx, cy, size)[0]) < PRE_SHAPE:
+                    continue
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        score = x_score(table, cx + dx, cy + dy, size)
+                        if _is_x(score) and (best is None or abs(score[0]) > best[0]):
+                            best = (abs(score[0]), (cx + dx) / width, (cy + dy) / height)
+    return best[1:] if best else None
+
+
+# --- the 報酬獲得！ reward screen -------------------------------------------------------------
+#
+# Its layout (2026-11-30, the café's earnings): 報酬獲得！ in big yellow letters at the top and
+# TOUCH in white letters on the dark background below the rewards. BAAS taps it away itself;
+# Gachashift only taps when it is still there a look later.
+
+GRAB_WIDTH = 640                 # enough for the big letters; looked at on every round
 
 # The reward screen, as fractions of the game's client area (measured at 1280 x 720)
 TOUCH_AT = (642 / 1280, 631 / 720)
@@ -135,19 +178,7 @@ def reward_shown(picture):
 
 
 def find(picture):
-    """("notice", where to tap), ("reward", where to tap) or None."""
-    if popup_shown(picture):
-        return "notice", CLOSE
+    """("reward", where to tap) when the reward screen shows, else None."""
     if reward_shown(picture):
         return "reward", TOUCH_AT
     return None
-
-
-def popup_shown(picture):
-    """True when the game shows a notice with a × outside its top-right corner."""
-    if not picture or not picture[0]:
-        return False
-    if _mean(picture, PANEL) < MIN_PANEL or _mean(picture, BESIDE) > MAX_BESIDE:
-        return False  # cheap checks first: no white panel next to a dimmed game
-    shape, contrast, around = x_at(picture)
-    return shape >= MIN_SHAPE and contrast >= MIN_CONTRAST and around <= MAX_AROUND

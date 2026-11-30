@@ -18,7 +18,7 @@ SUCCESS = CLEAN + (PARTIAL,)            # at least something got done
 INFO_NOTES = ("note.finished", "note.retried", "note.retried_rest", "note.updated",
               "note.baas_restarted", "note.tool_updated", "note.tool_updated_to",
               "note.retried_after_update", "note.bgi_scripts_updated", "note.redid",
-              "note.bgi_scripts", "note.ba_notice_closed",
+              "note.bgi_scripts", "note.ba_popup_closed",
               "note.ba_reward_closed")  # notes that don't mean a problem
 
 
