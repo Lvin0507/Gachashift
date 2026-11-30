@@ -15,6 +15,7 @@ __pycache__/
 !config.example.json
 *.png
 !assets/*.png
+!docs/images/*.png
 *.jpg
 
 # Files a run creates while it is going on

@@ -31,11 +31,15 @@ To run from source instead, see [Guide → Run from source](guide.md#run-from-so
 
 The top of Home has a five-step checklist, each step with a **Go** button:
 
+<p align="center"><img src="../images/home.png" width="640" alt="The Get set up checklist on Home"></p>
+
 1. **Turn on the games you play** with the switches in Home's list.
 2. **Tell Gachashift where each tool is**: on the Games page, press **Find tools**. It looks for the tools and the games on your PC and fills in the empty settings. Check the paths, then **Save**. Use Browse for anything it didn't find.
 3. **Do one test run**: see step 4 below.
 4. **Connect Telegram or Discord (optional)**: on the General page, fill in the bot token and chat ID, or a Discord webhook, and press **Send a test message**. You can skip this; the report is also on the History page.
 5. **Choose when to run**: on the Schedule page, pick a time and press **Save schedule**.
+
+<p align="center"><img src="../images/games.png" width="640" alt="The Games page after Find tools"></p>
 
 ## 4. The first test: one game at a time
 
@@ -46,6 +50,8 @@ On the Run page, use **Test one game** with the game you're most sure of:
 - When it's done, the report is at the end of the output. Check that the tasks are ✅.
 
 When that game works, test the next. Once all of them work, use **Run everything now** for one full run, to see the games follow each other properly.
+
+<p align="center"><img src="../images/run.png" width="640" alt="The Run page"></p>
 
 ## 5. Before bed
 

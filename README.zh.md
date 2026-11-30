@@ -16,6 +16,8 @@
 
 Gachashift 本身不玩游戏。每天早上，它按顺序打开你已经在用的自动化工具（MaaEnd、MAA、ok-ww、BAAS、OneDragon、BetterGI），等它们跑完、帮它们收尾，在它们卡住的地方帮一把，最后把一份简短的战报发到你的手机。
 
+<p align="center"><img src="docs/images/home.png" width="720" alt="Gachashift 首页"></p>
+
 ## 第一次用？从这里开始
 
 | | |

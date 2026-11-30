@@ -16,6 +16,8 @@
 
 Gachashift doesn't play the games itself. Each morning it opens the automation tools you already use (MaaEnd, MAA, ok-ww, BAAS, OneDragon, BetterGI) one after another, waits for them, cleans up after them, steps in where they get stuck, and sends one short report to your phone.
 
+<p align="center"><img src="docs/images/home.png" width="720" alt="Gachashift's Home page"></p>
+
 ## New here? Start here
 
 | | |

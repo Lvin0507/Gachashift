@@ -20,6 +20,8 @@ Read this before leaving Gachashift to run overnight. Most mornings that go wron
   - While waiting it looks again every 15 minutes, and never waits past 3 hours after the scheduled time: then it asks once more and starts without an answer. Ctrl+Alt+Shift+S while waiting skips today.
   - Every one of these is a setting under General → "When someone is using the PC", because everyone uses their PC differently at that hour.
 
+<p align="center"><img src="../images/progress-window.png" width="440" alt="The progress window"></p>
+
 ## The tools
 
 - **Keep each tool's own updates on.** New events and new pop-ups usually need a newer tool, and an old one is the likeliest to get stuck. When a tool updates itself, Gachashift waits for it to come back and the report says so ("🆕 … updated itself today"). Home warns when a tool's updates are off.
