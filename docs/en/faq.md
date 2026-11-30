@@ -24,9 +24,9 @@ Gachashift read the tool's own settings file and found a setting that would make
 
 It's the progress window: the game being run, how long it has taken and the last lines of the log. Clicks go through it and screenshots can't see it, so the tools see the game as if it weren't there. Turn it off under General. On Windows older than Windows 10 (2004) it isn't shown.
 
-### "Gachashift is about to start" popped up in the morning
+### "Gachashift is about to start" popped up, or the run started late
 
-Someone used the PC in the two minutes before the scheduled time, so Gachashift asks first: you have 60 seconds to choose **Skip this time** or **Start now**. With no answer, the run starts when the countdown ends.
+Someone seemed to be using the PC at the scheduled time (keyboard or mouse, a full-screen program, or sound playing), so Gachashift asked first, or waited. The report then starts with "⏰ … the run waited … and started at …". How it decides, how long it waits and the latest time it starts are all under General → "When someone is using the PC". If music or a video is left playing overnight, turn off "Another program is playing sound" there, or the run waits until the latest time.
 
 ## The morning report
 

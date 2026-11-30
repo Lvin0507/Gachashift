@@ -27,6 +27,10 @@ DEFAULT_CONFIG = {
         "screenshots": True,     # send a screenshot of a game that didn't go well
         "overlay": True,         # a small see-through window with the game and log while running
         "update_games": False,   # check for and run client updates first (updater.py)
+        # someone at the PC when the schedule fires (busy.py has what each one does)
+        "busy_check": True, "busy_input_minutes": 2, "busy_fullscreen": True, "busy_sound": True,
+        "busy_countdown": 60, "busy_no_answer": "later", "busy_every": 15,
+        "busy_latest_hours": 3, "busy_at_latest": "ask", "busy_notify": True,
     },
     "appearance": {
         "accent": "#F4B860",

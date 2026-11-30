@@ -218,3 +218,69 @@ class RunOverlay:
             except Exception:
                 pass
             self.window = None
+
+
+BANNER_SECONDS = 10
+BANNER_WIDTH = 420
+
+
+class Banner:
+    """A short note in the bottom-right corner that goes away by itself, for when someone is
+    full screen and mustn't be interrupted (busy.py). Like the progress window, clicks go
+    through it and screenshots can't see it; where Windows can't hide it, it isn't shown.
+    It shows over borderless full-screen games and videos; an exclusive full-screen game
+    covers it, so the tray icon and the Telegram / Discord message carry the same news."""
+
+    def __init__(self, text, seconds=BANNER_SECONDS, clock=time.time):
+        self.clock, self.until = clock, clock() + seconds
+        self.window = None
+        try:
+            self._build(text)
+        except Exception as e:
+            print(f"banner unavailable: {type(e).__name__}: {e}")
+            self.window = None
+
+    def _build(self, text):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication, QLabel, QWidget
+
+        app = QApplication.instance() or QApplication([])
+        window = QWidget(None, Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+                         | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus)
+        window.setAttribute(Qt.WA_ShowWithoutActivating)
+        window.setAttribute(Qt.WA_TranslucentBackground)
+        window.setWindowOpacity(OPACITY)
+        note = QLabel(text, window)
+        note.setObjectName("banner")
+        note.setWordWrap(True)
+        note.setStyleSheet("QLabel#banner { background: rgba(18, 20, 28, 235); color: #e8e8ee;"
+                           " border-left: 4px solid #F4B860; border-radius: 8px; padding: 10px 14px; }")
+        note.setFixedWidth(BANNER_WIDTH)
+        note.adjustSize()
+        window.setFixedSize(note.size())
+        area = app.primaryScreen().availableGeometry()
+        window.move(area.x() + area.width() - note.width() - MARGIN,
+                    area.y() + area.height() - note.height() - MARGIN)
+        window.show()
+        self.hwnd = int(window.winId())
+        if not exclude_from_capture(self.hwnd):
+            window.hide()
+            window.deleteLater()
+            return
+        _never_activate(self.hwnd)
+        _keep_on_top(self.hwnd)
+        self.window = window
+        self.note = note
+
+    def refresh(self):
+        if self.window is not None and self.clock() >= self.until:
+            self.close()
+
+    def close(self):
+        if self.window is not None:
+            try:
+                self.window.hide()
+                self.window.deleteLater()
+            except Exception:
+                pass
+            self.window = None

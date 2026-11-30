@@ -14,10 +14,9 @@ from .config import app_dir, load_config
 from .games import ordered
 from .i18n import game_name, t
 from .report import short_name as plain
-from .system import (KeepAwake, QuietMode, StopRequested, clear_stop, seconds_since_input, shutdown, ts,
+from .system import (KeepAwake, QuietMode, StopRequested, clear_stop, shutdown, ts,
                      wait_for_reset, wait_for_unlock)
 
-ACTIVE_SECONDS = 120  # someone used the PC this recently: ask before taking over
 SCREENSHOT_DAYS = 14  # failure screenshots are kept this long under logs/screens
 
 # A game whose first attempt took longer than this isn't retried: it most likely hung until
@@ -451,13 +450,19 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
     opts = cfg["options"]
     clear_stop()  # an old request must not stop this run
 
-    if ask_first and seconds_since_input() < ACTIVE_SECONDS:
-        from .prompt import ask_before_start
-        if not ask_before_start(lang):
+    waited = 0
+    if ask_first:
+        from .busy import SKIP, wait_for_free_pc
+        choice, waited = wait_for_free_pc(cfg, lang, log)
+        if choice == SKIP:
             log(f"[{ts()}] " + t(lang, "log.skipped_by_user"))
             return []
 
     reports, stopped, notices = [], False, []
+    if waited >= 60:
+        rep = R.GameReport("system")
+        rep.note("note.waited_for_pc", minutes=round(waited / 60), at=datetime.datetime.now().strftime("%H:%M"))
+        notices.append(rep)
     cut_off = None if only else unfinished_run()
     if cut_off:
         rep = R.GameReport("system")

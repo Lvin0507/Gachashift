@@ -2,9 +2,10 @@
 
 import requests
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import (QCheckBox, QGridLayout, QHBoxLayout, QLineEdit, QSlider, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QCheckBox, QGridLayout, QHBoxLayout, QLineEdit, QSlider, QSpinBox,
+                               QVBoxLayout, QWidget)
 
+from ..busy import DEFAULTS as BUSY_DEFAULTS
 from ..report import CARD_OK
 from ..system import dim_gamma, restore_gamma
 from ..winutil import allow_darker, darker_allowed
@@ -116,6 +117,64 @@ def dim_controls(app, options):
     return holder
 
 
+def number_row(app, text, key, low, high):
+    """A setting that is a number, saved as it is changed."""
+    row = QHBoxLayout()
+    row.addWidget(label(text, "muted"), 1)
+    box = QSpinBox()
+    box.setRange(low, high)
+    box.setValue(int(app.cfg["options"].get(key, BUSY_DEFAULTS[key])))
+    box.setFixedWidth(90)
+    box.valueChanged.connect(lambda v: app.set_option(key, v))
+    row.addWidget(box)
+    return row
+
+
+def choice_row(app, text, key, values):
+    row = QHBoxLayout()
+    row.addWidget(label(text, "muted"), 1)
+    choice = Choice([(v, app.tr(f"general.busy_do_{v}")) for v in values],
+                    app.cfg["options"].get(key, BUSY_DEFAULTS[key]))
+    choice.changed.connect(lambda v: app.set_option(key, v))
+    row.addWidget(choice)
+    return row
+
+
+def busy_card(app):
+    """When someone is using the PC at the scheduled time (busy.py)."""
+    options = app.cfg["options"]
+    card, inner = panel(spacing=10)
+    inner.addWidget(label(app.tr("general.busy"), "h2"))
+
+    def opt(key):
+        return bool(options.get(key, BUSY_DEFAULTS[key]))
+
+    inner.addLayout(switch_row(app.tr("general.busy_check"), opt("busy_check"),
+                               lambda on: (app.set_option("busy_check", on), details.setVisible(on))))
+    inner.addWidget(label(app.tr("general.busy_hint"), "hint", wrap=True))
+    details = QWidget()
+    col = QVBoxLayout(details)
+    col.setContentsMargins(0, 4, 0, 0)
+    col.setSpacing(8)
+    col.addWidget(label(app.tr("general.busy_signals"), "muted"))
+    col.addLayout(number_row(app, app.tr("general.busy_input"), "busy_input_minutes", 0, 60))
+    for key in ("busy_fullscreen", "busy_sound"):
+        col.addLayout(switch_row(app.tr(f"general.{key}"), opt(key),
+                                 lambda on, key=key: app.set_option(key, on)))
+    col.addLayout(number_row(app, app.tr("general.busy_countdown"), "busy_countdown", 10, 600))
+    col.addLayout(choice_row(app, app.tr("general.busy_no_answer"), "busy_no_answer",
+                             ("later", "start", "skip")))
+    col.addLayout(number_row(app, app.tr("general.busy_every"), "busy_every", 1, 120))
+    col.addLayout(number_row(app, app.tr("general.busy_latest"), "busy_latest_hours", 0, 12))
+    col.addLayout(choice_row(app, app.tr("general.busy_at_latest"), "busy_at_latest",
+                             ("ask", "start", "skip")))
+    col.addLayout(switch_row(app.tr("general.busy_notify"), opt("busy_notify"),
+                             lambda on: app.set_option("busy_notify", on)))
+    details.setVisible(opt("busy_check"))
+    inner.addWidget(details)
+    return card
+
+
 def build(app):
     page = QWidget()
     box = QVBoxLayout(page)
@@ -157,6 +216,8 @@ def build(app):
                                lambda on: app.set_option("update_games", on)))
     inner.addWidget(label(app.tr("general.update_games_hint"), "hint", wrap=True))
     box.addWidget(card)
+
+    box.addWidget(busy_card(app))
 
     # updates
     card, inner = panel(spacing=12)

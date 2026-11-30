@@ -14,7 +14,11 @@ Read this before leaving Gachashift to run overnight. Most mornings that go wron
 - **Leave the mouse and keyboard alone.** Most tools use the real mouse, and touching it gets in their way: BAAS, for one, stops when the mouse moves. Wuthering Waves' ok-ww can run in the background and is less affected.
 - **To see how far it got**, look at the see-through window on the right of the screen: the game being run, for how long, and the last lines of the log. Clicks go through it and screenshots can't see it, so it doesn't bother the tools. Turn it off under General → "Show a small progress window while running".
 - **To stop partway**, **hold Ctrl+Alt+Shift+S for about a second**, whatever is on the screen: no window to find, even with the screen dimmed. Or press **Stop** at the bottom of the app, or right-click the tray icon and choose **Stop the run**. The game being run is closed, the sound and brightness come back, the PC stays on, and the report lists what finished before the stop.
-- **If you're using the PC when the schedule fires**, "Gachashift is about to start" gives you 60 seconds to choose **Skip this time** or **Start now**. With no answer, nobody is taken to be there and the run starts.
+- **If you're using the PC when the schedule fires.** Someone counts as there when the keyboard or mouse was used in the last 2 minutes, a program is full screen (a game, a video), or another program is playing sound (watching something). Then:
+  - Nothing full screen: "Gachashift is about to start" opens in the bottom-right corner without taking the focus, with **Skip this time**, **Later** and **Start now**. With no answer it waits.
+  - A program full screen: nobody is asked, so you aren't pulled out of your game or video. It waits, and tells you on the tray icon (which then has **Start now** and **Skip today**), in a short note in the corner and on Telegram / Discord. Once you leave full screen, the next look asks you.
+  - While waiting it looks again every 15 minutes, and never waits past 3 hours after the scheduled time: then it asks once more and starts without an answer. Ctrl+Alt+Shift+S while waiting skips today.
+  - Every one of these is a setting under General → "When someone is using the PC", because everyone uses their PC differently at that hour.
 
 ## The tools
 

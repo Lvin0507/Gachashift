@@ -109,8 +109,8 @@ class ManualDimTest(unittest.TestCase):
         cfg = copy.deepcopy(DEFAULT_CONFIG)
         cfg["options"]["dim_screen"] = kwargs.pop("dim_screen", False)
         with mock.patch.multiple(runner, run_games=fake_run_games, wait_for_unlock=lambda: True,
-                                 save_last_results=lambda r: None, unfinished_run=lambda: None,
-                                 seconds_since_input=lambda: 10 ** 6), \
+                                 save_last_results=lambda r: None, unfinished_run=lambda: None), \
+                mock.patch("gachashift.busy.someone_here", lambda o: []), \
                 mock.patch.object(runner, "running_file") as running, \
                 mock.patch.object(runner, "prune_screenshots", lambda: None), \
                 mock.patch.object(runner, "screenshot_folder", lambda: "shots"):

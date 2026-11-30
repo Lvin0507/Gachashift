@@ -19,7 +19,17 @@
     "check_updates": true,
     "screenshots": true,
     "overlay": true,
-    "update_games": false
+    "update_games": false,
+    "busy_check": true,
+    "busy_input_minutes": 2,
+    "busy_fullscreen": true,
+    "busy_sound": true,
+    "busy_countdown": 60,
+    "busy_no_answer": "later",
+    "busy_every": 15,
+    "busy_latest_hours": 3,
+    "busy_at_latest": "ask",
+    "busy_notify": true
   },
   "appearance": {
     "accent": "#F4B860",

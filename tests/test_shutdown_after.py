@@ -15,8 +15,9 @@ class ShutdownAfterTest(unittest.TestCase):
         cfg["options"]["shutdown"] = general
         with mock.patch.multiple(runner, run_games=lambda *a, **k: ([], stopped),
                                  wait_for_unlock=lambda: True, save_last_results=lambda r: None,
-                                 unfinished_run=lambda: None, seconds_since_input=lambda: 10 ** 6,
+                                 unfinished_run=lambda: None,
                                  shutdown=lambda: calls.append(1)), \
+                mock.patch("gachashift.busy.someone_here", lambda o: []), \
                 mock.patch.object(runner, "running_file") as running, \
                 mock.patch.object(runner, "prune_screenshots", lambda: None), \
                 mock.patch.object(runner, "screenshot_folder", lambda: "shots"):
