@@ -1,0 +1,92 @@
+# FAQ
+
+Not here? Press **Pack a problem report** on the History page and attach the zip from your Desktop to a new [issue](https://github.com/Lvin0507/Gachashift/issues).
+
+## Setting up and running
+
+### "Windows protected your PC", and it won't open
+
+Gachashift.exe isn't code-signed, so SmartScreen stops it. Choose **More info → Run anyway**. If you'd rather not, [run it from source](guide.md#run-from-source).
+
+### I pressed Run and nothing happened
+
+Windows asks once for admin rights; choose **Yes**. If you chose No, the app says "Windows didn't give admin rights, so nothing ran".
+
+### Home shows a warning with a "Fix it" button
+
+Gachashift read the tool's own settings file and found a setting that would make the morning run fail, such as a tool that doesn't exit when done, or has its updates off. Before pressing **Fix it**, **close that tool**: a tool writes its settings back when it closes, which would undo the fix. The old file is kept as `.gachashift-backup`.
+
+### How do I stop a run?
+
+Press **Stop** at the bottom of the app, or right-click the tray icon and choose **Stop the run**. The game being run is closed, the PC stays on, and the report lists what finished before the stop.
+
+### What is the see-through window on the right? Does it get in the tools' way?
+
+It's the progress window: the game being run, how long it has taken and the last lines of the log. Clicks go through it and screenshots can't see it, so the tools see the game as if it weren't there. Turn it off under General. On Windows older than Windows 10 (2004) it isn't shown.
+
+### "Gachashift is about to start" popped up in the morning
+
+Someone used the PC in the two minutes before the scheduled time, so Gachashift asks first: you have 60 seconds to choose **Skip this time** or **Start now**. With no answer, the run starts when the countdown ends.
+
+## The morning report
+
+### No message at all this morning
+
+When Gachashift itself fails, it still sends "Gachashift stopped with an error". So no message at all usually means the PC didn't run:
+
+- Was it asleep, off, or without power?
+- Does the Schedule page say "Scheduled every day at …"?
+- Does **Send a test message** under General arrive?
+
+When a run is cut off by a power cut or the PC turning off, the next report starts with "The run that started … never finished".
+
+### "Windows was on the lock screen"
+
+The PC locked itself, and on the lock screen no tool can see or click anything. Turn off the screen saver's "On resume, display logon screen", or stop the PC from locking by itself. Home's warning has a button to the right setting.
+
+### A game ❌ "did not start", or "the client probably needs an update"
+
+Usually the game has just been updated: the launcher is downloading and the game can't start. Open the launcher and let it update. A game where nothing got done is tried once more after the other games. To have Gachashift handle updates itself, try **Update games before running them** under General (experimental).
+
+### What does 🔁 in the report mean?
+
+- **"Second attempt"**: nothing got done the first time (usually a game that took too long to open), so the game ran again after the others. A tool that updated itself during the run and then had a task fail gets a second attempt too.
+- **"Redo"** (Endfield): only the tasks that didn't finish ran again on their own after the other games, and each is listed with its first and second result. The x/3 of delivery jobs counts both runs together.
+
+### "🆕 … updated itself today"
+
+Nothing to do: the tool updated itself when it started, Gachashift waited for it to come back, and the report notes the version change.
+
+### One task fails every day
+
+Most likely that task's settings in the tool don't match what the game shows, or the tool doesn't support it yet. Open the tool and run that task by hand. The screenshot with the report usually shows where it got stuck.
+
+## Games
+
+### Blue Archive stuck on an event notice or 報酬獲得！
+
+BAAS stays put on a pop-up it doesn't know. Once the screen has been still for a minute, Gachashift looks for the pop-up's × and taps it; when BAAS stays on 報酬獲得！ for 10 seconds, it taps TOUCH. The report says so ("🧹 …").
+
+If the report says "BAAS got stuck at … twice", that daily's settings in BAAS probably don't match what the game shows; open BAAS and check them. Also make sure BAAS's update at launch is on (`no_update` false in `setup.toml`).
+
+### Zenless Zone Zero didn't spend stamina; OneDragon says "已完成一轮计划"
+
+Every plan in OneDragon's stamina plan has used up its run count, and neither "循环执行" (loop) nor "每日重置" (reset daily) is on, so there was nothing left to do. In OneDragon's stamina plan, set the counts back to 0 and turn on **每日重置**, so they start over every day.
+
+### Endfield: a task failed, such as delivery jobs
+
+Look at the redo lines and the screenshot in the report first. Some failures, like a delivery that heads back to the Dijiang instead of delivering, are on MaaEnd's side and are worth reporting to MaaEnd.
+
+### Genshin: the daily commission reward wasn't claimed
+
+Some commissions have no BetterGI script yet, or a fight was lost. The reward can still be claimed with Adventurer Rank points (the `使用历练点完成每日委托` script), or from Katheryne yourself. Turn on both updating subscribed scripts automatically and updating them before a command-line run in BetterGI's script settings, so the commission scripts are current every morning.
+
+## Other
+
+### Is my account safe?
+
+Gachashift itself never touches a game's memory: it starts and closes programs, clicks launchers, reads logs, and in Blue Archive taps pop-ups. The playing is done by the tools underneath, and any third-party automation may break a game's terms of service and risks a ban. Decide for yourself.
+
+### Is my token uploaded anywhere?
+
+No. The Telegram token and Discord webhook stay in `config.json` on your PC and are only used to send the report. **Pack a problem report** takes them out too.
