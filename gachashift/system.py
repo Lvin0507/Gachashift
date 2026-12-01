@@ -716,24 +716,45 @@ def restore_gamma():
 
 
 # ---------- quiet mode ----------
-class KeepAwake:
-    """Tell Windows the PC is busy for as long as a run lasts: no sleep, no screen saver.
-    Some tools click through window messages rather than the real mouse, which Windows doesn't
-    count as use, so without this it could sleep or lock in the middle of a game."""
-    ES_CONTINUOUS, ES_SYSTEM_REQUIRED, ES_DISPLAY_REQUIRED = 0x80000000, 0x1, 0x2
+ES_CONTINUOUS, ES_SYSTEM_REQUIRED, ES_DISPLAY_REQUIRED = 0x80000000, 0x1, 0x2
 
-    def _set(self, flags):
-        try:
-            ctypes.windll.kernel32.SetThreadExecutionState(flags)
-        except AttributeError:  # not Windows
-            pass
+
+def _execution_state(flags):
+    try:
+        ctypes.windll.kernel32.SetThreadExecutionState(flags)
+    except AttributeError:  # not Windows
+        pass
+
+
+def keep_display_on(on=True):
+    """Keep the screen from turning off (and the screen saver from starting) while the games
+    run. Asking for this also switches a screen that was turned off back on, so the run asks
+    only once the screens are dimmed (2 Dec: the screen lit up for a moment at the start)."""
+    _execution_state(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | (ES_DISPLAY_REQUIRED if on else 0))
+
+
+def display_off():
+    """Turn the screens off, as the power button set to "turn off the display" does. They come
+    back on at the next touch of the mouse or keyboard."""
+    try:
+        # HWND_BROADCAST, WM_SYSCOMMAND, SC_MONITORPOWER, 2 = off; posted, so no window can hang us
+        ctypes.windll.user32.PostMessageW(0xFFFF, 0x0112, 0xF170, 2)
+    except AttributeError:  # not Windows
+        pass
+
+
+class KeepAwake:
+    """Tell Windows the PC is busy for as long as a run lasts: no sleep. Some tools click
+    through window messages rather than the real mouse, which Windows doesn't count as use,
+    so without this it could sleep in the middle of a game. The screen is kept on too, but
+    only from when the games start (keep_display_on), after the screens are dimmed."""
 
     def __enter__(self):
-        self._set(self.ES_CONTINUOUS | self.ES_SYSTEM_REQUIRED | self.ES_DISPLAY_REQUIRED)
+        _execution_state(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
         return self
 
     def __exit__(self, *exc):
-        self._set(self.ES_CONTINUOUS)  # back to normal
+        _execution_state(ES_CONTINUOUS)  # back to normal
         return False
 
 
@@ -785,6 +806,13 @@ class QuietMode:
                 pass
         keeper = self._keeper
         if keeper is not None:
+            if not stop_requested():
+                # nobody stopped it, so nobody is watching: turn the screens off first and
+                # put the brightness back behind them, rather than light up the room at the
+                # end (2 Dec); they come back as they were at the next touch of the mouse
+                keep_display_on(False)
+                display_off()
+                time.sleep(2)
             keeper.stop()
             try:
                 restore_gamma()

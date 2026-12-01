@@ -135,3 +135,57 @@ class ManualDimTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScreenAtStartAndEndTest(unittest.TestCase):
+    """2 Dec: the screen lit up for a few seconds as the run began and again as it ended."""
+
+    def test_end_turns_the_screens_off_before_the_brightness_comes_back(self):
+        steps = []
+        keeper = mock.Mock(brightness=None, originals=[])
+        keeper.stop.side_effect = lambda: steps.append("stop dimming")
+        quiet = system.QuietMode(mute=False, dim=True)
+        quiet._keeper = keeper
+        for stopped, expected in ((False, ["screen may turn off", "screens off", "stop dimming", "gamma back"]),
+                                  (True, ["stop dimming", "gamma back"])):   # someone is there
+            steps.clear()
+            with mock.patch.object(system, "stop_requested", lambda: stopped), \
+                    mock.patch.object(system, "keep_display_on", lambda on=True: steps.append(
+                        "screen kept on" if on else "screen may turn off")), \
+                    mock.patch.object(system, "display_off", lambda: steps.append("screens off")), \
+                    mock.patch.object(system, "restore_gamma", lambda: steps.append("gamma back")), \
+                    mock.patch.object(system.time, "sleep", lambda s: None):
+                quiet.__exit__(None, None, None)
+            self.assertEqual(steps, expected)
+
+    def test_without_dimming_the_screen_is_left_alone(self):
+        quiet = system.QuietMode(mute=False, dim=False)
+        with mock.patch.object(system, "display_off") as off:
+            quiet.__exit__(None, None, None)
+        off.assert_not_called()
+
+    def test_start_keeps_the_screen_on_only_once_dimmed(self):
+        steps = []
+
+        class Quiet:
+            def __init__(self, **kw):
+                pass
+
+            def __enter__(self):
+                steps.append("dimmed")
+
+            def __exit__(self, *exc):
+                return False
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        with mock.patch.object(runner, "QuietMode", Quiet), \
+                mock.patch.object(runner, "keep_display_on", lambda on=True: steps.append("screen kept on")), \
+                mock.patch.object(runner, "games_to_run", lambda *a: []):
+            runner.run_games(cfg, None, "en", {"mute": False}, lambda m: None, dim=True)
+        self.assertEqual(steps, ["dimmed", "screen kept on"])
+
+    def test_keep_awake_no_longer_wakes_the_screen(self):
+        flags = []
+        with mock.patch.object(system, "_execution_state", flags.append):
+            with system.KeepAwake():
+                pass
+        self.assertEqual(flags, [system.ES_CONTINUOUS | system.ES_SYSTEM_REQUIRED, system.ES_CONTINUOUS])
