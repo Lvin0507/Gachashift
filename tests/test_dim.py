@@ -54,9 +54,13 @@ class DimKeeperTest(unittest.TestCase):
         lines = []
         keeper = system.DimKeeper(0.05, displays=screens.displays, get_ramp=screens.get,
                                   set_ramp=screens.set, brightness=brightness, log=lines.append)
-        with mock.patch.object(system, "gamma_marker") as marker, \
-                mock.patch.object(system.threading, "Thread"):
-            marker.return_value.touch = lambda: None
+        # for the whole test: keep_once() darkens again too, which would leave the real
+        # gamma.dim behind and make the app "restore" the screens when it next opens
+        patcher = mock.patch.object(system, "gamma_marker")
+        marker = patcher.start()
+        self.addCleanup(patcher.stop)
+        marker.return_value.touch = lambda: None
+        with mock.patch.object(system.threading, "Thread"):
             keeper.start()
         return keeper, lines
 

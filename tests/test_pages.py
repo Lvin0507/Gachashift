@@ -29,8 +29,12 @@ class PagesTest(unittest.TestCase):
         cfg = copy.deepcopy(DEFAULT_CONFIG)
         cfg["options"]["check_updates"] = False   # no network in tests
         add_custom(cfg)
+        # the release build runs this on Windows: nothing here may look at the real PC
         with mock.patch.object(W, "load_config", lambda: copy.deepcopy(cfg)), \
-                mock.patch.object(W, "scheduled_time", lambda: "05:00"):
+                mock.patch.object(W, "scheduled_time", lambda: "05:00"), \
+                mock.patch.object(W.MainWindow, "check_health", lambda self: None), \
+                mock.patch.object(W, "gamma_marker", lambda: mock.Mock(exists=lambda: False)), \
+                mock.patch("gachashift.remote.keep_running", lambda cfg: None):
             main = W.MainWindow()
             main.show()
             app.processEvents()

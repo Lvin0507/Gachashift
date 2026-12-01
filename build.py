@@ -6,7 +6,6 @@
 Run it with the 64-bit Python that has the requirements installed."""
 
 import shutil
-import sys
 from pathlib import Path
 
 import PyInstaller.__main__

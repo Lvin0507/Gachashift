@@ -130,6 +130,23 @@ WATCH = [
             "领奖 {report.ClaimCount}/{target} 次",          # rewards claimed of those asked for
             "当前获取焦点的窗口为: {name}，不是原神，暂停",    # paused: the game isn't in front
             "任务中断:{Msg}",
+            # each step of the one-dragon run (the report lists every one)
+            "一条龙任务执行: {Index}/{Count}",
+            "配置组任务执行: {Index}/{Count}",
+            'name + "任务结束"',                           # a step ended: '→ "任务结束"'
+            '"领取『每日委托』奖励！"',                       # Katheryne gave the reward: all four done
+        ],
+    },
+    {
+        "repo": "babalae/better-genshin-impact",
+        "game": "Genshin Impact",
+        "used_in": "gachashift/games/genshin.py",
+        "paths": ["BetterGenshinImpact/Service"],
+        "strings": [
+            # the scripts of a script group in the one-dragon run
+            "配置组 {Name} 加载完成，共{Cnt}个脚本，开始执行",
+            "→ 开始执行JS脚本: {Name}",
+            "→ 脚本执行结束: {Name}",
         ],
     },
     # How each tool updates itself: the settings Home checks (tool.*_no_update), where the
@@ -196,8 +213,9 @@ WATCH = [
         "repo": "babalae/bettergi-scripts-list",
         "game": "Genshin Impact",
         "used_in": "gachashift/games/genshin.py",
-        "paths": ["repo/js/AutoCommissionNova"],
-        "strings": ["当前每日委托奖励进度: ", "委托执行成功：",
+        "paths": ["repo/js/AutoCommissionNova", "repo/js/使用历练点完成每日委托"],
+        "strings": ["可以领取历练点奖励，开始执行",   # the reward claimed with points instead
+                    "当前每日委托奖励进度: ", "委托执行成功：",
                     "log.info(`委托 ${commission.id} | ${commission.name || \"-\"} | ${commission.status",
                     'COMPLETED: "已完成"',
                     "执行后检查未完成（第 {attempt}/{total} 次）", "执行失败（第 {attempt}/{total} 次）",

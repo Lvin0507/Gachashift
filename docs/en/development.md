@@ -10,7 +10,11 @@ gachashift/           The program
   ui/                 The desktop app (PySide6; python -m gachashift.ui)
   winutil.py          Elevated runs, the Task Scheduler task, calibration, per-game settings
   runner.py           Picks today's games, waits for resets, stop requests, report, shutdown
+  busy.py             Someone at the PC when the schedule fires: ask, wait, or skip
   prompt.py           The "about to start" window for scheduled runs
+  overlay.py          The see-through progress window and the corner banner
+  live.py             The progress message on Telegram / Discord, edited as games run
+  remote.py           Telegram commands (/status, /stop, /run ...) and their listener
   config.py           config.json, defaults, and migration from the old .env
   system.py           Processes, logs, launcher clicks, Steam, lock screen, mute and brightness
   report.py           Structured results, the Telegram and Discord messages
@@ -27,7 +31,7 @@ gachashift/           The program
   buttonfind.py       finds a launcher's start button in a picture of its window
   bugreport.py        The problem report zip, with private details removed
   i18n.py             All English and Chinese text
-  games/              One module per game
+  games/              One module per game; custom.py runs any program the player adds
 tests/                Log-parser tests, run on every push
 tools/check_upstream.py  The log text Gachashift reads, checked against each tool's latest source
   logs/               Real log excerpts the tests read

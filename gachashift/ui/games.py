@@ -266,7 +266,7 @@ def calibrate(app, gid, edit):
     dialog = QDialog(app)
     dialog.setWindowTitle(app.tr("calib.title"))
     dialog.setWindowFlag(Qt.WindowStaysOnTopHint)
-    dialog.setStyleSheet(f"QDialog {{ background: #141B2D; }}")
+    dialog.setStyleSheet("QDialog { background: #141B2D; }")
     col = QVBoxLayout(dialog)
     col.setContentsMargins(22, 18, 22, 18)
     col.setSpacing(12)

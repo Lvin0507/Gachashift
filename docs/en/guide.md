@@ -63,7 +63,7 @@ Other pages:
 - **Run**: run everything now, or test one game; the output appears as it happens. For a run started before bed, two switches: darken the screens, and shut the PC down when it's done (that one counts for the next run only)
 - **Schedule**: the daily Task Scheduler task (highest privileges, never starts late after a missed time)
 - **History**: past runs, with the report at the end. **Pack a problem report** puts the recent logs, screenshots, the end of each tool's log and your settings into one zip on the Desktop, with the Telegram token, Discord webhook, game UIDs and your Windows user name removed, ready to send to whoever helps you
-- **General**: languages, mute / darken the screen / shut down while running, Telegram and Discord with a test message, the update check
+- **General**: languages; mute / darken the screen / shut down while running, the progress window and the progress message on the phone; what to do when someone is using the PC at the scheduled time; Telegram (with remote control) and Discord, each with a test message; the update check
 - **Appearance**: a background image, panel opacity, accent colour, and an image for each game. Images are files on your PC; they stay there and are never uploaded or bundled
 
 While a run is going on, a **Stop** button appears on every page.
@@ -76,7 +76,8 @@ The app runs the same commands, so they also work on their own:
 python -m gachashift                   # the scheduled run (asks first if someone is at the PC)
 python -m gachashift --no-shutdown     # run everything now and keep the PC on
 python -m gachashift --shutdown-after  # run everything now, then shut down
-python -m gachashift --only zzz        # one game: endfield, arknights, wuthering, bluearchive, zzz or genshin
+python -m gachashift --only zzz        # one game: endfield, arknights, wuthering, bluearchive, zzz, genshin, or a custom game's id (custom1 ...)
+python -m gachashift --listen          # answer Telegram commands (started at login when that is on)
 python -m gachashift --dry-run-endfield logs\go-service_<date>.log
 ```
 
@@ -85,6 +86,7 @@ Add `--lang zh` for a Chinese report.
 ## Logs
 
 - `logs/gachashift_<date>.log`: everything Gachashift printed during a run, kept for 14 days. Scheduled runs have no visible console, so this is the first place to look when a report looks wrong. The app's **History** page shows the same files.
+- `logs/remote_<date>.log`: what the Telegram listener received and did, when remote control is on.
 - `logs/go-service_<date>.log`: archived MaaEnd logs, kept for 14 days (MaaEnd overwrites its own log on every launch).
 - `logs/screens/`: screenshots of games that didn't go well, kept for 14 days. Turn them off under General.
 

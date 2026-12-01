@@ -34,9 +34,11 @@ class WatchListTest(unittest.TestCase):
         self.assertIn(wuthering.FAILED, watched("ok-oldking/ok-script"))
 
     def test_bettergi_strings_are_watched(self):
-        strings = watched("babalae/better-genshin-impact")
+        strings = [s for e in check_upstream.WATCH if e["repo"] == "babalae/better-genshin-impact"
+                   for s in e["strings"]]
         for s in (genshin.CLAIMED, genshin.DONE):
             self.assertIn(s, strings)
+        self.assertIn(genshin.POINTS_USED, watched("babalae/bettergi-scripts-list"))
 
     def test_every_entry_is_complete(self):
         for entry in check_upstream.WATCH:

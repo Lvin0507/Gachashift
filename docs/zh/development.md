@@ -10,7 +10,11 @@ gachashift/           程序本体
   ui/                 桌面应用（PySide6；python -m gachashift.ui）
   winutil.py          提权运行、任务计划程序、按钮校准、各游戏的设置项
   runner.py           挑选今天的游戏、等待刷新、停止请求、战报、关机
+  busy.py             排程时间到时有人在用电脑：询问、等待或跳过
   prompt.py           排程运行前的“即将开始”视窗
+  overlay.py          半透明进度小窗和角落的提示条
+  live.py             Telegram / Discord 上随游戏进度编辑的进度消息
+  remote.py           Telegram 指令（/status、/stop、/run 等）和接收指令的小程序
   config.py           config.json、默认值，以及从旧版 .env 迁移
   system.py           进程、日志、启动器点击、Steam、锁定画面、静音与亮度
   report.py           结构化的结果、Telegram 与 Discord 消息
@@ -27,7 +31,7 @@ gachashift/           程序本体
   buttonfind.py       在启动器窗口的画面里找开始按钮
   bugreport.py        去除隐私信息后的问题回报 zip
   i18n.py             所有中英文文字
-  games/              每款游戏一个模块
+  games/              每款游戏一个模块；custom.py 负责玩家自己加入的程序
 tests/                读日志规则的测试，每次 push 都会跑
 tools/check_upstream.py  Gachashift 读的日志文字，对照各工具最新源码检查
   logs/               测试用的真实日志片段
