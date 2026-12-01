@@ -1,11 +1,14 @@
 """General: languages, what happens while running, and Telegram."""
 
+import copy
+
 import requests
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QCheckBox, QGridLayout, QHBoxLayout, QLineEdit, QSlider, QSpinBox,
                                QVBoxLayout, QWidget)
 
 from ..busy import DEFAULTS as BUSY_DEFAULTS
+from ..config import save_config
 from ..report import CARD_OK
 from ..system import dim_gamma, restore_gamma
 from ..winutil import allow_darker, darker_allowed
@@ -257,6 +260,18 @@ def build(app):
 
     for edit, key in ((token, "bot_token"), (chat, "chat_id")):
         edit.textChanged.connect(lambda text, key=key: (tg.__setitem__(key, text.strip()), app.changed()))
+
+    def set_remote(on):
+        # the listener reads the saved settings, so they are saved with the switch
+        tg["remote"] = on
+        app.saved_cfg["telegram"] = copy.deepcopy(tg)
+        save_config(app.saved_cfg)
+        app.changed()
+        from .. import remote
+        remote.turn_on() if on else remote.turn_off()
+
+    inner.addLayout(switch_row(app.tr("general.remote"), bool(tg.get("remote")), set_remote))
+    inner.addWidget(label(app.tr("general.remote_hint"), "hint", wrap=True))
 
     result = label("", "muted", wrap=True)
 

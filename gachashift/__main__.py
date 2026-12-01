@@ -4,6 +4,7 @@
     python -m gachashift --no-shutdown        # run everything now, keep the PC on
     python -m gachashift --shutdown-after     # run everything now, then shut the PC down
     python -m gachashift --only zzz           # one game, no Telegram, no shutdown
+    python -m gachashift --listen             # answer Telegram commands (started at login)
     python -m gachashift --dry-run-endfield logs\\go-service_....log
 """
 
@@ -41,14 +42,14 @@ class _Tee:
         self.file.flush()
 
 
-def start_run_log(keep_days=14):
+def start_run_log(keep_days=14, name="gachashift"):
     folder = app_dir() / "logs"
     folder.mkdir(exist_ok=True)
-    path = folder / f"gachashift_{datetime.date.today():%Y-%m-%d}.log"
+    path = folder / f"{name}_{datetime.date.today():%Y-%m-%d}.log"
     sys.stdout = _Tee(sys.stdout, path)
     sys.stderr = _Tee(sys.stderr, path)
     cutoff = time.time() - keep_days * 86400
-    for old in folder.glob("gachashift_*.log"):
+    for old in folder.glob(f"{name}_*.log"):
         if old.stat().st_mtime < cutoff:
             old.unlink()
 
@@ -64,8 +65,14 @@ def main():
                         "such as custom1); no Telegram, no shutdown")
     p.add_argument("--dry-run-endfield", metavar="LOG", help="parse a MaaEnd log and print the report")
     p.add_argument("--lang", choices=["en", "zh"], help="report language for this run")
+    p.add_argument("--listen", action="store_true", help="answer Telegram commands (see remote.py)")
     args = p.parse_args()
 
+    if args.listen:
+        start_run_log(name="remote")
+        from .remote import listen
+        listen()
+        return
     start_run_log()
     cfg = load_config()
     if args.only and game_class(cfg, args.only) is None:

@@ -92,8 +92,11 @@ def unfinished_run():
     path = running_file()
     try:
         info = json.loads(path.read_text())
-        started = datetime.datetime.fromtimestamp(path.stat().st_mtime)
-    except (OSError, ValueError):
+        # the file is rewritten as each game starts (for /status), so its own time is the
+        # last game's; "since" is when the run began
+        started = (datetime.datetime.fromisoformat(info["since"]) if info.get("since")
+                   else datetime.datetime.fromtimestamp(path.stat().st_mtime))
+    except (OSError, ValueError, TypeError):
         return None
     if psutil.pid_exists(info.get("pid", -1)):
         return None  # still running (the App checks this before starting another run)
@@ -503,6 +506,12 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
     waited = 0
     if ask_first:
         from .busy import SKIP, wait_for_free_pc
+        from .remote import wait_for_plan
+        if wait_for_plan(log) == "skip":     # /skip from Telegram, before or during a /later
+            log(f"[{ts()}] " + t(lang, "log.skipped_remote"))
+            if send:
+                R.send_text(cfg, t(lang, "remote.skipped_note"))
+            return []
         choice, waited = wait_for_free_pc(cfg, lang, log)
         if choice == SKIP:
             log(f"[{ts()}] " + t(lang, "log.skipped_by_user"))
@@ -518,7 +527,9 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
         rep = R.GameReport("system")
         rep.note("note.previous_unfinished", started=cut_off)
         notices.append(rep)
-    running_file().write_text(json.dumps({"pid": os.getpid(), "started": ts(), "only": only}))
+    running = {"pid": os.getpid(), "started": ts(), "only": only,
+               "since": datetime.datetime.now().isoformat(timespec="seconds")}
+    running_file().write_text(json.dumps(running))
     icon = overlay = None
     if tray:
         from .tray import RunTray
@@ -536,11 +547,15 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
         live = LiveMessage(cfg, lang)
 
     def status(text):
-        """What is running now, for the tray icon and the progress window."""
+        """What is running now, for the tray icon, the progress window and /status."""
         if icon:
             icon.status(text)
         if overlay:
             overlay.status(text)
+        try:
+            running_file().write_text(json.dumps(dict(running, now=text)))
+        except OSError:
+            pass
     try:
         # On the lock screen no tool can see or click anything, so report it instead of hanging
         if not only and not wait_for_unlock():
@@ -554,7 +569,7 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             with KeepAwake():
                 reports, stopped = run_games(cfg, only, lang, opts, log, shots=shots,
                                              dim=dim or (ask_first and opts.get("dim_screen", False)),
-                                             status=status if icon else None, live=live)
+                                             status=status, live=live)
         finished = True
     except StopRequested:  # stopped while waiting for the lock screen to clear
         stopped = finished = True

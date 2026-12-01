@@ -22,6 +22,7 @@ __pycache__/
 running.json
 stop.request
 gamma.dim
+remote.pid
 
 # Build output
 build/

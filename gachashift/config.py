@@ -15,7 +15,8 @@ ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]  # Monday = 0
 DEFAULT_CONFIG = {
     "language": "en",            # app language
     "report_language": "en",     # Telegram / console report language
-    "telegram": {"enabled": False, "bot_token": "", "chat_id": ""},
+    # remote: answer /status, /stop, /run ... from that chat (remote.py)
+    "telegram": {"enabled": False, "bot_token": "", "chat_id": "", "remote": False},
     "discord": {"enabled": False, "webhook_url": ""},
     "options": {
         "mute": True,            # mute while running, restore afterwards

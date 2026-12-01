@@ -98,6 +98,11 @@ class MainWindow(QWidget):
         self.preflight_done.connect(self.on_preflight_done)
         self.check_health()
         self.finding = False
+        try:
+            from .. import remote
+            remote.keep_running(self.cfg)   # Telegram commands, when that is on
+        except Exception as e:
+            print(f"Telegram listener not started: {e}")
         if self.cfg["options"].get("check_updates", True):
             # in the background, so a slow or missing connection never delays the window
             threading.Thread(target=self.check_updates, daemon=True).start()
@@ -230,6 +235,9 @@ class MainWindow(QWidget):
             self.updating = False  # a run started during the download; try again later
             self.set_status(self.tr("update.busy"), "fail")
             return
+        # the Telegram listener runs from the same files; the new version starts it again
+        from .. import remote
+        remote.stop_listener()
         selfupdate.start_updater(script)
         QApplication.instance().quit()
 

@@ -28,8 +28,10 @@ Nothing here may stop the morning run by itself failing: a signal that can't be 
 as "nobody there", and a window or message that can't be shown is skipped."""
 
 import datetime
+import os
 import time
 
+from . import remote
 from .i18n import t
 from .system import StopRequested, clear_stop, pause, seconds_since_input, ts
 
@@ -264,8 +266,11 @@ def wait_for_free_pc(cfg, lang, log=print, clock=time.time, wait=pause, look=Non
                 return SKIP, clock() - began
             next_look = min(clock() + o["busy_every"] * 60, latest)
             teller.waiting(reasons, next_look, latest)
+            remote.write_json(remote.waiting_file(), {"pid": os.getpid(), "kind": "busy",
+                                                      "latest": clock_text(latest)})
             while clock() < next_look:
                 wait(min(STEP, next_look - clock()))
+                teller.choice = remote.take_choice() or teller.choice   # /run or /skip
                 if teller.choice == START:
                     return START, clock() - began
                 if teller.choice == SKIP:
@@ -276,4 +281,5 @@ def wait_for_free_pc(cfg, lang, log=print, clock=time.time, wait=pause, look=Non
         teller.skipped(reasons, by_hand=True)
         return SKIP, clock() - began
     finally:
+        remote.remove(remote.waiting_file())
         teller.close()
