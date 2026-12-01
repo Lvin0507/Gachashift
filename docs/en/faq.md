@@ -30,6 +30,10 @@ Someone seemed to be using the PC at the scheduled time (keyboard or mouse, a fu
 
 ## The morning report
 
+### A quiet message that keeps changing during the run
+
+That's the run's progress: it shows each game waiting, running (since when) and done (how long it took), and ends with "Done at …, the report follows". It is sent without a sound and only edited after that, so it doesn't wake you; the report itself arrives as a new message. Turn it off under General → "Show the run's progress on the phone".
+
 ### No message at all this morning
 
 When Gachashift itself fails, it still sends "Gachashift stopped with an error". So no message at all usually means the PC didn't run:

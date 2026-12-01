@@ -19,6 +19,7 @@
     "check_updates": true,
     "screenshots": true,
     "overlay": true,
+    "live_message": true,
     "update_games": false,
     "busy_check": true,
     "busy_input_minutes": 2,

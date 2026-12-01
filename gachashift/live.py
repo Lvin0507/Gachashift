@@ -1,0 +1,145 @@
+"""One message per channel (Telegram, Discord) that follows the run: sent without a sound
+when the run starts, then edited as each game starts and ends. Edits don't notify, so the
+phone stays quiet until the report itself arrives. Turned off with "live_message" in General.
+
+Every network call fails soft: a channel that can't be reached is left alone for the rest
+of the run, and nothing here can stop the run."""
+
+import datetime
+import urllib.parse
+
+import requests
+
+from . import report as R
+from .i18n import t
+
+# Discord's "don't notify" message flag
+SUPPRESS_NOTIFICATIONS = 1 << 12
+ICONS = {"ok": "✅", "warn": "⚠️", "fail": "❌"}
+
+
+def clock(when=None):
+    return (when or datetime.datetime.now()).strftime("%H:%M")
+
+
+def webhook_message_url(webhook_url, message_id):
+    """The webhook's URL for one of its messages, keeping a thread_id query if there is one."""
+    parts = urllib.parse.urlsplit(webhook_url)
+    path = parts.path.rstrip("/") + f"/messages/{message_id}"
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, parts.query, ""))
+
+
+def with_query(url, **params):
+    parts = urllib.parse.urlsplit(url)
+    query = urllib.parse.parse_qsl(parts.query) + list(params.items())
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path,
+                                    urllib.parse.urlencode(query), ""))
+
+
+class Telegram:
+    def __init__(self, token, chat_id, post=requests.post):
+        self.base = f"https://api.telegram.org/bot{token}"
+        self.chat_id, self.post = chat_id, post
+        self.message_id = None
+
+    def show(self, text):
+        if self.message_id is None:
+            r = self.post(f"{self.base}/sendMessage", json={
+                "chat_id": self.chat_id, "text": text, "disable_notification": True}, timeout=15)
+            if r.ok:
+                self.message_id = r.json()["result"]["message_id"]
+            return r.ok
+        r = self.post(f"{self.base}/editMessageText", json={
+            "chat_id": self.chat_id, "message_id": self.message_id, "text": text}, timeout=15)
+        # "message is not modified" is fine: nothing new to show
+        return r.ok or "not modified" in r.text
+
+
+class Discord:
+    def __init__(self, webhook_url, post=requests.post, patch=requests.patch):
+        self.url, self.post, self.patch = webhook_url, post, patch
+        self.message_id = None
+
+    def show(self, text):
+        text = text[:2000]
+        if self.message_id is None:
+            r = self.post(with_query(self.url, wait="true"),
+                          json={"content": text, "flags": SUPPRESS_NOTIFICATIONS}, timeout=15)
+            if r.ok:
+                self.message_id = r.json()["id"]
+            return r.ok
+        return self.patch(webhook_message_url(self.url, self.message_id),
+                          json={"content": text}, timeout=15).ok
+
+
+def channels(cfg, post=requests.post, patch=requests.patch):
+    found = []
+    tg, dc = cfg.get("telegram", {}), cfg.get("discord", {})
+    if tg.get("enabled") and tg.get("bot_token") and tg.get("chat_id"):
+        found.append(Telegram(tg["bot_token"], tg["chat_id"], post))
+    if dc.get("enabled") and dc.get("webhook_url"):
+        found.append(Discord(dc["webhook_url"], post, patch))
+    return found
+
+
+class LiveMessage:
+    """The run as one message: a line on top, then a row per game in the order they run."""
+
+    def __init__(self, cfg, lang, now=datetime.datetime.now, links=None):
+        self.lang, self.now = lang, now
+        self.links = channels(cfg) if links is None else links
+        self.started = now()
+        self.rows = {}           # game id -> row text, in the order they run
+        self.ended = set()       # games with a result
+        self.head = t(lang, "live.title", at=clock(self.started))
+
+    def name(self, gid):
+        return R.short_name(gid, self.lang)
+
+    def text(self):
+        return "\n".join([self.head, ""] + list(self.rows.values()))
+
+    def send(self):
+        for link in list(self.links):
+            try:
+                if not link.show(self.text()):
+                    raise RuntimeError("refused")
+            except Exception as e:
+                print(f"Live message: {type(link).__name__} gave up ({type(e).__name__})")
+                self.links.remove(link)   # one failure is enough to stop trying this run
+
+    # --- what the runner reports ---
+
+    def plan(self, gids):
+        self.rows = {gid: t(self.lang, "live.waiting", game=self.name(gid)) for gid in gids}
+        self.send()
+
+    def running(self, gid, again=False):
+        key = "live.retrying" if again else "live.running"
+        self.ended.discard(gid)
+        self.rows[gid] = t(self.lang, key, game=self.name(gid), at=clock(self.now()))
+        self.send()
+
+    def updating(self, gid):
+        self.rows[gid] = t(self.lang, "live.updating", game=self.name(gid))
+        self.send()
+
+    def done(self, rep):
+        if rep.game == "system":
+            return
+        minutes = R.minutes_of(rep)
+        took = t(self.lang, "live.took", time=R.duration_text(minutes, self.lang)) if minutes else ""
+        self.rows[rep.game] = f"{ICONS.get(R.outcome(rep), '⚠️')} {self.name(rep.game)}{took}"
+        self.ended.add(rep.game)
+        self.send()
+
+    def finish(self, how):
+        """how: "done", "stopped" or "error"."""
+        end = self.now()
+        minutes = max(1, round((end - self.started).total_seconds() / 60))
+        self.head = t(self.lang, f"live.{how}", at=clock(end), time=R.duration_text(minutes, self.lang))
+        # games that never got a result say so instead of waiting forever
+        for gid in self.rows:
+            if gid not in self.ended:
+                self.rows[gid] = t(self.lang, "live.not_run", game=self.name(gid))
+        self.send()

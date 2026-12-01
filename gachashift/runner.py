@@ -324,18 +324,28 @@ def make_updates(opts, log):
     return Updates(log=lambda text: log(f"[{ts()}] {text}"))
 
 
-def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, updates=None):
+class NoLive:
+    """Stands in for live.LiveMessage when there is no progress message."""
+
+    def __getattr__(self, name):
+        return lambda *args, **kwargs: None
+
+
+def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, updates=None, live=None):
     """Run every game that is enabled and due today (or just `only`) and return their reports.
     In a full run, a game where nothing got done is tried once more after all the others.
     With updates handled ("Update games first"), a game whose client is updating is played
     after the others, once its update is done.
-    status: called with a short line about what is running now (the tray icon)."""
+    status: called with a short line about what is running now (the tray icon).
+    live: the progress message on the phone (live.LiveMessage), told as each game starts and ends."""
     status = status or (lambda text: None)
+    live = live or NoLive()
     reports, retry, later = [], [], []
     updates = updates if updates is not None else make_updates(opts, log)
     with QuietMode(mute=opts.get("mute", True), dim=dim,
                    dim_level=opts.get("dim_level", 30) / 100):
         todo = games_to_run(cfg, only, lang, log)
+        live.plan([g.id for g in todo])
         try:
             if updates:
                 status(t(lang, "tray.checking_updates"))
@@ -349,8 +359,10 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
                     placeholder.waiting = True
                     reports.append(placeholder)
                     later.append((len(reports) - 1, game_cls, game_cfg, 0))
+                    live.updating(gid)
                     continue
                 status(t(lang, "tray.running", game=plain(gid, lang), n=number, total=len(todo)))
+                live.running(gid)
                 # a single-game test run shouldn't sit waiting for a reset
                 try:
                     reports.append(run_game(game_cls, game_cfg, lang, wait_reset=not only,
@@ -367,9 +379,12 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
                     reports[-1].notes.insert(0, ("note.update_failed", {"reason": failed}))
                 if getattr(reports[-1], "update", None):
                     later.append((len(reports) - 1, game_cls, game_cfg, 1))
-                # a test run of one game has someone watching it; they can just run it again
-                elif not only and second_try(game_cls, game_cfg, reports[-1]):
-                    retry.append((len(reports) - 1, game_cls, game_cfg))
+                    live.updating(gid)
+                else:
+                    live.done(reports[-1])
+                    # a test run of one game has someone watching it; they can just run it again
+                    if not only and second_try(game_cls, game_cfg, reports[-1]):
+                        retry.append((len(reports) - 1, game_cls, game_cfg))
 
             while later:
                 index, game_cls, game_cfg, attempts = later.pop(0)
@@ -379,6 +394,8 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
                     later.append((index, game_cls, game_cfg, attempts + 1))
                 discard_pictures(reports[index])
                 reports[index] = rep
+                if not getattr(rep, "update", None):
+                    live.done(rep)
         except StopRequested as stop:
             if getattr(stop, "report", None):
                 reports.append(stop.report)
@@ -396,6 +413,7 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
             first_updates = [(k, p) for k, p in reports[index].notes if k in toolupdate.UPDATE_NOTES]
             log(f"[{ts()}] " + t(lang, RETRY_LOGS[why], game=game_name(game_cls.id, lang)))
             status(t(lang, "tray.retrying", game=plain(game_cls.id, lang)))
+            live.running(game_cls.id, again=True)
             try:
                 rep = run_game(game_cls, game_cfg, lang, wait_reset=False, shots=shots,
                                redo=reports[index] if redo else None)
@@ -416,6 +434,7 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
                     if path not in kept:
                         remove_file(path)
                 reports[index] = rep
+                live.done(rep)
                 continue
             # the second attempt is what the game is in now, so it replaces the first; the
             # update happened in the first, so its note is carried over
@@ -425,6 +444,7 @@ def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, up
             rep.note(why)
             discard_pictures(reports[index])
             reports[index] = rep
+            live.done(rep)
     return reports, False
 
 
@@ -510,6 +530,11 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
                                  hint=t(lang, "overlay.stop_hint", keys=system.STOP_KEYS_TEXT))
             system.set_pump(lambda: (icon.pump(), overlay.refresh()))
 
+    live, finished = None, False
+    if send and not only and opts.get("live_message", True):
+        from .live import LiveMessage
+        live = LiveMessage(cfg, lang)
+
     def status(text):
         """What is running now, for the tray icon and the progress window."""
         if icon:
@@ -529,11 +554,14 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             with KeepAwake():
                 reports, stopped = run_games(cfg, only, lang, opts, log, shots=shots,
                                              dim=dim or (ask_first and opts.get("dim_screen", False)),
-                                             status=status if icon else None)
+                                             status=status if icon else None, live=live)
+        finished = True
     except StopRequested:  # stopped while waiting for the lock screen to clear
-        stopped = True
+        stopped = finished = True
         reports.append(stopped_report())
     finally:
+        if live:
+            live.finish("stopped" if stopped else "done" if finished else "error")
         if overlay:
             overlay.close()
         if icon:

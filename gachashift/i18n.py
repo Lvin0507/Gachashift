@@ -1038,3 +1038,38 @@ CUSTOM_STRINGS = {
 
 for _lang, _table in CUSTOM_STRINGS.items():
     STRINGS[_lang].update(_table)
+
+# ---------- the progress message on the phone (live.py) ----------
+LIVE_STRINGS = {
+    "en": {
+        "live.title": "🔄 Gachashift is running · started {at}",
+        "live.waiting": "⏳ {game}",
+        "live.running": "▶️ {game} · since {at}",
+        "live.retrying": "🔁 {game} · trying again since {at}",
+        "live.updating": "⬇️ {game} · waiting for its client update",
+        "live.not_run": "➖ {game} · not run",
+        "live.took": " · {time}",
+        "live.done": "🏁 Done at {at}, {time} in all. The report follows.",
+        "live.stopped": "⏹️ Stopped at {at}.",
+        "live.error": "⚠️ Gachashift stopped with an error at {at}.",
+        "general.live": "Show the run's progress on the phone",
+        "general.live_hint": "One quiet message on Telegram / Discord that is updated as each game starts and ends. Updates don't make a sound; only the report at the end does.",
+    },
+    "zh": {
+        "live.title": "🔄 Gachashift 运行中 · {at} 开始",
+        "live.waiting": "⏳ {game}",
+        "live.running": "▶️ {game} · {at} 开始",
+        "live.retrying": "🔁 {game} · {at} 开始再试一次",
+        "live.updating": "⬇️ {game} · 等客户端更新",
+        "live.not_run": "➖ {game} · 没有运行",
+        "live.took": " · {time}",
+        "live.done": "🏁 {at} 跑完，共 {time}。战报在下面。",
+        "live.stopped": "⏹️ {at} 停止了。",
+        "live.error": "⚠️ Gachashift 在 {at} 出错停下了。",
+        "general.live": "在手机上显示运行进度",
+        "general.live_hint": "在 Telegram / Discord 发一条静音消息，每款游戏开始和跑完时更新它。更新不会响，只有最后的战报会响通知。",
+    },
+}
+
+for _lang, _table in LIVE_STRINGS.items():
+    STRINGS[_lang].update(_table)

@@ -26,6 +26,7 @@ DEFAULT_CONFIG = {
         "check_updates": True,   # ask GitHub for a newer release when the app opens
         "screenshots": True,     # send a screenshot of a game that didn't go well
         "overlay": True,         # a small see-through window with the game and log while running
+        "live_message": True,    # a quiet Telegram / Discord message edited as each game runs
         "update_games": False,   # check for and run client updates first (updater.py)
         # someone at the PC when the schedule fires (busy.py has what each one does)
         "busy_check": True, "busy_input_minutes": 2, "busy_fullscreen": True, "busy_sound": True,
