@@ -173,15 +173,32 @@ class ScreenAtStartAndEndTest(unittest.TestCase):
 
             def __enter__(self):
                 steps.append("dimmed")
+                return self
+
+            def screen_on(self):
+                steps.append("screen kept on")
 
             def __exit__(self, *exc):
                 return False
         cfg = copy.deepcopy(DEFAULT_CONFIG)
         with mock.patch.object(runner, "QuietMode", Quiet), \
-                mock.patch.object(runner, "keep_display_on", lambda on=True: steps.append("screen kept on")), \
                 mock.patch.object(runner, "games_to_run", lambda *a: []):
             runner.run_games(cfg, None, "en", {"mute": False}, lambda m: None, dim=True)
         self.assertEqual(steps, ["dimmed", "screen kept on"])
+
+    def test_a_woken_screen_is_darkened_again_at_once(self):
+        # 2 Dec, 4 am: keeping the screen on woke it, at full brightness, for 2-3 seconds
+        steps = []
+        keeper = mock.Mock()
+        keeper.keep_once.side_effect = lambda hardware: steps.append(("dark again", hardware))
+        quiet = system.QuietMode(mute=False, dim=True)
+        quiet._keeper = keeper
+        with mock.patch.object(system, "keep_display_on", lambda on=True: steps.append("screen kept on")), \
+                mock.patch.object(system.time, "sleep", lambda s: None):
+            quiet.screen_on(settle=0.5, step=0.1)
+        self.assertEqual(steps[0], "screen kept on")
+        self.assertEqual(steps[1:], [("dark again", False)] * 5)
+        self.assertEqual(system.DimKeeper(0.3).every, 1)   # and once a second after that
 
     def test_keep_awake_no_longer_wakes_the_screen(self):
         flags = []

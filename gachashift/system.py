@@ -631,9 +631,11 @@ class DimKeeper:
     its screen off, and the run's first click turns it on) gets its colour profile loaded
     again, which puts the gamma back to normal; a monitor that was asleep also ignores a
     brightness change. So every `every` seconds this checks each screen and darkens it again
-    if it was reset."""
+    if it was reset: every second, since until then a woken screen is at full brightness
+    (2 Dec: 2-3 seconds of light at 4 am). The hardware brightness is checked once a minute,
+    as DDC/CI is slow."""
 
-    def __init__(self, level, every=15, displays=None, get_ramp=None, set_ramp=None,
+    def __init__(self, level, every=1, displays=None, get_ramp=None, set_ramp=None,
                  brightness=None, log=print):
         self.level, self.every, self.log = level, every, log
         self.displays = displays or _displays
@@ -664,7 +666,7 @@ class DimKeeper:
         while not self._stop.wait(self.every):
             rounds += 1
             try:
-                self.keep_once(hardware=rounds % 4 == 0)  # brightness every minute: DDC/CI is slow
+                self.keep_once(hardware=rounds % max(1, round(60 / self.every)) == 0)
             except Exception as e:
                 print(f"keeping the screens dark failed once: {e}")
 
@@ -797,6 +799,23 @@ class QuietMode:
             except Exception as e:
                 print(f"screen not darkened: {e}")
         return self
+
+    def screen_on(self, settle=2.0, step=0.1):
+        """Keep the screen on for the games (keep_display_on). That wakes a screen that was
+        off, and a woken screen comes back at full brightness, so the dimming is put back at
+        once, over and over for the moment the screen takes to come on."""
+        keep_display_on()
+        keeper = self._keeper
+        if keeper is None:
+            return
+        waited = 0.0
+        while waited < settle:
+            time.sleep(step)
+            waited += step
+            try:
+                keeper.keep_once(hardware=False)
+            except Exception:
+                pass
 
     def __exit__(self, *exc):
         if self._volume is not None:

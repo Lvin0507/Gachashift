@@ -14,7 +14,7 @@ from .config import app_dir, load_config
 from .games import ordered
 from .i18n import game_name, t
 from .report import short_name as plain
-from .system import (KeepAwake, QuietMode, StopRequested, clear_stop, keep_display_on, shutdown, ts,
+from .system import (KeepAwake, QuietMode, StopRequested, clear_stop, shutdown, ts,
                      wait_for_reset, wait_for_unlock)
 
 SCREENSHOT_DAYS = 14  # failure screenshots are kept this long under logs/screens
@@ -376,8 +376,8 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
     reports, retry, later = [], [], []
     updates = updates if updates is not None else make_updates(opts, log)
     with QuietMode(mute=opts.get("mute", True), dim=dim,
-                   dim_level=opts.get("dim_level", 30) / 100):
-        keep_display_on()   # only now, with the screens already dimmed
+                   dim_level=opts.get("dim_level", 30) / 100) as quiet:
+        quiet.screen_on()   # only now, with the screens already dimmed
         todo = games_to_run(cfg, only, lang, log)
         live.plan([g.id for g in todo])
         try:
