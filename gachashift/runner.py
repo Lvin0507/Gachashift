@@ -75,11 +75,14 @@ def mark_new_tasks(reports, path=None):
     for rep in reports:
         if rep.game == "system":
             continue
-        first_time = rep.game not in seen
+        # a game with no task list yet (stopped, or nothing in its log) is first seen on the
+        # first run that has one (2 Dec: a ZZZ run stopped early made the next one all new)
         known = set(seen.get(rep.game) or [])
+        first_time = not known
         for task in rep.tasks:
             task.new = not first_time and task.key not in known
-        seen[rep.game] = sorted(known | {task.key for task in rep.tasks})
+        if rep.tasks:
+            seen[rep.game] = sorted(known | {task.key for task in rep.tasks})
     try:
         path.write_text(json.dumps(seen, indent=2, ensure_ascii=False), encoding="utf-8")
     except OSError as e:

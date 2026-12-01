@@ -160,6 +160,14 @@ class NewTaskTest(unittest.TestCase):
         self.assertEqual(self.day("arknights", "startup", "reclamation"),
                          {"startup": False, "reclamation": True})
 
+    def test_a_run_without_tasks_isnt_the_first_day(self):
+        # 2 Dec: ZZZ stopped before OneDragon wrote anything, then every task of the next run
+        # was "(new task)"
+        self.assertEqual(self.day("zzz"), {})
+        self.assertEqual(self.day("zzz", "mail", "coffee"), {"mail": False, "coffee": False})
+        self.assertEqual(self.day("zzz", "mail", "coffee", "hollow"),
+                         {"mail": False, "coffee": False, "hollow": True})
+
     def test_unreadable_file_starts_over(self):
         self.path.write_text("not json", encoding="utf-8")
         self.assertEqual(self.day("zzz", "mail"), {"mail": False})
