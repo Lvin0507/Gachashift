@@ -88,3 +88,41 @@ class LastResultsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RunTimeTest(unittest.TestCase):
+    """Every game says how long it took, and the report starts with the whole run's time."""
+
+    def game(self, gid, seconds, *tasks, finished=None):
+        rep = R.GameReport(gid, seconds=seconds)
+        for key, status in tasks:
+            rep.add(key, status)
+        if finished is not None:
+            rep.note("note.finished", minutes=finished)
+        return rep
+
+    def test_compact_line_has_the_time(self):
+        arknights = self.game("arknights", 12 * 60 + 20, ("startup", R.OK), ("rewards", R.OK))
+        self.assertTrue(R.render_compact(arknights, "en").endswith("✅ All 2 done · 12 min"))
+        self.assertTrue(R.render_compact(arknights, "zh").endswith(" · 12 分钟"))
+
+    def test_the_tools_own_time_wins(self):
+        zzz = self.game("zzz", 30 * 60, ("mail", R.OK), ("coffee", R.OK), finished=8)
+        self.assertTrue(R.render_compact(zzz, "en").endswith(" · 8 min"))
+        self.assertNotIn("⏱️", R.render_game(zzz, "en"))   # "Finished in 8 min" says it already
+
+    def test_full_report_and_problems_show_it_too(self):
+        endfield = self.game("endfield", 65 * 60, ("SeizeDeliveryJobs", R.FAIL), ("DailyRewards", R.OK))
+        self.assertIn("⏱️ Took 1 h 05 min", R.render_game(endfield, "en"))
+        self.assertIn("⏱️ 用时 1 小时 05 分", R.render_compact(endfield, "zh"))
+
+    def test_total_at_the_top(self):
+        reports = [self.game("arknights", 12 * 60, ("startup", R.OK)),
+                   self.game("bluearchive", 16 * 60, ("baas", R.OK)),
+                   R.GameReport("system")]
+        line = R.total_line(reports, "en", now=__import__("datetime").datetime(2026, 12, 1, 6, 10))
+        self.assertEqual(line, "⏱️ 2 game(s) · 28 min · done at 06:10")
+        self.assertTrue(R.render_all(reports, "en", compact=True).startswith("⏱️ 2 game(s) · 28 min"))
+
+    def test_no_times_no_total(self):
+        self.assertEqual(R.total_line([self.game("arknights", 0, ("startup", R.OK))], "en"), "")

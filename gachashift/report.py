@@ -73,6 +73,32 @@ def redo_lines(report, lang):
             for task in report.tasks if task.redone and task.first]
 
 
+def minutes_of(report):
+    """How long the game took, in whole minutes: what the tool said if it said, else how long
+    Gachashift ran it (at least 1). None when not known."""
+    for key, params in report.notes:
+        if key == "note.finished":
+            return params.get("minutes")
+    return max(1, round(report.seconds / 60)) if report.seconds else None
+
+
+def duration_text(minutes, lang):
+    hours, rest = divmod(int(minutes), 60)
+    return (t(lang, "time.hours", h=hours, m=f"{rest:02d}") if hours
+            else t(lang, "time.minutes", m=rest))
+
+
+def total_line(reports, lang, now=None):
+    """"⏱️ 6 games · 2 h 05 min · done at 06:10", or "" without times."""
+    games = [r for r in reports if r.game != "system"]
+    minutes = sum(round(r.seconds / 60) for r in games)
+    if not games or not minutes:
+        return ""
+    now = now or datetime.datetime.now()
+    return t(lang, "report.total", n=len(games), time=duration_text(minutes, lang),
+             at=now.strftime("%H:%M"))
+
+
 def render_game(report, lang):
     lines = [f"『{game_name(report.game, lang)}』"]
     for task in report.tasks:
@@ -90,6 +116,9 @@ def render_game(report, lang):
         lines.append(t(lang, key, **params))
         if key == "note.redid":
             lines.extend(redo_lines(report, lang))
+    if report.game != "system" and report.seconds and not any(k == "note.finished" for k, _ in report.notes):
+        # every game says how long it took; tools that report it themselves already did
+        lines.append(t(lang, "note.took", time=duration_text(minutes_of(report), lang)))
     return "\n".join(lines)
 
 
@@ -151,7 +180,7 @@ def render_compact(report, lang):
             return render_game(report, lang)
         problems = [task for task in report.tasks if task.status not in CLEAN]
         rest = len(report.tasks) - len(problems)
-        lines = render_game(GameReport(report.game, problems, report.notes), lang).split("\n")
+        lines = render_game(GameReport(report.game, problems, report.notes, report.seconds), lang).split("\n")
         if rest:
             # the count goes right after the listed tasks, before the notes
             lines.insert(1 + len(problems), t(lang, "compact.rest_done", n=rest))
@@ -164,8 +193,9 @@ def render_compact(report, lang):
         line = f"『{game_name(report.game, lang)}』" + (
             t(lang, "compact.all_done", n=len(report.tasks)) if report.tasks
             else t(lang, "compact.done"))
-    if "note.finished" in notes:
-        line += t(lang, "compact.minutes", minutes=notes["note.finished"]["minutes"])
+    minutes = minutes_of(report)
+    if minutes:
+        line += t(lang, "compact.took", time=duration_text(minutes, lang))
     if any(key in notes for key in ("note.retried", "note.retried_rest", "note.retried_after_update",
                                     "note.redid")):
         line += t(lang, "compact.retried")
@@ -185,11 +215,14 @@ def render_compact(report, lang):
 def render_all(reports, lang, compact=False):
     """The whole report. compact: the version sent to phones, with what needs the player
     first; the full one goes to the run log (History)."""
+    total = total_line(reports, lang)
     if not compact:
-        return "\n\n".join(render_game(r, lang) for r in reports)
+        return "\n\n".join(([total] if total else []) + [render_game(r, lang) for r in reports])
     todo = [line for r in reports for line in actions(r, lang)]
     head = (t(lang, "actions.title") + "\n" + "\n".join(f"• {line}" for line in todo)
             if todo else t(lang, "actions.none"))
+    if total:
+        head = total + "\n\n" + head
     return "\n\n".join([head] + [render_compact(r, lang) for r in reports])
 
 
