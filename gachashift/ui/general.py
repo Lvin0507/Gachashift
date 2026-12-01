@@ -173,8 +173,9 @@ def busy_card(app):
                              ("ask", "start", "skip")))
     col.addLayout(switch_row(app.tr("general.busy_notify"), opt("busy_notify"),
                              lambda on: app.set_option("busy_notify", on)))
-    details.setVisible(opt("busy_check"))
+    # into the card first: shown before it has a parent, it would flash up as a window of its own
     inner.addWidget(details)
+    details.setVisible(opt("busy_check"))
     return card
 
 
