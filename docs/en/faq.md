@@ -59,7 +59,7 @@ Nothing to do: the tool updated itself when it started, Gachashift waited for it
 
 ### I turned on another task in the tool. Will the report show it?
 
-Yes. Each game's list comes from the tool itself: MaaEnd's config and log for Endfield, MAA's log for Arknights, BAAS's record of its dailies, OneDragon's log, and for Genshin the steps of your BetterGI one-dragon config, including each script in a script group. Tasks Gachashift knows get a readable name; others show under the tool's own name, and a BetterGI step it doesn't read in detail is marked "(new task)", with ✅ when it ended normally, ❌ with its first error, or "not run" when the run never got there. Wuthering Waves is the exception: it runs the one task chosen in Gachashift.
+Yes. Each game's list comes from the tool itself: MaaEnd's config and log for Endfield, MAA's log for Arknights, BAAS's record of its dailies, OneDragon's log, and for Genshin the steps of your BetterGI one-dragon config, including each script in a script group. Tasks Gachashift knows get a readable name; others show under the tool's own name, and a task is marked "(new task)" on the first day it shows up (only that day). A BetterGI step it doesn't read in detail shows ✅ when it ended normally, ❌ with its first error, or "not run" when the run never got there. Wuthering Waves is the exception: it runs the one task chosen in Gachashift.
 
 ### One task fails every day
 

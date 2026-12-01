@@ -21,7 +21,8 @@ class UnfinishedRunTest(unittest.TestCase):
         path = pathlib.Path(self.folder.name) / "running.json"
         last = pathlib.Path(self.folder.name) / "last_run.json"
         self.patches = [mock.patch.object(runner, "running_file", lambda: path),
-                        mock.patch.object(runner, "last_results_file", lambda: last)]
+                        mock.patch.object(runner, "last_results_file", lambda: last),
+                        mock.patch.object(runner, "seen_tasks_file", lambda: last.with_name("seen_tasks.json"))]
         for patch in self.patches:
             patch.start()
         self.path = path

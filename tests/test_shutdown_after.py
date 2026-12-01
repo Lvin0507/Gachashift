@@ -14,7 +14,7 @@ class ShutdownAfterTest(unittest.TestCase):
         cfg = copy.deepcopy(DEFAULT_CONFIG)
         cfg["options"]["shutdown"] = general
         with mock.patch.multiple(runner, run_games=lambda *a, **k: ([], stopped),
-                                 wait_for_unlock=lambda: True, save_last_results=lambda r: None,
+                                 wait_for_unlock=lambda: True, save_last_results=lambda r: None, mark_new_tasks=lambda r: None,
                                  unfinished_run=lambda: None,
                                  shutdown=lambda: calls.append(1)), \
                 mock.patch("gachashift.busy.someone_here", lambda o: []), \

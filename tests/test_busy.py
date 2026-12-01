@@ -208,7 +208,7 @@ class RunAllTest(unittest.TestCase):
             seen["ran"] = True
             return [], False
         with mock.patch.multiple(runner, run_games=run_games, wait_for_unlock=lambda: True,
-                                 save_last_results=lambda r: None, unfinished_run=lambda: None,
+                                 save_last_results=lambda r: None, mark_new_tasks=lambda r: None, unfinished_run=lambda: None,
                                  shutdown=lambda: None), \
                 mock.patch("gachashift.busy.wait_for_free_pc", lambda cfg, lang, log: decision), \
                 mock.patch.object(runner, "running_file") as running, \

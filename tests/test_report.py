@@ -126,3 +126,41 @@ class RunTimeTest(unittest.TestCase):
 
     def test_no_times_no_total(self):
         self.assertEqual(R.total_line([self.game("arknights", 0, ("startup", R.OK))], "en"), "")
+
+
+class NewTaskTest(unittest.TestCase):
+    """"(new task)" on the first day a task shows up, in every game (1 Dec)."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = pathlib.Path(self.dir.name) / "seen_tasks.json"
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def day(self, game, *keys):
+        from gachashift import runner
+        rep = R.GameReport(game)
+        for key in keys:
+            rep.add(key, R.OK, new=True)   # what a game module may have thought
+        runner.mark_new_tasks([rep, R.GameReport("system")], self.path)
+        return {task.key: task.new for task in rep.tasks}
+
+    def test_only_the_first_day(self):
+        self.assertEqual(self.day("genshin", "mail", "step:合成树脂"),
+                         {"mail": False, "step:合成树脂": False})     # first run: remembered only
+        self.assertEqual(self.day("genshin", "mail", "step:合成树脂", "script:锄地"),
+                         {"mail": False, "step:合成树脂": False, "script:锄地": True})
+        self.assertEqual(self.day("genshin", "mail", "script:锄地"),
+                         {"mail": False, "script:锄地": False})
+
+    def test_each_game_on_its_own(self):
+        self.day("arknights", "startup")
+        self.assertEqual(self.day("bluearchive", "竞技场"), {"竞技场": False})
+        self.assertEqual(self.day("arknights", "startup", "reclamation"),
+                         {"startup": False, "reclamation": True})
+
+    def test_unreadable_file_starts_over(self):
+        self.path.write_text("not json", encoding="utf-8")
+        self.assertEqual(self.day("zzz", "mail"), {"mail": False})
+        self.assertIn("zzz", json.loads(self.path.read_text(encoding="utf-8")))

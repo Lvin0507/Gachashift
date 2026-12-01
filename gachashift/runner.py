@@ -56,6 +56,36 @@ def save_last_results(reports):
         print(f"Could not save the results for Home: {e}")
 
 
+def seen_tasks_file():
+    """Every task each game's report has listed so far, to tell a new one."""
+    return app_dir() / "seen_tasks.json"
+
+
+def mark_new_tasks(reports, path=None):
+    """A task is marked "(new task)" on the first day it shows up in its game's report, and
+    only then: in every game, whatever the game module thought. A game seen for the first
+    time is only remembered, or everything in it would be new. Never raises."""
+    path = path or seen_tasks_file()
+    try:
+        seen = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(seen, dict):
+            seen = {}
+    except (OSError, ValueError):
+        seen = {}
+    for rep in reports:
+        if rep.game == "system":
+            continue
+        first_time = rep.game not in seen
+        known = set(seen.get(rep.game) or [])
+        for task in rep.tasks:
+            task.new = not first_time and task.key not in known
+        seen[rep.game] = sorted(known | {task.key for task in rep.tasks})
+    try:
+        path.write_text(json.dumps(seen, indent=2, ensure_ascii=False), encoding="utf-8")
+    except OSError as e:
+        print(f"Could not remember the tasks seen: {e}")
+
+
 def unfinished_run():
     """When the last run was cut off (power loss, crash, the process killed), its running.json
     is still there and its process is gone. Returns when it started ("11-20 07:00"), or None."""
@@ -515,6 +545,7 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
         clear_stop()
 
     reports = notices + reports  # a note about the last run goes above this run's games
+    mark_new_tasks(reports)
     save_last_results(reports)
     text = R.render_all(reports, lang)
     log("\n" + text + "\n")
