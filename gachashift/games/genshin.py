@@ -74,6 +74,109 @@ REWARD_MISSED = re.compile(r"^检查每日奖励结果：[\"“]?未领取")
 TASK_ENDED = '→ "任务结束"'
 
 
+# --- every step of the one-dragon run ----------------------------------------------------------
+#
+# The log numbers the one-dragon's own steps ("一条龙任务执行: 2/4") without naming them, and
+# names script groups when they load ('配置组 "锄地" 加载完成'). The names and their order are in
+# the one-dragon config (TaskDefinitions, TaskEnabledList, TaskOrder): the n-th numbered step is
+# the n-th enabled step that isn't a script group. Steps read in detail above keep their own
+# lines; any other step, and every script in a group, gets one line from how its part of the
+# log ended, so whatever the player turned on shows in the report.
+
+STEP_START = re.compile(r"^一条龙任务执行: (\d+)/(\d+)", re.M)
+GROUP_START = re.compile(r"^配置组任务执行: (\d+)/(\d+)", re.M)
+GROUP_LOADED = re.compile(r"^配置组 [\"“](.+?)[\"”] 加载完成", re.M)
+SCRIPT_START = re.compile(r"^→ 开始执行JS脚本: [\"“](.+?)[\"”]", re.M)
+SCRIPT_END = re.compile(r"^→ 脚本执行结束: [\"“](.+?)[\"”]", re.M)
+ERROR_HEADER = re.compile(r"^\[\d\d:\d\d:\d\d\.\d+\] \[ERR\][^\n]*\n([^\n]*)", re.M)
+# steps and scripts read in detail above (mail, domains, the reward and its dispatches,
+# commissions and the script that claims the reward with Adventurer Rank points)
+DETAILED_STEPS = {"领取邮件", "自动秘境", "领取每日奖励", "每日委托"}
+DETAILED_SCRIPTS = {"自动每日委托", "使用历练点完成每日委托"}
+# English names for BetterGI's other own steps; any other name is shown as BetterGI has it
+STEP_NAMES_EN = {"合成树脂": "Craft condensed resin", "领取尘歌壶奖励": "Serenitea Pot rewards",
+                 "自动地脉花": "Ley line outcrops", "自动BOSS": "Bosses", "自动锻造": "Forging",
+                 "领取纪行奖励": "Battle pass rewards"}
+
+
+def flow_steps(flow):
+    """The names of the one-dragon config's enabled steps, in their order."""
+    if not isinstance(flow, dict):
+        return []
+    names = flow.get("TaskDefinitions") or {}
+    enabled = flow.get("TaskEnabledList") or {}
+    order = flow.get("TaskOrder") or list(names)
+    return [str(names[i]) for i in order if i in names and enabled.get(i)]
+
+
+def _parts(text):
+    """[(kind, number, text)] for each step ("step") or script group ("group"), in log order."""
+    marks = sorted([(m.start(), "step", int(m.group(1))) for m in STEP_START.finditer(text)]
+                   + [(m.start(), "group", int(m.group(1))) for m in GROUP_START.finditer(text)])
+    ends = [m[0] for m in marks[1:]] + [len(text)]
+    return [(kind, n, text[start:end]) for (start, kind, n), end in zip(marks, ends)]
+
+
+def _ending(part, ended, stopped):
+    """(status, detail) for a part of the log: its first error, else whether it ended."""
+    error = ERROR_HEADER.search(part)
+    if error:
+        message = error.group(1).strip()
+        return R.FAIL, message if len(message) <= 60 else message[:59] + "…"
+    if ended:
+        return R.OK, ""
+    return (R.SKIPPED if stopped else R.FAIL), ""
+
+
+def _add(rep, key, name, status, detail="", new=False):
+    rep.labels[key] = {"zh": name, "en": STEP_NAMES_EN.get(name, name)}
+    rep.add(key, status, detail, new=new)
+
+
+def add_other_steps(text, rep, flow, groups=(), stopped=False):
+    """Add a line for each one-dragon step and script that isn't read in detail. groups: the
+    names of BetterGI's script groups (User/ScriptGroup), to tell them from its own steps."""
+    steps = flow_steps(flow)
+    if not steps:
+        return rep
+    groups = set(groups) | set(GROUP_LOADED.findall(text))
+    own = [name for name in steps if name not in groups]
+    finished = DONE in text
+    seen = set()
+    for kind, number, part in _parts(text):
+        if kind == "step":
+            name = own[number - 1] if 0 < number <= len(own) else None
+            if name is None or name in DETAILED_STEPS:
+                continue
+            seen.add(name)
+            _add(rep, f"step:{name}", name, *_ending(part, TASK_ENDED in part, stopped), new=True)
+            continue
+        loaded = GROUP_LOADED.search(part)
+        group = loaded.group(1) if loaded else None
+        seen.add(group)
+        starts = list(SCRIPT_START.finditer(part))
+        if not starts:
+            if group:
+                _add(rep, f"group:{group}", group, *_ending(part, TASK_ENDED in part, stopped))
+            continue
+        for index, start in enumerate(starts):
+            name = start.group(1)
+            if name in DETAILED_SCRIPTS:
+                continue
+            end = starts[index + 1].start() if index + 1 < len(starts) else len(part)
+            piece = part[start.start():end]
+            ended = any(n == name for n in SCRIPT_END.findall(piece))
+            _add(rep, f"script:{name}", name, *_ending(piece, ended, stopped))
+    if not finished:
+        # steps the run never got to (it was stopped, or BetterGI gave up partway)
+        for name in steps:
+            if name not in seen and name not in DETAILED_STEPS and name not in groups:
+                _add(rep, f"step:{name}", name, R.SKIPPED, new=True)
+            elif name in groups and name not in seen:
+                _add(rep, f"group:{name}", name, R.SKIPPED)
+    return rep
+
+
 class BetterGIFailures(FailureShots):
     """BetterGI's log while it runs. A commission is one task (picture keyed by its name), the
     domains another. A fallen party or an error takes a picture at once; it is kept if the
@@ -223,7 +326,7 @@ def count_commissions(text):
     return max(found) if found else None
 
 
-def parse_bgi_log(text, rep, minutes, reason, stopped=False):
+def parse_bgi_log(text, rep, minutes, reason, stopped=False, flow=None, groups=()):
     """Report the outcome of each step from the lines BetterGI writes when a step ends.
     The daily commission reward is the line that matters: it is claimed either by doing all
     four commissions or by spending Adventurer Rank points for the ones the script can't do."""
@@ -280,6 +383,8 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False):
     else:
         rep.add("daily_reward", R.WARN)
 
+    add_other_steps(text, rep, flow, groups, stopped)
+
     paused = PAUSED.findall(text)
     if paused and (INTERRUPTED in text or any(t.status not in R.CLEAN for t in rep.tasks)):
         # about one line a second while paused
@@ -292,6 +397,21 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False):
     else:
         rep.note("note.no_done_marker", reason=reason)
     return rep
+
+
+def one_dragon(cfg):
+    """(the one-dragon config this run uses, the names of BetterGI's script groups)."""
+    try:
+        from ..toolcheck import bgi_paths, read_json
+        paths = bgi_paths(cfg)
+        if not paths:
+            return None, ()
+        folder = os.path.join(os.path.dirname(paths[1]), "ScriptGroup")
+        groups = [n[:-5] for n in os.listdir(folder) if n.lower().endswith(".json")] if os.path.isdir(folder) else []
+        return read_json(paths[2]), groups
+    except Exception as e:  # the report then lists only the steps read in detail
+        print(f"[{ts()}] could not read the one-dragon config: {type(e).__name__}: {e}")
+        return None, ()
 
 
 class Genshin(Game):
@@ -371,7 +491,9 @@ class Genshin(Game):
             rep.add("daily_reward", R.FAIL)
             rep.note("note.not_started", hint="hint.bgi")
             return rep
-        rep = parse_bgi_log(text, rep, minutes_since(start), reason, stopped=bool(stop))
+        flow, groups = one_dragon(self.cfg)
+        rep = parse_bgi_log(text, rep, minutes_since(start), reason, stopped=bool(stop),
+                            flow=flow, groups=groups)
         if reason == "done, left open":
             # it worked, but only because Gachashift closed BetterGI after a minute; a config
             # whose finishing action is empty does this (each config has its own)
