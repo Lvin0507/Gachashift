@@ -30,7 +30,7 @@ Someone seemed to be using the PC at the scheduled time (keyboard or mouse, a fu
 
 ### Can I control it from my phone?
 
-Yes, from Telegram: turn on General → Telegram → "Control from Telegram", then send your bot `/help`. `/status` says what is running, when the next run is and how the last one went; `/shot` sends a screenshot; `/stop` stops the run; `/skip` skips today's run (or stops it if it has started); `/later 07:30` starts today's run later; `/run` starts a full run now; `/cancel` undoes `/skip` or `/later`. Only the chat ID under General is answered. A small listener starts whenever Windows logs in; the PC has to be on and logged in for it to answer. `/run` starts Gachashift's scheduled task, so the Schedule page has to be set, and the PC shuts down afterwards if General says so.
+Yes, from Telegram: turn on General → Telegram → "Control from Telegram", then type `/` in the chat with your bot to see the commands (`/help` lists them too). `/status` says what is running, when the next run is and how the last one went; `/shot` sends a screenshot; `/stop` stops the run; `/skip` skips today's run (or stops it if it has started); `/later 07:30` starts today's run later; `/run` starts a full run now, without asking whoever is at the PC; `/cancel` undoes `/skip` or `/later`. Only the chat ID under General is answered. A small listener starts whenever Windows logs in; the PC has to be on and logged in for it to answer. `/run` starts Gachashift's scheduled task, so the Schedule page has to be set, and the PC shuts down afterwards if General says so.
 
 ## The morning report
 

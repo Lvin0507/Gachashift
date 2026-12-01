@@ -31,6 +31,10 @@ class FakeBot:
         self.replies.append(text)
         return True
 
+    def set_commands(self, lang):
+        self.menu = lang
+        return True
+
 
 class Folder(unittest.TestCase):
     """Each test gets its own Gachashift folder for the notes."""
@@ -130,8 +134,10 @@ class CommandsTest(Folder):
         RM.set_plan(DAY, skip=True)
         self.assertEqual(self.ask("/run"), RM.t("en", "remote.starting"))
         self.assertEqual(self.started, [True])
-        self.assertIsNone(self.note("plan.json"))   # /run outweighs an earlier /skip
+        # /run outweighs an earlier /skip, and the run it starts won't ask who's at the PC
+        self.assertEqual(self.note("plan.json"), {"now": True, "date": "2026-12-01"})
         self.assertEqual(self.ask("/run", started=False), RM.t("en", "remote.start_failed"))
+        self.assertIsNone(self.note("plan.json"))
         self.assertEqual(self.ask("/run", scheduled=None), RM.t("en", "remote.status_no_schedule"))
         self.running(started="05:00:00")
         self.assertEqual(self.ask("/run"), RM.t("en", "remote.already_running"))
@@ -172,6 +178,11 @@ class WaitTest(Folder):
         self.assertEqual(self.wait_for()[0], "skip")
         self.assertIsNone(RM.read_plan(DAY))
 
+    def test_run_sent_before(self):
+        RM.set_plan(DAY, now=True)
+        self.assertEqual(self.wait_for()[:2], ("now", at(5, 0)))
+        self.assertIsNone(RM.read_plan(DAY))
+
     def test_later(self):
         RM.set_plan(DAY, at="05:30")
         result, end, _ = self.wait_for()
@@ -181,7 +192,10 @@ class WaitTest(Folder):
     def test_run_or_skip_sent_while_waiting(self):
         RM.set_plan(DAY, at="07:00")
         result, end, _ = self.wait_for(lambda now: now >= at(5, 10) and RM.clear_plan())
-        self.assertEqual((result, end), ("go", at(5, 10)))
+        self.assertEqual((result, end), ("go", at(5, 10)))          # /cancel
+        RM.set_plan(DAY, at="07:00")
+        result, end, _ = self.wait_for(lambda now: now >= at(5, 10) and RM.set_plan(DAY, now=True))
+        self.assertEqual((result, end), ("now", at(5, 10)))         # /run
         RM.set_plan(DAY, at="07:00")
         result, end, _ = self.wait_for(lambda now: now >= at(5, 5) and RM.set_plan(DAY, skip=True))
         self.assertEqual((result, end), ("skip", at(5, 5)))
@@ -227,6 +241,18 @@ class RunAllTest(Folder):
                                     allow_shutdown=False, log=lambda m: None)
         self.assertEqual((result, ran), ([], []))
 
+    def test_run_from_telegram_asks_nobody(self):
+        from gachashift import runner
+        RM.set_plan(datetime.date.today(), now=True)
+        ran = []
+        with mock.patch.object(runner, "run_games", lambda *a, **kw: ran.append("games") or ([], False)), \
+                mock.patch("gachashift.busy.wait_for_free_pc", lambda *a: ran.append("busy")), \
+                mock.patch.multiple(runner, wait_for_unlock=lambda: True, save_last_results=lambda r: None,
+                                    mark_new_tasks=lambda r: None, prune_screenshots=lambda: None):
+            runner.run_all(copy.deepcopy(DEFAULT_CONFIG), ask_first=True, send=False,
+                           allow_shutdown=False, log=lambda m: None)
+        self.assertEqual(ran, ["games"])
+
 
 class Update:
     def __init__(self, uid, chat, text):
@@ -250,6 +276,8 @@ class ListenTest(Folder):
         self.assertEqual(asked, [7, 10])
         self.assertEqual(len(bot.replies), 2)   # /help, once per round; the other chat ignored
         self.assertTrue(bot.replies[0].startswith("Gachashift commands"))
+        self.assertIn("/later 07:30 · start today's run later", bot.replies[0])
+        self.assertEqual(bot.menu, "en")   # Telegram's / menu, set once
 
     def test_turned_off_ends_it(self):
         made = []
@@ -267,6 +295,15 @@ class TextsTest(unittest.TestCase):
     def test_both_languages(self):
         from gachashift.i18n import REMOTE_STRINGS
         self.assertEqual(set(REMOTE_STRINGS["en"]), set(REMOTE_STRINGS["zh"]))
+        for name, _ in RM.COMMANDS:
+            self.assertIn(f"remote.cmd.{name}", REMOTE_STRINGS["en"])
+
+    def test_menu(self):
+        post = mock.Mock()
+        RM.Bot("T", "1", post=post).set_commands("zh")
+        commands = post.call_args.kwargs["json"]["commands"]
+        self.assertEqual([c["command"] for c in commands], [n for n, _ in RM.COMMANDS])
+        self.assertEqual(commands[0]["description"], "正在跑什么、下次几点跑、上次结果")
 
     def test_times(self):
         self.assertEqual(RM.parse_time("7:30"), (7, 30))

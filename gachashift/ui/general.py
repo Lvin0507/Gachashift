@@ -272,6 +272,10 @@ def build(app):
 
     inner.addLayout(switch_row(app.tr("general.remote"), bool(tg.get("remote")), set_remote))
     inner.addWidget(label(app.tr("general.remote_hint"), "hint", wrap=True))
+    from ..remote import command_list
+    commands = label(command_list(app.lang), "hint", wrap=True)
+    commands.setTextInteractionFlags(Qt.TextSelectableByMouse)
+    inner.addWidget(commands)
 
     result = label("", "muted", wrap=True)
 

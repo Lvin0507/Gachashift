@@ -32,6 +32,9 @@ from .i18n import t
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_VALUE = "Gachashift remote"
+# the commands, in the order /help and Telegram's menu list them; (name, example arguments)
+COMMANDS = [("status", ""), ("shot", ""), ("stop", ""), ("skip", ""), ("later", "07:30"),
+            ("run", ""), ("cancel", ""), ("help", "")]
 POLL_SECONDS = 50          # Telegram holds each request open this long when nothing comes
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -111,6 +114,16 @@ def clear_plan():
     return had
 
 
+def command_list(lang):
+    """One line per command: "/later 07:30 · start today's run later, at the time given"."""
+    return "\n".join(f"/{name}{' ' + example if example else ''} · {t(lang, 'remote.cmd.' + name)}"
+                     for name, example in COMMANDS)
+
+
+def help_text(lang):
+    return t(lang, "remote.help") + "\n" + command_list(lang)
+
+
 def take_choice():
     """"start" or "skip" sent while the run waits for the PC, once; None otherwise."""
     if not choice_file().exists():
@@ -137,8 +150,9 @@ def at_time(day, text):
 # ---------- used by the scheduled run ----------
 
 def wait_for_plan(log=print, now=datetime.datetime.now, wait=None):
-    """Before the scheduled run: "skip" after /skip, else "go", once a /later time has come.
-    /run, /cancel or a new /later sent while waiting are seen within half a minute."""
+    """Before the scheduled run: "skip" after /skip, "now" after /run (start without asking
+    whoever is at the PC), else "go", once a /later time has come. /run, /cancel or a new
+    /later sent while waiting are seen within half a minute."""
     from .system import StopRequested, clear_stop, pause, ts
     wait = wait or pause
     day = now().date()
@@ -154,6 +168,9 @@ def wait_for_plan(log=print, now=datetime.datetime.now, wait=None):
             if plan.get("skip"):
                 clear_plan()
                 return "skip"
+            if plan.get("now"):
+                clear_plan()
+                return "now"
             try:
                 start = at_time(day, plan.get("at"))
             except (TypeError, ValueError):
@@ -240,11 +257,11 @@ class Remote:
         command = parts[0].lstrip("/").split("@")[0].lower()
         handler = getattr(self, f"do_{command}", None)
         if handler is None or command == "help":
-            return self.tr("remote.help")
+            return help_text(self.lang)
         return handler(parts[1:])
 
     def do_start(self, args):   # the first message to a bot is /start
-        return self.tr("remote.help")
+        return help_text(self.lang)
 
     def do_status(self, args):
         now = self.now()
@@ -347,18 +364,24 @@ class Remote:
         return self.tr("remote.postponed", day=day_word(when, now, self.lang), at=at)
 
     def do_run(self, args):
-        kind, _ = self.state()
+        """Through the scheduled task, which has the admin rights the games need. It is told
+        not to ask whoever is at the PC: the run was asked for."""
+        kind, info = self.state()
         if kind == "running":
             return self.tr("remote.already_running")
         if kind == "busy":
             write_json(choice_file(), {"choice": "start"})
             return self.tr("remote.starting")
-        clear_plan()
         if kind == "later":
+            set_plan(datetime.date.fromisoformat(info["day"]), now=True)
             return self.tr("remote.starting")
         if not self.scheduled():
             return self.tr("remote.status_no_schedule")
-        return self.tr("remote.starting" if self.start_task() else "remote.start_failed")
+        set_plan(self.now().date(), now=True)
+        if self.start_task():
+            return self.tr("remote.starting")
+        clear_plan()
+        return self.tr("remote.start_failed")
 
     def do_cancel(self, args):
         return self.tr("remote.cancelled" if clear_plan() else "remote.nothing_planned")
@@ -377,6 +400,15 @@ class Bot:
             params["offset"] = offset
         r = self.get(f"{self.base}/getUpdates", params=params, timeout=timeout + 15)
         return r.json().get("result", []) if r.ok else []
+
+    def set_commands(self, lang):
+        """The menu Telegram shows when "/" is typed, with what each command does."""
+        commands = [{"command": name, "description": t(lang, "remote.cmd." + name)[:256]}
+                    for name, _ in COMMANDS]
+        try:
+            return self.post(f"{self.base}/setMyCommands", json={"commands": commands}, timeout=15).ok
+        except requests.exceptions.RequestException:
+            return False
 
     def skip_old(self):
         """The offset after whatever was sent while the listener wasn't running: an old /stop
@@ -442,6 +474,7 @@ def listen(load=load_config, make_bot=Bot, sleep=time.sleep, rounds=None, **remo
                 key = (tg["bot_token"], str(tg["chat_id"]))
                 bot = make_bot(*key)
                 offset = bot.skip_old()
+                bot.set_commands(cfg.get("report_language", "en"))
             updates = bot.updates(offset)
         except (requests.exceptions.RequestException, ValueError, KeyError) as e:
             print(f"[{ts()}] Telegram unreachable ({type(e).__name__}); trying again in a minute")

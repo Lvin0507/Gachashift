@@ -507,12 +507,14 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
     if ask_first:
         from .busy import SKIP, wait_for_free_pc
         from .remote import wait_for_plan
-        if wait_for_plan(log) == "skip":     # /skip from Telegram, before or during a /later
+        plan = wait_for_plan(log)
+        if plan == "skip":     # /skip from Telegram, before or during a /later
             log(f"[{ts()}] " + t(lang, "log.skipped_remote"))
             if send:
                 R.send_text(cfg, t(lang, "remote.skipped_note"))
             return []
-        choice, waited = wait_for_free_pc(cfg, lang, log)
+        # /run from Telegram: asked for, so nobody at the PC is asked
+        choice, waited = (None, 0) if plan == "now" else wait_for_free_pc(cfg, lang, log)
         if choice == SKIP:
             log(f"[{ts()}] " + t(lang, "log.skipped_by_user"))
             return []
