@@ -9,6 +9,16 @@ Read this before leaving Gachashift to run overnight. Most mornings that go wron
 - **One UAC prompt.** The games and tools need admin rights, so a run you start yourself asks once; choose **Yes**. The morning schedule runs with the highest privileges and doesn't ask.
 - **Steam signs in by itself.** For Steam games, Steam must sign in to the account that owns the game without stopping at its login window.
 
+## Before bed
+
+The PC stays on all night, but its screen doesn't have to light up the room:
+
+- **Turn on "Darken the screen during the morning run"** under General (for a run you start yourself, "Darken the screen for this run" on the Run page). The screens go dark before the games start, so even a screen a tool's mouse wakes stays dark. When the run ends (unless you stopped it), the screens are turned off first and the brightness comes back behind them, as it was, at your next touch of the mouse or keyboard.
+- **Laptop**: set the power button to turn off the display (Control Panel → Power Options → Choose what the power buttons do → "When I press the power button: Turn off the display"), and press it before bed. Closing the lid works too if "When I close the lid" is "Do nothing" (Home checks this).
+- **Desktop**: the same power button setting usually works on a desktop. If it isn't offered, lower the monitor's brightness all the way before bed. Turning the monitor itself off can make Windows think it was unplugged (with DisplayPort especially) and move windows or change the resolution, which tools that read the screen don't like; if you want to, try it once with a one-game test run first.
+- **Screen facing the bed?** Turn the brightness all the way down as well, so a screen that wakes doesn't wake you.
+- **"Shut the PC down when finished"** under General turns the PC off after the run. Leave it off for a night when something has to keep going, such as a game downloading in its launcher.
+
 ## During a run
 
 - **Leave the mouse and keyboard alone.** Most tools use the real mouse, and touching it gets in their way: BAAS, for one, stops when the mouse moves. Wuthering Waves' ok-ww can run in the background and is less affected.

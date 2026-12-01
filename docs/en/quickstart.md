@@ -57,7 +57,7 @@ When that game works, test the next. Once all of them work, use **Run everything
 
 - On the Run page, press **Check tomorrow's run**: without starting a game, it checks every setting, path, the schedule and Windows' settings, and sends a test message to Telegram / Discord. "✅ Everything looks fine" means you're set.
 - If Home shows a warning (the PC would sleep, or lock), use its button to fix it. [Things to know](notes.md) says why.
-- Leave the PC on and signed in. The screen can be off.
+- Leave the PC on and signed in. The screen can be off: [Before bed](notes.md#before-bed) says how to keep it dark without getting in the way of the run.
 
 ## 6. The first week
 
