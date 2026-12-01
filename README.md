@@ -14,7 +14,7 @@
 
 </div>
 
-Gachashift doesn't play the games itself. Each morning it opens the automation tools you already use (MaaEnd, MAA, ok-ww, BAAS, OneDragon, BetterGI) one after another, waits for them, cleans up after them, steps in where they get stuck, and sends one short report to your phone.
+Gachashift doesn't play the games itself. Each morning it opens the automation tools you already use (MaaEnd, MAA, ok-ww, BAAS, OneDragon, BetterGI, or any other program you add) one after another, waits for them, cleans up after them, steps in where they get stuck, and sends one short report to your phone.
 
 <p align="center"><img src="docs/images/home.png" width="720" alt="Gachashift's Home page"></p>
 
@@ -49,14 +49,16 @@ You also need the automation tool for each game you play, set up and working on 
 Each game can be turned on or off and given its own weekdays. When everything is done, Gachashift sends a short report to Telegram or Discord (English by default, Chinese optional). Anything you need to do by hand comes first; a game where everything worked takes one line, and only the tasks that need a look are listed:
 
 ```
-🌅 Gachashift report (11-15)
+🌅 Gachashift report (12-02)
+
+⏱️ 5 game(s) · 54 min · done at 06:04
 
 📋 Needs you
-• Genshin Impact: the commission reward wasn't claimed. Claim it from Katheryne with Adventurer Rank points.
+• Genshin Impact: the commission reward wasn't claimed. Finish the commission that's left (the report says which), then claim it from Katheryne.
 
-『🪐 Arknights: Endfield』✅ All 16 done
+『🪐 Arknights: Endfield』✅ All 16 done · 14 min
 
-『🎯 Arknights』✅ All 6 done
+『🎯 Arknights』✅ All 6 done · 9 min
 
 『📘 Blue Archive』✅ All 8 done · 13 min
 
@@ -65,11 +67,19 @@ Each game can be turned on or off and given its own weekdays. When everything is
 『✨ Genshin Impact』
 Daily commissions: ⚠️ Partly done (3/4)
 Commission reward: ❌ Failed (未领取)
-✅ The other 2 done
-✅ Finished in 12 min
+✅ The other 3 done
+⏱️ Took 12 min
 ```
 
 The run log under History keeps the full list of every task.
+
+### During the run
+
+- **Someone still at the PC?** At the scheduled time Gachashift looks for keyboard and mouse use, a full-screen program and sound. If someone is there, a small corner window asks to start now, later or skip today; a full-screen game is never interrupted, and the run waits instead. Your phone is told either way, and there is a latest time it starts by. All of it is adjustable under General.
+- **Stop at any time** by holding **Ctrl+Alt+Shift+S** for a second, from the tray icon, or with Stop in the app. The game is closed and the report lists what finished.
+- **A see-through progress window** shows the game being run, the time and the last log lines. Clicks go through it and screenshots can't see it, so the tools aren't bothered.
+- **The report keeps up with your tools**: each task you turn on in a tool shows up (in Genshin, every step of your BetterGI one-dragon config, down to each script in a script group), marked "(new task)" on its first day. Each game's time and the whole run's are given, and a task that fails comes with a screenshot.
+- **Gets past the usual hiccups**: a game where nothing got done is tried again after the others, Endfield redoes only the unfinished tasks, Blue Archive pop-ups BAAS doesn't know are tapped away, and client updates can be handled first (experimental).
 
 ## Built on
 
