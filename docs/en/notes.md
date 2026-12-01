@@ -17,7 +17,10 @@ The PC stays on all night, but its screen doesn't have to light up the room:
 - **Laptop**: set the power button to turn off the display (Control Panel → Power Options → Choose what the power buttons do → "When I press the power button: Turn off the display"), and press it before bed. Closing the lid works too if "When I close the lid" is "Do nothing" (Home checks this).
 - **Desktop**: the same power button setting usually works on a desktop. If it isn't offered, lower the monitor's brightness all the way before bed. Turning the monitor itself off can make Windows think it was unplugged (with DisplayPort especially) and move windows or change the resolution, which tools that read the screen don't like; if you want to, try it once with a one-game test run first.
 - **Screen facing the bed?** Turn the brightness all the way down as well, so a screen that wakes doesn't wake you.
-- **"Shut the PC down when finished"** under General turns the PC off after the run. Leave it off for a night when something has to keep going, such as a game downloading in its launcher.
+- **After the run: off, or on and dark?** "Shut the PC down when finished" under General (on by default) turns the PC off once the report is sent. With it off, the PC stays on until you come back: with the screen darkened it is turned off at the end, otherwise it stays lit until Windows' own "Turn off my screen after" time, so set that short. Turn shutting down off for a night when something has to keep going, such as a game downloading in its launcher.
+- **Don't lock the PC or sign out** (no Win+L on the way to bed). On the lock screen no tool can see or click anything.
+- **Stop music and videos.** Sound playing counts as someone using the PC, so the run waits for it, up to the latest start time under General. Or turn off "Another program is playing sound" there.
+- **Close windows with anything private.** When a game goes badly, the screenshot sent to your phone shows the whole screen.
 
 ## During a run
 
