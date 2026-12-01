@@ -377,8 +377,15 @@ def windows_of(pids):
 
 def main_window_of(exe_name=None, pids=None):
     """The largest visible top-level window owned by a process with this exe name (or one of
-    these process ids), or None."""
-    windows = windows_of(pids if pids is not None else pids_of(exe_name))
+    these process ids), or None. By name, a process the run opened comes before one the
+    player already had open: Steam's ZZZ opens its own HoYoPlay next to the player's, which
+    may be on another game's page (2 Dec)."""
+    if pids is None:
+        pids = pids_of(exe_name)
+        fresh = [pid for pid in pids if pid not in _ALREADY_OPEN]
+        if fresh:
+            pids = fresh
+    windows = windows_of(pids)
     return windows[0][0] if windows else None
 
 

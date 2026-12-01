@@ -65,6 +65,23 @@ class AlreadyOpenTest(Processes):
         self.assertFalse(ZenlessZoneZero(dict(DEFAULT_CONFIG["games"]["zzz"])).launcher_was_open())
 
 
+class WindowTest(Processes):
+    def test_the_launcher_the_run_opened_comes_first(self):
+        # 2 Dec: Steam's ZZZ opened its own HoYoPlay next to the one downloading Star Rail
+        system.note_already_open(["HYP.exe"])
+        windows = {10: [(100, 900)], 20: [(200, 500)]}
+        with mock.patch.object(system, "windows_of",
+                               lambda pids: sorted((w for pid in pids for w in windows.get(pid, [])),
+                                                   key=lambda w: -w[1])):
+            with mock.patch.object(system, "pids_of", lambda name: [10]):
+                self.assertEqual(system.main_window_of("HYP.exe"), 100)   # only the player's
+            with mock.patch.object(system, "pids_of", lambda name: [10, 20]):
+                self.assertEqual(system.main_window_of("HYP.exe"), 200)   # the run's, though smaller
+            windows[20] = []
+            with mock.patch.object(system, "pids_of", lambda name: [10, 20]):
+                self.assertIsNone(system.main_window_of("HYP.exe"))      # wait for its window
+
+
 class UpdateCheckTest(Processes):
     def test_not_checked_for_an_update(self):
         cfg = dict(DEFAULT_CONFIG["games"]["zzz"], client="steam")
