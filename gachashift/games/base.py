@@ -5,7 +5,8 @@ import os
 import time
 
 from ..report import GameReport
-from ..system import StallWatch, capture_screen, process_running, processes_in, stop_requested, ts
+from ..system import (StallWatch, capture_screen, opened_before, process_running, processes_in,
+                      running_since_start, stop_requested, ts)
 
 
 MAX_FAILURE_SHOTS = 3  # pictures of failed tasks per game, besides the one at the end
@@ -150,7 +151,16 @@ class Game:
         return ()
 
     def launcher_running(self):
-        return any(process_running(n) for n in self.launcher_exes() if n)
+        """One this run opened: a launcher the player already had open says nothing about
+        this game (it may be downloading another one)."""
+        names = [n for n in self.launcher_exes() if n]
+        if not any(process_running(n) for n in names):
+            return False
+        return not self.launcher_was_open() or any(running_since_start(n) for n in names)
+
+    def launcher_was_open(self):
+        """The player had this game's launcher open before the run began."""
+        return any(opened_before(n) for n in self.launcher_exes() if n)
 
     def check_launcher(self):
         if self.launcher_running():
@@ -192,8 +202,9 @@ class Game:
         return None
 
     def clicks_carefully(self):
-        """launch_and_click's careful mode: on when updates are handled."""
-        return bool(self.updater)
+        """launch_and_click's careful mode: on when updates are handled, or when the launcher
+        was already open (it may be showing another game, whose button could pause a download)."""
+        return bool(self.updater) or self.launcher_was_open()
 
     def watch(self, log=None):
         """A StallWatch for this game's wait loop."""

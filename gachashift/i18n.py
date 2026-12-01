@@ -1160,3 +1160,12 @@ REMOTE_STRINGS = {
 
 for _lang, _table in REMOTE_STRINGS.items():
     STRINGS[_lang].update(_table)
+
+# ---------- a launcher the player already had open ----------
+LAUNCHER_STRINGS = {
+    "en": {"hint.launcher_busy": "its launcher was already open, maybe downloading another game, so Gachashift left it alone; run this game by hand later"},
+    "zh": {"hint.launcher_busy": "它的启动器本来就开着，可能在下载别的游戏，所以 Gachashift 没去动它；请稍后手动跑这款游戏"},
+}
+
+for _lang, _table in LAUNCHER_STRINGS.items():
+    STRINGS[_lang].update(_table)

@@ -151,7 +151,10 @@ class ZenlessZoneZero(Game):
             if steam:
                 if not self._open_through_steam():
                     rep.add("一条龙", R.FAIL)
-                    rep.note("note.not_started", hint="hint.steam")
+                    # HoYoPlay already open (downloading another game?) and not showing ZZZ's
+                    # start button: it was left alone rather than clicked
+                    rep.note("note.not_started",
+                             hint="hint.launcher_busy" if self.launcher_was_open() else "hint.steam")
                     return rep
                 saw_game = True
             print(f"[{ts()}] starting {od_exe} -o -c")

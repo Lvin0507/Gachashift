@@ -334,7 +334,34 @@ class NoLive:
         return lambda *args, **kwargs: None
 
 
-def run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, updates=None, live=None):
+def launcher_names(cfg):
+    """Every launcher the enabled games may open."""
+    from .games import ordered
+    names = set()
+    for game_cls in ordered(cfg):
+        game_cfg = cfg["games"].get(game_cls.id, {})
+        if game_cfg.get("enabled"):
+            try:
+                names.update(n for n in game_cls(game_cfg).launcher_exes() if n)
+            except Exception:
+                pass
+    return names
+
+
+def run_games(cfg, only, lang, opts, log, *args, **kwargs):
+    """The games, with the launchers the player already had open left alone throughout (see
+    system.note_already_open)."""
+    from .system import forget_already_open, note_already_open
+    already = note_already_open(launcher_names(cfg))
+    if already:
+        log(f"[{ts()}] already open before the run, so left alone: {', '.join(already)}")
+    try:
+        return _run_games(cfg, only, lang, opts, log, *args, **kwargs)
+    finally:
+        forget_already_open()
+
+
+def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, updates=None, live=None):
     """Run every game that is enabled and due today (or just `only`) and return their reports.
     In a full run, a game where nothing got done is tried once more after all the others.
     With updates handled ("Update games first"), a game whose client is updating is played

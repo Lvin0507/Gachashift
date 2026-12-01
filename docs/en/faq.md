@@ -56,6 +56,8 @@ The PC locked itself, and on the lock screen no tool can see or click anything. 
 
 Usually the game has just been updated: the launcher is downloading and the game can't start. Open the launcher and let it update. A game where nothing got done is tried once more after the other games. To have Gachashift handle updates itself, try **Update games before running them** under General (experimental).
 
+A launcher that was already open when the run began (HoYoPlay downloading another game, say) is yours: Gachashift doesn't close it, doesn't click an update in it, and only clicks its start button when it shows the game's own. If it was on another game's page, the report says the launcher was already open; run that game by hand later.
+
 ### What does 🔁 in the report mean?
 
 - **"Second attempt"**: nothing got done the first time (usually a game that took too long to open), so the game ran again after the others. A tool that updated itself during the run and then had a task fail gets a second attempt too.

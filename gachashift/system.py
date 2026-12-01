@@ -118,6 +118,45 @@ def unprotect(pids):
     _PROTECTED.difference_update(pids)
 
 
+# Launchers that were already open when the run began. They are the player's: HoYoPlay
+# downloading another game, or simply left open (2 Dec: Star Rail was downloading when the
+# morning run would have closed HoYoPlay after ZZZ). Cleanup leaves them alone, no update is
+# clicked in them, and one left open isn't taken for a client update.
+_ALREADY_OPEN = set()
+
+
+def note_already_open(exe_names):
+    """Remember (and protect) the launchers among exe_names running right now; their names."""
+    names = {n.lower() for n in exe_names if n}
+    found = set()
+    for p in psutil.process_iter(["name"]):
+        name = (p.info.get("name") or "").lower()
+        if name in names:
+            _ALREADY_OPEN.add(p.pid)
+            found.add(p.info.get("name"))
+    protect(_ALREADY_OPEN)
+    return sorted(found)
+
+
+def forget_already_open():
+    unprotect(_ALREADY_OPEN)
+    _ALREADY_OPEN.clear()
+
+
+def opened_before(exe_name):
+    """True when a process of this name was already running when the run began."""
+    exe_name = (exe_name or "").lower()
+    return bool(exe_name) and any(p.pid in _ALREADY_OPEN for p in psutil.process_iter(["name"])
+                                  if (p.info.get("name") or "").lower() == exe_name)
+
+
+def running_since_start(exe_name):
+    """process_running, leaving out what was already open when the run began."""
+    exe_name = (exe_name or "").lower()
+    return any(p.pid not in _ALREADY_OPEN for p in psutil.process_iter(["name"])
+               if (p.info.get("name") or "").lower() == exe_name)
+
+
 def kill(exe_names):
     names = {n.lower() for n in exe_names if n}
     if _PROTECTED:

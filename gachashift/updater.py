@@ -535,6 +535,12 @@ class Updates:
             opener, key = game.open_launcher(), game.launcher_key()
             if not opener or not key:
                 continue
+            if game.launcher_was_open():
+                # the player's: it may be on another game's page, where the button that looks
+                # like an update pauses that game's download (2 Dec, Star Rail in HoYoPlay)
+                self.log(f"{game.id}: its launcher was already open before the run; "
+                         "not checking it for an update")
+                continue
             if start_button(key) is None:
                 self.log(f"{game.id}: its start button hasn't been seen yet (it is learned the "
                          "first time the game starts); not checking for an update this time")
