@@ -14,7 +14,7 @@ import time
 import traceback
 
 from .config import app_dir, load_config
-from .games import GAMES_BY_ID
+from .games import GAMES_BY_ID, game_class
 from .i18n import t
 from .report import render_game, send_text
 from .runner import run_all
@@ -59,13 +59,17 @@ def main():
     p.add_argument("--shutdown-after", action="store_true",
                    help="run now, then shut the PC down (even if General's switch is off)")
     p.add_argument("--dim", action="store_true", help="darken the screen during this run")
-    p.add_argument("--only", choices=sorted(GAMES_BY_ID), help="run one game; no Telegram, no shutdown")
+    p.add_argument("--only", metavar="GAME",
+                   help="run one game (" + ", ".join(sorted(GAMES_BY_ID)) + ", or a custom game's id "
+                        "such as custom1); no Telegram, no shutdown")
     p.add_argument("--dry-run-endfield", metavar="LOG", help="parse a MaaEnd log and print the report")
     p.add_argument("--lang", choices=["en", "zh"], help="report language for this run")
     args = p.parse_args()
 
     start_run_log()
     cfg = load_config()
+    if args.only and game_class(cfg, args.only) is None:
+        p.error(f"no game called {args.only!r} in config.json")
     if args.lang:
         cfg["report_language"] = args.lang
 

@@ -83,6 +83,12 @@ def tool_logs(cfg, today=None):
             found.append((f"tools/{gid}-ok-script.log", g["log_path"]))
         elif gid == "zzz" and g.get("od_dir"):
             found.append((f"tools/{gid}-log.txt", os.path.join(g["od_dir"], ".log", "log.txt")))
+        elif g.get("custom") and g.get("log"):
+            from .games.custom import LogSource
+            logs = sorted(LogSource(g["log"]).files(), key=lambda f: os.path.getmtime(f)
+                          if os.path.isfile(f) else 0)
+            if logs:
+                found.append((f"tools/{gid}-{os.path.basename(logs[-1])}", logs[-1]))
         elif gid == "genshin" and g.get("bgi_path"):
             folder = os.path.join(os.path.dirname(g["bgi_path"]), "log")
             for day in (today - datetime.timedelta(days=1), today):

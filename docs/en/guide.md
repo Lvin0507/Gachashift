@@ -38,6 +38,16 @@ Follow each tool's own documentation first, then check these settings Gachashift
 - **OneDragon**: game path and account instance set; the apps you want enabled in the one-dragon list; automatic code updates left on
 - **BetterGI**: set the game path, enable the tasks you want in a one-dragon config, and set its finishing action to close the game and BetterGI (not shut down). Each config has its own finishing action, and a new one starts empty; pick the config on Gachashift's Genshin page, which warns when its finishing action is wrong or it runs domains with none chosen. The one-dragon's domains follow the resin setting next to them on the one-dragon page (use it all up, or a number of rewards, say 6 for 120 resin); the round count on BetterGI's standalone domain page doesn't apply to it. BetterGI only works while the game is the window in front: if something else takes the focus while nobody is using the PC, Gachashift brings the game back, and the report says when a pause cost a task. In its script settings, turn on both updating subscribed scripts automatically and updating them before a command-line run, so the commission script is current every morning
 
+## Other programs
+
+**＋ Add another program** at the bottom of Home adds a game Gachashift has no module for: the tool for another game, or a script of your own. It runs in its place in the order on its weekdays like the others, and the report gives it one line, done or failed. On its Games page:
+
+- **Program** and **Arguments**: what to start (.exe, .bat, .cmd, .ps1 or .py). Set the tool up so that it plays on its own once started, and exits when done if it can; its docs usually have a command-line option for that.
+- **When is it done?** "It closes" waits for the program and everything it started to exit. "A line in its log" waits for the line you give (the tool is closed a minute later if it stays open). "After a set time" closes it after the longest time.
+- **Log**: a file, or a folder whose newest lines are read; a date in the name can be written as `%Y-%m-%d`. The lines to look for are plain text (any case), or a regular expression between slashes, such as `/error|exception/`. A fail line makes the run failed and is quoted in the report; a success line, when given, has to show up for the run to count as done. With "It closes", a non-zero exit code also counts as failed, unless the success line showed up.
+- **Longest time**: the program is closed after this long, so it can't hold up the morning.
+- **Also close afterwards**: programs it leaves open, such as the game. What the program itself started is closed anyway; nothing that was already running is touched.
+
 ## Run from source
 
 1. Install Python 3.10 or newer (**64-bit**; the app's interface library has no 32-bit version), then the dependencies:

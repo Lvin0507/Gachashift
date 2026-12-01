@@ -44,6 +44,7 @@ Gachashift 本身不玩游戏。每天早上，它按顺序打开你已经在用
 | 蔚蓝档案（日服 PC 客户端） | [BAAS](https://github.com/pur1fying/blue_archive_auto_script) | 咖啡厅、课程表、竞技场、扫荡、制造、领取奖励 |
 | 绝区零（官方或 Steam） | [OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) | 兑换码、签到、邮件、录像店、咖啡店、领取奖励 |
 | 原神 | [BetterGI](https://github.com/babalae/better-genshin-impact) | 邮件、每日委托、委托奖励、探索派遣、秘境（树脂） |
+| 其他 | 任何程序或脚本 | 首页的 **＋ 加入其他程序**：Gachashift 启动它，等它关闭、log 出现某一行或到了设定时间，再报告成功或失败 |
 
 每款游戏都可以单独开关，也可以各自设定在星期几运行。全部完成后，Gachashift 会把简短的战报发到 Telegram 或 Discord（默认英文，可改成中文）。需要你手动处理的事放在最前面；全部成功的游戏只占一行，有问题的游戏只列出需要看的任务：
 

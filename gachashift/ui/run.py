@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QHBoxLayout, QPlainTextEdit, QVBoxLayout, QWidget
 from ..games import ordered
 from ..system import read_since
 from ..toolfix import can_fix
-from ..winutil import SHORT_NAMES, plain_name
+from ..winutil import plain_name, short_name
 from .general import switch_row
 from .widgets import Choice, button, label, panel, shadowed
 
@@ -51,8 +51,10 @@ def build(app):
     card, inner = panel(spacing=6)
     inner.addWidget(label(app.tr("run.one"), "h2"))
     inner.addWidget(label(app.tr("run.one_explain"), "hint", wrap=True))
-    short = SHORT_NAMES.get(app.lang, SHORT_NAMES["en"])
-    picker = Choice([(g.id, short[g.id]) for g in ordered(app.cfg)], app.test_game)
+    short = {g.id: short_name(g.id, app.lang) for g in ordered(app.cfg)}
+    if app.test_game not in short:   # a custom game removed since
+        app.test_game = next(iter(short))
+    picker = Choice(list(short.items()), app.test_game)
     one = button(app.tr("test.run", game=short[app.test_game]), None,
                  lambda: app.start_run("--only", app.test_game))
     one.setEnabled(not busy)

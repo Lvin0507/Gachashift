@@ -4,29 +4,33 @@ import os
 import webbrowser
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QMessageBox, QVBoxLayout,
+                               QWidget)
 
 from .. import buttonfind
 from ..config import app_dir
 from ..games import ordered
+from ..games.custom import is_custom, remove_custom
 from ..system import bring_to_front, main_window_of, move_mouse_to
 from ..toolcheck import bgi_files, bgi_flow_names, check_bgi
-from ..winutil import (DAY_KEYS_EN, DAY_KEYS_ZH, FIELDS, PATH_KINDS, SHORT_NAMES, STEAM_ONLY, TOOLS,
-                       launcher_of, parse_point, plain_name, window_under_cursor)
+from ..winutil import (DAY_KEYS_EN, DAY_KEYS_ZH, PATH_KINDS, STEAM_ONLY, TOOLS, fields_of, launcher_of,
+                       parse_point, plain_name, short_name, window_under_cursor)
 from .widgets import (Choice, DayChips, Field, ImageBox, Toggle, button, label, panel, pick_file,
                       shadowed)
 
 
 def build(app):
+    if app.current_game not in app.cfg["games"]:   # a custom game removed since
+        app.current_game = ordered(app.cfg)[0].id
     gid = app.current_game
     game_cfg = app.cfg["games"][gid]
+    custom = is_custom(game_cfg)
     page = QWidget()
     box = QVBoxLayout(page)
     box.setContentsMargins(0, 0, 8, 8)
     box.setSpacing(12)
 
-    short = SHORT_NAMES.get(app.lang, SHORT_NAMES["en"])
-    picker = Choice([(g.id, short[g.id]) for g in ordered(app.cfg)], gid)
+    picker = Choice([(g.id, short_name(g.id, app.lang)) for g in ordered(app.cfg)], gid)
     picker.changed.connect(app.open_game)
     top = QHBoxLayout()
     top.addWidget(picker)
@@ -44,9 +48,12 @@ def build(app):
         banner.deleteLater()
 
     box.addWidget(shadowed(label(plain_name(gid, app.lang), "h1")))
-    tool, url = TOOLS[gid]
-    box.addWidget(shadowed(button(app.tr("games.tool_page", tool=tool), "link", lambda: webbrowser.open(url))),
-                  0, Qt.AlignLeft)
+    if custom:
+        box.addWidget(shadowed(label(app.tr("custom.explain"), "hint", wrap=True)))
+    else:
+        tool, url = TOOLS[gid]
+        box.addWidget(shadowed(button(app.tr("games.tool_page", tool=tool), "link",
+                                      lambda: webbrowser.open(url))), 0, Qt.AlignLeft)
 
     card, inner = panel(spacing=12)
     row = QHBoxLayout()
@@ -62,14 +69,32 @@ def build(app):
     box.addWidget(card)
 
     card, inner = panel(spacing=18)
-    for key, kind, extra in FIELDS[gid]:
+    for key, kind, extra in fields_of(gid, game_cfg):
         steam = game_cfg.get("client") == "steam" if gid == "zzz" else game_cfg.get("steam_client")
         if gid in ("zzz", "wuthering") and not steam and key in STEAM_ONLY:
             continue
+        if custom and key == "done_line" and game_cfg.get("done_when") != "log":
+            continue
         inner.addWidget(make_field(app, gid, key, kind, extra))
     box.addWidget(card)
+    if custom:
+        row = QHBoxLayout()
+        row.addStretch()
+        row.addWidget(button(app.tr("custom.remove"), None, lambda: remove(app, gid)))
+        box.addLayout(row)
     box.addStretch()
     return page
+
+
+def remove(app, gid):
+    answer = QMessageBox.question(app, app.tr("custom.remove"),
+                                  app.tr("custom.remove_ask", game=plain_name(gid, app.lang)))
+    if answer != QMessageBox.Yes:
+        return
+    remove_custom(app.cfg, gid)
+    app.current_game = ordered(app.cfg)[0].id
+    app.changed()
+    app.show_page("home")
 
 
 def make_field(app, gid, key, kind, extra):
@@ -104,8 +129,8 @@ def make_field(app, gid, key, kind, extra):
 
         def picked(value):
             app.set_game_value(gid, key, value)
-            if key == "client":
-                app.show_page("games")  # Steam-only settings appear or disappear
+            if key in ("client", "done_when"):
+                app.show_page("games")  # settings that only count for one choice come and go
 
         choice.changed.connect(picked)
         col.addWidget(choice)
@@ -117,11 +142,14 @@ def make_field(app, gid, key, kind, extra):
     value = game_cfg.get(key, "")
     if kind == "point":
         value = ", ".join(str(v) for v in value) if isinstance(value, list) else str(value)
+    elif kind == "number":
+        value = str(value)
     side_text = on_side = None
     field = None
-    if kind in PATH_KINDS:
+    if kind in PATH_KINDS or kind == "log":
         side_text = app.tr("browse")
-        on_side = lambda: (lambda p: p and field.edit.setText(p))(pick_file(app, kind, field.edit.text()))
+        on_side = lambda: (lambda p: p and field.edit.setText(p))(
+            pick_file(app, "file" if kind == "log" else kind, field.edit.text()))
     elif kind == "point":
         side_text = app.tr("calib.button")
         on_side = lambda: calibrate(app, gid, field.edit)
@@ -136,6 +164,11 @@ def make_field(app, gid, key, kind, extra):
                 game_cfg[key] = point
             else:
                 message = app.tr("button.invalid")
+        elif kind == "number":
+            if text.isdigit() and 1 <= int(text) <= 1440:
+                game_cfg[key] = int(text)
+            else:
+                message = app.tr("custom.minutes_invalid")
         else:
             game_cfg[key] = text
             if kind in PATH_KINDS and text and not os.path.exists(text):
@@ -144,6 +177,11 @@ def make_field(app, gid, key, kind, extra):
         app.changed()
 
     field.edit.textChanged.connect(check)
+    if key == "name" and is_custom(game_cfg):
+        # the name is in the heading and the lists: show it there once typed
+        shown = value
+        field.edit.editingFinished.connect(
+            lambda: game_cfg.get("name", "") != shown and app.show_page("games"))
     if value:
         check(field.edit.text())  # show problems with the saved value straight away
     return field

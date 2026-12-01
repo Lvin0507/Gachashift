@@ -333,7 +333,14 @@ def t(lang, key, **kwargs):
     return text.format(**kwargs) if kwargs else text
 
 
+# game id -> the name the player gave a custom game ("" for none yet); games.all_games fills it
+CUSTOM_NAMES = {}
+
+
 def game_name(game, lang):
+    if game in CUSTOM_NAMES:
+        name = CUSTOM_NAMES[game] or t(lang, "custom.unnamed", n=game.replace("custom", ""))
+        return "🧩 " + name
     names = GAME_NAMES.get(game, {})
     return names.get(lang) or names.get("en") or game
 
@@ -949,4 +956,85 @@ QT_STRINGS = {
 }
 
 for _lang, _table in QT_STRINGS.items():
+    STRINGS[_lang].update(_table)
+
+# ---------- custom games (games/custom.py) ----------
+CUSTOM_STRINGS = {
+    "en": {
+        "custom.unnamed": "Custom game {n}",
+        "note.custom_no_done": "⚠️ It ended without “{line}” showing up in its log",
+        "note.custom_no_success": "⚠️ “{line}” never showed up in its log, so the run doesn't count as done",
+        "note.custom_exit_code": "⚠️ It ended with exit code {code}",
+        "note.custom_no_log": "⚠️ Nothing new was written to its log ({path}); check the log on its Games page",
+        "hint.custom": "check the program on its Games page",
+        "custom.add": "＋ Add another program",
+        "custom.add_tip": "Run any program or script along with the games: the tool for a game Gachashift doesn't know, or a script of your own.",
+        "custom.explain": "Gachashift starts the program below, waits until it is done, closes what it left open and reports one line: done or failed. The tool itself has to be set up so that it plays the game on its own once started.",
+        "custom.remove": "Remove this program",
+        "custom.remove_ask": "Remove {game} from Gachashift? The program and its files stay where they are.",
+        "custom.minutes_invalid": "Enter whole minutes, 1 to 1440.",
+        "f.name": "Name",
+        "h.name": "What the report and the lists call it, such as “Star Rail (March7th)”.",
+        "f.program": "Program",
+        "h.program": "The .exe, .bat, .cmd, .ps1 or .py to start. It starts in its own folder, with admin rights like the rest of the run.",
+        "f.args": "Arguments (optional)",
+        "h.args": "Added after the program as typed, for example the option that makes the tool start its tasks and exit when done. The tool's own docs list them.",
+        "f.done_when": "When is it done?",
+        "h.done_when": "“It closes” suits a tool that exits by itself when done. “A line in its log” suits one that stays open. “After a set time” just closes it after the longest time below.",
+        "choice.exit": "It closes",
+        "choice.log": "A line in its log",
+        "choice.time": "After a set time",
+        "f.log": "Log (optional)",
+        "h.log": "Its log file, or the folder it writes logs to (the newest lines in any file there are read). A date in the name can be written as %Y-%m-%d, as in logs\\%Y-%m-%d.log. Needed for “A line in its log” and for the lines below.",
+        "f.done_line": "The line that says it is done",
+        "h.done_line": "Text from the log line written when the run is over, such as “All tasks finished”. Any case; between slashes it is a regular expression: /done|finished/.",
+        "f.success_line": "Line that means it went well (optional)",
+        "h.success_line": "If filled in, the run counts as done only when this shows up in the log.",
+        "f.fail_line": "Line that means it failed (optional)",
+        "h.fail_line": "If this shows up in the log, the run counts as failed, and the report quotes the line. For example “Error” or /exception|failed/.",
+        "f.max_minutes": "Longest time (minutes)",
+        "h.max_minutes": "It is closed after this long, so one stuck program can't hold up the morning. With “After a set time”, it is how long it runs.",
+        "f.close": "Also close afterwards (optional)",
+        "h.close": "Programs to close when it is done, such as the game it started: StarRail.exe, launcher.exe. What the program itself started is closed anyway.",
+    },
+    "zh": {
+        "custom.unnamed": "自定义游戏 {n}",
+        "note.custom_no_done": "⚠️ 结束时 log 里没有出现「{line}」",
+        "note.custom_no_success": "⚠️ log 里一直没出现「{line}」，所以不算成功",
+        "note.custom_exit_code": "⚠️ 程序结束时的退出码是 {code}",
+        "note.custom_no_log": "⚠️ 它的 log（{path}）没有新内容，请检查游戏页的 log 设置",
+        "hint.custom": "请检查它在游戏页的程序",
+        "custom.add": "＋ 加入其他程序",
+        "custom.add_tip": "让任何程序或脚本跟着游戏一起跑：Gachashift 还不认识的游戏的工具，或你自己的脚本。",
+        "custom.explain": "Gachashift 会启动下面的程序，等它跑完，关掉它留下的程序，然后在战报写一行：成功或失败。工具本身要先设好，启动后就会自己玩游戏。",
+        "custom.remove": "移除这个程序",
+        "custom.remove_ask": "要把 {game} 从 Gachashift 移除吗？程序和它的文件不会被删除。",
+        "custom.minutes_invalid": "请输入 1 到 1440 的整数分钟。",
+        "f.name": "名称",
+        "h.name": "战报和列表里显示的名字，例如「星铁（三月七）」。",
+        "f.program": "程序",
+        "h.program": "要启动的 .exe、.bat、.cmd、.ps1 或 .py。它会在自己的文件夹里启动，和整个运行一样有管理员权限。",
+        "f.args": "参数（可选）",
+        "h.args": "照原样加在程序后面，例如让工具启动后自己开始任务、做完就退出的选项。工具的说明文件会列出来。",
+        "f.done_when": "怎样算跑完？",
+        "h.done_when": "「程序关闭」适合跑完会自己退出的工具；「log 出现某一行」适合跑完不会关的工具；「固定时间」就是到下面的最长时间后直接关掉。",
+        "choice.exit": "程序关闭",
+        "choice.log": "log 出现某一行",
+        "choice.time": "固定时间",
+        "f.log": "Log（可选）",
+        "h.log": "它的 log 文件，或它写 log 的文件夹（会读里面任何文件新增的内容）。文件名里的日期可以写成 %Y-%m-%d，例如 logs\\%Y-%m-%d.log。选「log 出现某一行」或填了下面几行时需要。",
+        "f.done_line": "代表跑完的那一行",
+        "h.done_line": "跑完时 log 会写的那一行里的文字，例如「全部任务完成」。不分大小写；用斜线包起来就是正则表达式：/完成|结束/。",
+        "f.success_line": "代表成功的那一行（可选）",
+        "h.success_line": "填了的话，log 里要出现这一行才算成功。",
+        "f.fail_line": "代表失败的那一行（可选）",
+        "h.fail_line": "log 里出现这一行就算失败，战报会引用那一行。例如「错误」或 /异常|失败/。",
+        "f.max_minutes": "最长时间（分钟）",
+        "h.max_minutes": "超过这个时间就关掉，免得一个卡住的程序拖住整个早上。选「固定时间」时，就是它要跑多久。",
+        "f.close": "跑完后也关掉（可选）",
+        "h.close": "跑完要关的程序，例如它开的游戏：StarRail.exe, launcher.exe。程序自己开出来的东西本来就会关。",
+    },
+}
+
+for _lang, _table in CUSTOM_STRINGS.items():
     STRINGS[_lang].update(_table)

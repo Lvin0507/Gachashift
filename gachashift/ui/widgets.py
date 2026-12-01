@@ -199,6 +199,9 @@ def pick_file(parent, kind, start=""):
         path = QFileDialog.getExistingDirectory(parent, "", start)
     elif kind == "exe":
         path, _ = QFileDialog.getOpenFileName(parent, "", start, "Programs (*.exe)")
+    elif kind == "program":
+        path, _ = QFileDialog.getOpenFileName(parent, "", start,
+                                              "Programs and scripts (*.exe *.bat *.cmd *.ps1 *.py)")
     elif kind == "image":
         path, _ = QFileDialog.getOpenFileName(parent, "", start, "Images (*.png *.jpg *.jpeg *.webp *.bmp)")
     else:

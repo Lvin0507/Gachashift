@@ -14,6 +14,7 @@ import psutil
 
 from .config import app_dir
 from .games import GAMES_BY_ID
+from .games.custom import DONE_WHEN, CustomGame, is_custom
 from .i18n import game_name
 
 SHORT_NAMES = {
@@ -59,7 +60,23 @@ FIELDS = {
 # every game has the retry switch, last on its page
 for _fields in FIELDS.values():
     _fields.append(("retry", "bool", None))
-PATH_KINDS = ("exe", "file", "dir")
+PATH_KINDS = ("exe", "file", "dir", "program")
+# A custom game's form. Kinds beyond the ones above: program (an .exe or a script), log (a file
+# or folder that may have a date in its name, so it isn't checked), number (minutes)
+CUSTOM_FIELDS = [("name", "text", None), ("program", "program", None), ("args", "text", None),
+                 ("done_when", "choice", list(DONE_WHEN)), ("log", "log", None),
+                 ("done_line", "text", None), ("success_line", "text", None),
+                 ("fail_line", "text", None), ("max_minutes", "number", None),
+                 ("close", "text", None), ("retry", "bool", None)]
+
+
+def fields_of(gid, game_cfg):
+    return CUSTOM_FIELDS if is_custom(game_cfg) else FIELDS[gid]
+
+
+def short_name(gid, lang):
+    """The game's short name for pickers: ours for the built-in games, else its own."""
+    return SHORT_NAMES.get(lang, SHORT_NAMES["en"]).get(gid) or plain_name(gid, lang)
 
 
 def plain_name(gid, lang):
@@ -79,8 +96,9 @@ def parse_point(text):
 
 def missing_items(gid, game_cfg):
     """Settings an enabled game still needs: empty required keys and paths that don't exist."""
-    missing = list(GAMES_BY_ID[gid](game_cfg).missing_settings())
-    for key, kind, _ in FIELDS[gid]:
+    game_cls = CustomGame if is_custom(game_cfg) else GAMES_BY_ID[gid]
+    missing = list(game_cls(game_cfg).missing_settings())
+    for key, kind, _ in fields_of(gid, game_cfg):
         value = game_cfg.get(key)
         if kind in PATH_KINDS and value and not os.path.exists(value) and key not in missing:
             missing.append(key)

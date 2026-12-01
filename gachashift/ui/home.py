@@ -7,6 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
 from ..games import move, ordered
+from ..games.custom import add_custom
 from ..runner import load_last_results
 from ..selfupdate import can_self_update
 from ..toolfix import can_fix
@@ -202,6 +203,12 @@ def game_row(app, gid, last=None, first_row=False, last_row=False):
     return card
 
 
+def new_custom(app):
+    gid = add_custom(app.cfg)
+    app.changed()
+    app.open_game(gid)
+
+
 def build(app):
     page = QWidget()
     box = QVBoxLayout(page)
@@ -225,5 +232,11 @@ def build(app):
     for i, game_cls in enumerate(games):
         box.addWidget(game_row(app, game_cls.id, last.get(game_cls.id),
                                first_row=i == 0, last_row=i == len(games) - 1))
+    row = QHBoxLayout()
+    add = button(app.tr("custom.add"), None, lambda: new_custom(app))
+    add.setToolTip(app.tr("custom.add_tip"))
+    row.addWidget(add)
+    row.addStretch()
+    box.addLayout(row)
     box.addStretch()
     return page
