@@ -1,0 +1,1214 @@
+[19:12:35.499] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Service.Instance.InstanceService
+实例 IPC v2 已启动：Primary，进程 29980，Session 1，根管道 "BetterGI.v2.user-S-1-5-21-0-0-0-1001.root"
+
+[19:12:35.534] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.View.MainWindow
+主窗体实例化
+
+[19:12:35.924] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[19:12:35.924] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]创建推理会话，模型: "PpOcrDetV4"
+
+[19:12:35.952] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]OCR CPU 线程策略，模型 "PpOcrDetV4"，算子内线程 16，算子间线程 1，并行 False，自旋 True
+
+[19:12:36.055] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]创建推理会话，模型: "PpOcrRecV4"
+
+[19:12:36.055] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]OCR CPU 线程策略，模型 "PpOcrRecV4"，算子内线程 4，算子间线程 1，并行 False，自旋 True
+
+[19:12:36.132] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.HomePageViewModel
+已加载默认背景图片
+
+[19:12:36.284] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+创建了类型为 "Paddle" 的 OCR服务
+
+[19:12:36.360] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+自动更新订阅脚本：开始静默更新脚本仓库...
+
+[19:12:36.667] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+参数指定的一条龙配置：resin and commission
+
+[19:12:36.725] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+启用一条龙配置：resin and commission
+
+[19:12:36.725] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+启用任务总数量: 5
+
+[19:12:36.747] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+启用一条龙任务的数量: 5
+
+[19:12:37.204] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+本地仓库已是最新版本，无需更新
+
+[19:12:37.651] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+仓库目录结构重合度(Overlap): 100 % (旧 619 个目录, 新 619 个目录, 交集 619 个)
+
+[19:12:38.098] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+已标记repo.json中的更新节点并保存到: D:\Tools\BetterGI_v0.66.0\BetterGI\Repos\bettergi-scripts-list\repo_updated.json
+
+[19:12:38.099] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+自动更新订阅脚本：仓库已是最新
+
+[19:12:38.121] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+更新脚本成功: "combat/全配队通用（日常向）.txt"
+
+[19:12:38.142] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+没有找到匹配的文件: Data/path-recorder-settings.json
+
+[19:12:38.142] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+没有找到匹配的文件: Data/process-editor-recents.json
+
+[19:12:38.143] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+需要备份的文件夹不存在: D:\Tools\BetterGI_v0.66.0\BetterGI\User\JsScript\AutoCommissionNova\pathing
+
+[19:12:44.172] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+更新脚本成功: "js/AutoCommissionNova"
+
+[19:12:44.178] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+脚本 js/使用历练点完成每日委托 没有需要保存的文件
+
+[19:12:44.273] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+更新脚本成功: "js/使用历练点完成每日委托"
+
+[19:12:47.242] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+更新脚本成功: "pathing/地方特产"
+
+[19:12:47.387] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.ScriptRepoUpdater
+自动更新订阅脚本完成: 成功 4 个, 失败 0 个
+
+[19:12:48.044] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Runtime.GameRuntimeService
+游戏运行环境已绑定：Win32Window，窗口句柄 1444896
+
+[19:12:48.109] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动开门" "启用"
+
+[19:12:48.109] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "启用"
+
+[19:12:48.144] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "启用"
+
+[19:12:48.296] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.HomePageViewModel
+更好的原神 "0.67.0"
+
+[19:12:48.296] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.HomePageViewModel
+遮罩窗口已启动，游戏大小1920x1080，素材缩放"1.00"，DPI缩放1
+
+[19:12:48.570] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前不在游戏主界面，等待进入主界面后执行任务...
+
+[19:12:48.570] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+如果你已经在游戏内的其他界面，请自行退出当前界面（ESC），或是30秒后将程序将自动尝试到入主界面，使当前任务能够继续运行！
+
+[19:13:22.649] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+启用配置组任务的数量: 1
+
+[19:13:22.650] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+一条龙任务执行: 1/5
+
+[19:13:22.652] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[19:13:22.698] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动开门" "停用"
+
+[19:13:22.698] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "停用"
+
+[19:13:22.698] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "停用"
+
+[19:13:25.465] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+邮件："全部领取"
+
+[19:13:29.591] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[19:13:29.592] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+一条龙任务执行: 2/5
+
+[19:13:29.592] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[19:13:29.596] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+→ "前往合成台" 开始
+
+[19:13:29.922] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[19:13:30.030] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[19:13:30.150] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+[TemplateMatch]提瓦特大陆地图模板加载中，可能耗时较久，请耐心等待...
+
+[19:13:45.978] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+地图特征点加载完成！
+
+[19:13:46.889] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："枫丹 / 枫丹廷区 / 枫丹廷·利奥奈区 - 传送锚点"
+
+[19:13:48.967] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："枫丹"
+
+[19:13:51.141] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+点击候选列表："传送锚点"
+
+[19:13:53.167] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[19:13:53.865] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("4480.3","3628.3")
+
+[19:13:59.118] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:13:59.120] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近目标点，位置("4480.3","3628.3")
+
+[19:14:02.661] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+合成"浓缩树脂"
+
+[19:14:06.940] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+→ "前往合成台" 结束
+
+[19:14:07.946] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[19:14:07.946] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+一条龙任务执行: 3/5
+
+[19:14:07.946] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[19:14:07.948] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境任务：执行
+
+[19:14:07.959] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[19:14:07.960] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+→ "自动秘境，" 指定使用树脂
+
+[19:14:07.963] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：传送到秘境"椛染之庭"
+
+[19:14:08.717] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："稻妻 / 八酝岛 - 祝圣秘境「椛染之庭」"
+
+[19:14:10.838] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："稻妻"
+
+[19:14:16.256] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+点击候选列表："花染之庭"
+
+[19:14:19.991] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[19:14:28.297] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：点击 "单人挑战"
+
+[19:14:29.517] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：进入 "队伍选择界面"
+
+[19:14:30.525] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+尝试切换至队伍: "婆"
+
+[19:14:31.050] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换队伍，当前队伍名称: "婆"，使用正则表达式规则进行模糊匹配
+
+[19:14:31.051] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前队伍["婆"]即为目标队伍，无需切换
+
+[19:14:31.904] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：点击 "开始挑战"
+
+[19:14:34.106] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[19:14:34.106] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+0. 关闭秘境提示
+
+[19:14:37.480] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：点击 "地脉异常"
+
+[19:14:38.547] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[19:14:38.595] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[19:14:38.596] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[19:14:38.811] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："1. 走到钥匙处启动"
+
+[19:14:42.394] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[19:14:42.453] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："2. 执行战斗策略"
+
+[19:14:45.963] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.5 秒
+
+[19:14:46.446] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9 秒
+
+[19:14:48.615] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[19:15:03.359] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[19:15:03.845] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.4 秒
+
+[19:15:06.858] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[19:15:08.902] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:0.3 秒
+
+[19:15:18.952] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.5 秒
+
+[19:15:19.432] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9 秒
+
+[19:15:19.432] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前获取焦点的窗口为: explorer，不是原神，暂停
+
+[19:15:20.271] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前获取焦点的窗口为: explorer，不是原神，暂停
+
+[19:15:20.433] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前获取焦点的窗口为: explorer，不是原神，暂停
+
+[19:15:21.280] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前获取焦点的窗口为: explorer，不是原神，暂停
+
+[19:15:21.437] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前获取焦点的窗口为: explorer，不是原神，暂停
+
+[19:15:22.282] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前获取焦点的窗口为: explorer，不是原神，暂停
+
+[19:15:22.452] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前获取焦点的窗口为: BetterGI，不是原神，暂停
+
+[19:15:23.293] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前获取焦点的窗口为: BetterGI，不是原神，暂停
+
+[19:15:23.467] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前获取焦点的窗口为: BetterGI，不是原神，暂停
+
+[19:15:26.630] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[19:15:35.512] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到秘境结束提示(挑战达成)，结束秘境
+
+[19:15:36.196] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗操作中断："取消自动任务"
+
+[19:15:36.197] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动战斗线程结束
+
+[19:15:36.198] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗结束后等待 5 秒
+
+[19:15:41.201] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："3. 寻找石化古树"
+
+[19:15:46.685] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+锁定东方向视角线程结束
+
+[19:15:46.685] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："4. 走到石化古树处"
+
+[19:15:51.207] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[19:15:51.265] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："5. 领取奖励"
+
+[19:15:54.255] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"自动秘境"：未找到 "原粹树脂" 的使用按键
+
+[19:15:54.255] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：指定树脂领取次数时，当前可用树脂选项无法满足配置。你可能设置的刷取次数过多！退出秘境。
+
+[19:15:54.255] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+当前刷取情况："原粹树脂(0/6)"
+
+[19:15:56.296] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+体力耗尽或者设置轮次已达标，结束自动秘境
+
+[19:16:03.368] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[19:16:03.368] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+配置组任务执行: 1/1
+
+[19:16:03.395] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动开门" "启用"
+
+[19:16:03.395] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "启用"
+
+[19:16:03.396] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "启用"
+
+[19:16:03.445] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动开门" "停用"
+
+[19:16:03.882] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Service.ScriptService
+配置组 "commission" 加载完成，共1个脚本，开始执行
+
+[19:16:03.882] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[19:16:03.887] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Service.ScriptService
+------------------------------
+
+[19:16:03.887] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Service.ScriptService
+→ 开始执行JS脚本: "自动每日委托"
+
+[19:16:03.894] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "停用"
+
+[19:16:03.894] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "停用"
+
+[19:16:04.266] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+已注册探针类型: "dialog, achievement, completion"
+
+[19:16:04.271] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+当前版本为："1.0.5"
+
+[19:16:04.273] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Http
+[HTTP] 发送HTTP请求: GET https://cnb.cool/bettergi/bettergi-scripts-list/-/git/raw/release/repo/js/AutoCommissionNova/manifest.json Body: null Headers: null
+
+[19:16:04.283] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+获取版本号失败，请在调度器中右键本脚本 -> 修改通用设置 -> JS HTTP权限-> 禁用改为启用
+
+[19:16:04.284] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+==== 不影响脚本正常运行 ====
+
+[19:16:09.304] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+setting:["[runMode, 运行自动每日委托]", "[showConfigEditor, True]"]
+
+[19:16:09.360] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+当前UID: "100000001"，识别值: "100000001"，相似度: "1.000"
+
+[19:16:09.539] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托配置面板已打开,按 ~ 键切换显示,点击关闭按钮继续主流程
+
+[19:16:10.287] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+已发送委托配置到面板（1 个分支配置委托）
+
+[19:16:40.239] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托配置面板 30 秒无操作，已自动关闭并继续主流程
+
+[19:16:40.269] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+释放委托配置面板键鼠钩子...
+
+[19:16:40.274] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托配置面板已关闭
+
+[19:16:40.421] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行委托识别
+
+[19:16:40.448] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+Basic委托参考数据: 40 个委托
+
+[19:16:40.448] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+NPC委托参考数据: 58 个委托
+
+[19:16:42.085] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[19:16:42.109] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[19:16:47.529] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+位置识别成功: (-941, 1929)
+
+[19:16:47.796] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+尝试从地图返回委托页面
+
+[19:16:49.076] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 1 | 一个男孩的去信 | 未完成 | NPC | 蒙德 | 清泉镇 | 坐标: (-941, 1929)
+
+[19:16:49.131] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 2 | 丘丘人的一小步 | 已完成 | Basic | - | - | 坐标: -
+
+[19:16:49.168] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 3 | 攀高危险 | 已完成 | Basic | - | - | 坐标: -
+
+[19:16:50.033] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 4 | 临危受命 | 已完成 | Basic | - | - | 坐标: -
+
+[19:16:50.054] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托数据保存完成: "100000001"
+
+[19:16:50.055] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托识别完成，共识别到 4 个委托，其中 4 个受支持
+
+[19:16:50.055] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行委托前准备
+
+[19:16:51.521] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+将传送至 "须弥" "道成林" 七天神像
+
+[19:16:51.740] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："须弥 / 道成林 / 化城郭 - 七天神像「七天神像-草」"
+
+[19:16:53.937] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："须弥"
+
+[19:17:01.295] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[19:17:06.298] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行委托追踪
+
+[19:17:06.318] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行委托：一个男孩的去信 | 蒙德/清泉镇 | NPC | 第 1/2 次
+
+[19:17:06.318] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行统一NPC委托流程: "一个男孩的去信"
+
+[19:17:06.319] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+开始追踪委托: "一个男孩的去信"
+
+[19:17:07.944] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[19:17:07.963] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[19:17:07.997] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "一个男孩的去信" 在位置 1
+
+[19:17:15.098] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "1": "地图追踪"
+
+[19:17:15.100] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "一个男孩的去信-1.json"
+
+[19:17:15.100] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/NPC/一个男孩的去信/清泉镇/一个男孩的去信-1.json"
+
+[19:17:15.424] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[19:17:15.477] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[19:17:16.450] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："蒙德 / 苍风高地 / 清泉镇 - 传送锚点"
+
+[19:17:18.805] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："蒙德"
+
+[19:17:22.811] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[19:17:23.447] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-911.4","1975.8")
+
+[19:17:29.169] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:17:29.171] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+设置时间到 20 点 0 分
+
+[19:17:37.880] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-916.0","1963.9")
+
+[19:17:39.663] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:17:39.754] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-927.7","1951.9")
+
+[19:17:42.040] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:17:42.122] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-917.8","1929.7")
+
+[19:17:45.172] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:17:45.253] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-927.5","1917.6")
+
+[19:17:47.540] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:17:47.540] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+设置时间到 20 点 0 分
+
+[19:17:56.253] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-935.9","1924.4")
+
+[19:17:57.715] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:17:57.845] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-940.9","1928.1")
+
+[19:17:59.007] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:17:59.007] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近目标点，位置("-940.9","1928.1")
+
+[19:17:59.695] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+已到达路径点
+
+[19:18:00.703] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[19:18:00.965] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "2": "对话"
+
+[19:18:00.966] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行对话步骤
+
+[19:18:02.003] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+任务区域识别文本: "任务提示"
+
+[19:18:02.561] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:03.592] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行自动对话
+
+[19:18:03.604] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "启用"
+
+[19:18:03.839] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.AutoSkip.AutoSkipTrigger
+自动剧情："这是提米要寄给他爸爸的信。"
+
+[19:18:05.506] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.AutoSkip.AutoSkipTrigger
+自动剧情："我来保管"
+
+[19:18:12.881] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+已返回主界面，AutoSkip 对话执行完成
+
+[19:18:12.896] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "停用"
+
+[19:18:13.134] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "3": "地图追踪"
+
+[19:18:13.134] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "一个男孩的去信-2.json"
+
+[19:18:13.134] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/NPC/一个男孩的去信/清泉镇/一个男孩的去信-2.json"
+
+[19:18:14.360] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："蒙德 / 坠星山谷 / 蒙德城 - 传送锚点"
+
+[19:18:16.671] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："蒙德"
+
+[19:18:18.106] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+点击候选列表："传送锚点"
+
+[19:18:20.876] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[19:18:21.542] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-747.3","2262.0")
+
+[19:18:23.091] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:18:23.092] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近目标点，位置("-747.3","2262.0")
+
+[19:18:28.883] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近超时
+
+[19:18:29.998] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-748.3","2264.7")
+
+[19:18:31.517] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:18:31.615] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-747.0","2289.1")
+
+[19:18:36.056] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:18:36.058] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+动作：下落攻击
+
+[19:18:37.315] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+动作：下落攻击 结束
+
+[19:18:37.395] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-748.0","2302.1")
+
+[19:18:39.265] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:18:39.359] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-757.4","2310.0")
+
+[19:18:41.234] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:18:41.337] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-761.5","2314.3")
+
+[19:18:42.218] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:18:42.322] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-759.2","2317.1")
+
+[19:18:43.333] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:18:43.333] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近目标点，位置("-759.2","2317.1")
+
+[19:18:44.145] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+已到达路径点
+
+[19:18:45.157] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[19:18:45.419] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "4": "对话"
+
+[19:18:45.419] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行对话步骤
+
+[19:18:46.960] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:48.004] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:49.028] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:50.053] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:51.076] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:52.092] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:53.117] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:54.161] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:55.183] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:56.215] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:57.240] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:58.264] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:18:59.290] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:19:00.321] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:19:01.334] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:19:02.364] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:19:03.389] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:19:04.417] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:19:05.444] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:19:06.473] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:19:06.994] [ERR] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行对话步骤时出错: "识别图像[]在 10000ms 后超时未出现！"
+
+[19:19:06.995] [ERR] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+["executor:step"] "执行步骤 4 (对话)" 失败: "识别图像[]在 10000ms 后超时未出现！"
+
+[19:19:06.995] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+["executor:step"] "执行步骤 4 (对话)" 堆栈:
+"Error: 识别图像[]在 10000ms 后超时未出现！
+    at HostDelegate.<anonymous> (<anonymous>)
+    at V8ScriptEngine [internal]:1:896
+    at HostDelegate.<anonymous> (<anonymous>)"
+
+[19:19:06.996] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "一个男孩的去信" 执行失败（第 1/2 次）
+
+[19:19:08.005] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行委托：一个男孩的去信 | 蒙德/清泉镇 | NPC | 第 2/2 次
+
+[19:19:08.005] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行统一NPC委托流程: "一个男孩的去信"
+
+[19:19:08.005] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+开始追踪委托: "一个男孩的去信"
+
+[19:19:09.642] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+已进入委托界面
+
+[19:19:09.665] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+冒险历练已解锁
+
+[19:19:10.601] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托名称标准化: "个男孩的去信" -> "一个男孩的去信"
+
+[19:19:10.601] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+找到委托 "一个男孩的去信" 在位置 4
+
+[19:20:24.355] [ERR] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+追踪委托时出错: "识别图像[]在 10000ms 后超时未出现！"
+
+[19:20:24.355] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+错误详情:
+
+[19:20:24.355] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "1": "地图追踪"
+
+[19:20:24.355] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "一个男孩的去信-1.json"
+
+[19:20:24.355] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/NPC/一个男孩的去信/清泉镇/一个男孩的去信-1.json"
+
+[19:20:32.727] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："蒙德 / 苍风高地 / 清泉镇 - 传送锚点"
+
+[19:20:34.859] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："蒙德"
+
+[19:20:37.887] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[19:20:38.494] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-911.4","1975.8")
+
+[19:20:44.243] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:20:44.244] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+设置时间到 20 点 0 分
+
+[19:20:52.930] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-916.0","1963.9")
+
+[19:20:54.557] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:20:54.645] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-927.7","1951.9")
+
+[19:20:56.875] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:20:56.956] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-917.8","1929.7")
+
+[19:20:59.992] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:00.080] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-927.5","1917.6")
+
+[19:21:02.404] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:02.404] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+设置时间到 20 点 0 分
+
+[19:21:11.095] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-935.9","1924.4")
+
+[19:21:12.597] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:12.755] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-940.9","1928.1")
+
+[19:21:13.611] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:13.611] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近目标点，位置("-940.9","1928.1")
+
+[19:21:14.527] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+已到达路径点
+
+[19:21:15.533] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[19:21:15.783] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "2": "对话"
+
+[19:21:15.784] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行对话步骤
+
+[19:21:17.334] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:21:18.348] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+开始执行自动对话
+
+[19:21:18.408] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "启用"
+
+[19:21:20.564] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.AutoSkip.AutoSkipTrigger
+自动剧情："再、再见。"
+
+[19:21:22.986] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+已返回主界面，AutoSkip 对话执行完成
+
+[19:21:22.993] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "停用"
+
+[19:21:23.244] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "3": "地图追踪"
+
+[19:21:23.244] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行地图追踪: "一个男孩的去信-2.json"
+
+[19:21:23.244] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪完整路径: "process/蒙德/NPC/一个男孩的去信/清泉镇/一个男孩的去信-2.json"
+
+[19:21:24.388] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："蒙德 / 坠星山谷 / 蒙德城 - 传送锚点"
+
+[19:21:26.737] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："蒙德"
+
+[19:21:27.950] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+点击候选列表："传送锚点"
+
+[19:21:30.479] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[19:21:31.141] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-747.3","2262.0")
+
+[19:21:32.155] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:32.155] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近目标点，位置("-747.3","2262.0")
+
+[19:21:33.226] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+已到达路径点
+
+[19:21:34.387] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-748.3","2264.7")
+
+[19:21:35.795] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:35.907] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-747.0","2289.1")
+
+[19:21:40.069] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:40.070] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+动作：下落攻击
+
+[19:21:41.333] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+动作：下落攻击 结束
+
+[19:21:41.458] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-748.0","2302.1")
+
+[19:21:43.276] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:43.420] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-757.4","2310.0")
+
+[19:21:45.050] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:45.172] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-761.5","2314.3")
+
+[19:21:46.071] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:46.205] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("-759.2","2317.1")
+
+[19:21:47.209] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:21:47.210] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近目标点，位置("-759.2","2317.1")
+
+[19:21:48.034] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+已到达路径点
+
+[19:21:49.040] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+地图追踪执行完成
+
+[19:21:49.304] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行流程步骤 "4": "对话"
+
+[19:21:49.304] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行对话步骤
+
+[19:21:50.850] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:21:51.868] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:21:52.895] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:21:53.925] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:21:54.952] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:21:55.980] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:21:57.006] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:21:58.031] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:21:59.044] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:00.073] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:01.088] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:02.104] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:03.134] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:04.147] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:05.173] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:06.186] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:07.199] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:08.219] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:09.245] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:10.273] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+未找到匹配的NPC，使用默认按F触发对话
+
+[19:22:10.784] [ERR] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+执行对话步骤时出错: "识别图像[]在 10000ms 后超时未出现！"
+
+[19:22:10.784] [ERR] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+["executor:step"] "执行步骤 4 (对话)" 失败: "识别图像[]在 10000ms 后超时未出现！"
+
+[19:22:10.784] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+["executor:step"] "执行步骤 4 (对话)" 堆栈:
+"Error: 识别图像[]在 10000ms 后超时未出现！
+    at HostDelegate.<anonymous> (<anonymous>)
+    at V8ScriptEngine [internal]:1:896
+    at HostDelegate.<anonymous> (<anonymous>)"
+
+[19:22:10.784] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "一个男孩的去信" 执行失败（第 2/2 次）
+
+[19:22:10.784] [WRN] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托 "一个男孩的去信" 共 2 次尝试后仍未完成，跳过该委托
+
+[19:22:10.799] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+委托追踪全部执行完成，共执行 0/1 个委托
+
+[19:22:10.799] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+前往安全地点
+
+[19:22:11.300] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+将传送至 "须弥" "道成林" 七天神像
+
+[19:22:11.524] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："须弥 / 道成林 / 化城郭 - 七天神像「七天神像-草」"
+
+[19:22:13.921] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："须弥"
+
+[19:22:19.244] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[19:22:24.248] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+每日委托执行完成
+
+[19:22:24.248] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Script.Dependence.Log
+自动委托执行完毕
+
+[19:22:24.252] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Service.ScriptService
+→ 脚本执行结束: "自动每日委托", 耗时: 6分20.365秒
+
+[19:22:24.252] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Service.ScriptService
+------------------------------
+
+[19:22:25.261] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[19:22:25.262] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Service.ScriptService
+配置组 "commission" 执行结束
+
+[19:22:25.308] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "启用"
+
+[19:22:25.308] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "启用"
+
+[19:22:26.268] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+一条龙任务执行: 4/5
+
+[19:22:26.268] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[19:22:26.270] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+→ "前往冒险家协会领取奖励" 开始
+
+[19:22:26.298] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动拾取" "停用"
+
+[19:22:26.298] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+实时触发器 "自动剧情" "停用"
+
+[19:22:28.644] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"历练点："未找到领取历练点奖励按钮
+
+[19:22:29.777] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+"历练点："未找到领取历练点奖励按钮
+
+[19:22:31.111] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[19:22:31.165] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[19:22:32.244] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："枫丹 / 枫丹廷区 / 枫丹廷·利奥奈区 - 传送锚点"
+
+[19:22:34.224] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："枫丹"
+
+[19:22:35.355] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+点击候选列表："传送锚点"
+
+[19:22:38.889] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[19:22:39.540] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("4500.6","3630.7")
+
+[19:22:41.203] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:22:41.346] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+粗略接近途经点，位置("4495.9","3638.5")
+
+[19:22:43.328] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+到达路径点附近
+
+[19:22:43.328] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+精确接近目标点，位置("4495.9","3638.5")
+
+[19:22:48.010] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.Job.ChooseTalkOptionTask
+识别到橙色文字区域占比:0.39587912087912086
+
+[19:22:48.129] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.Job.ChooseTalkOptionTask
+对话选项："领取「每日委托]奖励"
+
+[19:22:48.443] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+▶ "领取『每日委托』奖励！"
+
+[19:22:58.365] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.Job.ChooseTalkOptionTask
+识别到橙色文字区域占比:0
+
+[19:22:58.366] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+▶ "探索派遣" 未探索完成或已领取
+
+[19:23:01.367] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+退出当前对话
+
+[19:23:01.367] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+→ "前往冒险家协会领取奖励" 结束
+
+[19:23:03.395] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+纪行："一键领取"
+
+[19:23:08.854] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+纪行："无需领取"
+
+[19:23:10.827] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[19:23:10.827] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务启动！"
+
+[19:23:13.077] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.Common.TaskControl
+检查每日奖励结果："今日奖励已领取"
+
+[19:23:14.741] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+一条龙和配置组任务结束
+
+[19:23:15.303] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskTriggerDispatcher
+游戏已退出，BetterGI 自动停止截图器
+
+[19:23:16.913] [INF] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[19:23:16.927] [DBG] [Primary:S1:P29980:T1796123555149] BetterGenshinImpact.View.MainWindow
+主窗体退出
+

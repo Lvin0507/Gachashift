@@ -141,6 +141,20 @@ class GenshinTest(unittest.TestCase):
                                       "daily_reward": (R.FAIL, "未领取")})
         self.assertIn("tool.bgi_domain", notes(rep))
 
+    def test_reward_given_means_all_four_were_done(self):
+        # 1 Dec 19:12: BetterGI gave up on a letter it had in fact delivered (the check timed
+        # out), then Katheryne gave the reward, which she only does for all four
+        rep = self.parse("bettergi_2026-12-01_letter.log")
+        self.assertEqual(tasks(rep)["commissions"], (R.OK, "4/4"))
+        self.assertEqual(tasks(rep)["daily_reward"], (R.OK, ""))
+
+    def test_reward_with_points_keeps_the_count(self):
+        # Adventurer Rank points give the reward for commissions that weren't done
+        text = (log("bettergi_2026-12-01_letter.log")
+                + "\n可以领取历练点奖励，开始执行\n")
+        rep = parse_bgi_log(text, R.GameReport("genshin"), 10, "exited")
+        self.assertEqual(tasks(rep)["commissions"], (R.PARTIAL, "3/4"))
+
     def test_domain_with_no_resin(self):
         self.assertEqual(self.domain('自动秘境：检测到树脂不足提示："原粹树脂不足"'), (R.NOTHING, ""))
 

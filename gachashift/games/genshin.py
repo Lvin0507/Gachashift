@@ -32,6 +32,11 @@ DISPATCH_NOTHING = re.compile(r"探索派遣[\"”]? 未探索完成或已领取
 DAILY = re.compile(r"检查每日奖励结果：[\"“]?([^\"”\r\n]+)")
 CLAIMED = "今日奖励已领取"
 REWARD_TASK = "前往冒险家协会领取奖励"  # the one-dragon task that claims the commission reward
+# Katheryne handing over the commission reward ('▶ "领取『每日委托』奖励！"'); without the "！"
+# it is '"领取『每日委托』奖励" 未完成或者已领取'
+REWARD_GIVEN = re.compile(r"领取『每日委托』奖励[\"”]?！")
+# the Adventurer Rank points script claiming the reward for commissions that weren't done
+POINTS_USED = "可以领取历练点奖励，开始执行"
 DONE = "一条龙和配置组任务结束"
 # BetterGI updating the scripts the player subscribed to (the commission script among them)
 SCRIPTS_UPDATED = re.compile(r"自动更新订阅脚本完成: 成功 (\d+) 个")
@@ -345,6 +350,10 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False, flow=None, groups=(
     commissions = count_commissions(text)
     if commissions:
         done, total = commissions
+        if done < total and REWARD_GIVEN.search(text) and POINTS_USED not in text:
+            # Katheryne only gives the reward once all of them are done: BetterGI gave up on
+            # one it had finished after all (1 Dec: a letter delivered, the check timed out)
+            done = total
         rep.add("commissions", R.OK if done == total else R.PARTIAL, f"{done}/{total}")
 
     if DISPATCH_CLAIMED.search(text):
