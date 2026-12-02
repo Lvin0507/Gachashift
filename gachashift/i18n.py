@@ -1198,11 +1198,13 @@ REPORT_STRINGS = {
     "en": {
         "general.every_task": "List every task in the report on the phone",
         "general.every_task_hint": "Off: a game that went well takes one line, and one with a problem lists only what needs a look (\"the other 14 done\"). On: every task of every game is listed, as in History. Handy for the first weeks, to see what each tool really does.",
+        "detail.failed_runs": "failed {failed} of the {ran} times it ran",
         "note.bgi_resin_short": "ℹ️ The domain stopped after {done} of {wanted} rewards: the reward screen didn't offer the resin BetterGI's domain settings ask for (the rest of the resin, or condensed resin, was left). Lower the number of rewards, or let it use any resin, in BetterGI's one-dragon domain settings",
     },
     "zh": {
         "general.every_task": "手机上的战报列出每一个任务",
         "general.every_task_hint": "关闭：没问题的游戏只占一行，有问题的只列出要看的任务（「其余 14 项完成」）。打开：每款游戏的每个任务都列出来，跟「历史」页一样。适合刚开始用的几周，看清楚每个工具实际做了什么。",
+        "detail.failed_runs": "跑了 {ran} 次，失败 {failed} 次",
         "note.bgi_resin_short": "ℹ️ 秘境在领了 {done}/{wanted} 次奖励后停下：领奖画面没有 BetterGI 秘境设定要用的那种树脂（剩下的树脂或浓缩树脂没用到）。请在 BetterGI 一条龙的秘境设定里减少领奖次数，或改成不限树脂种类",
     },
 }

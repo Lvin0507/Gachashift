@@ -255,7 +255,10 @@ class EndfieldTest(unittest.TestCase):
             {"entry": "DeliveryJobsMain", "message": "Task failed: target not found"},
             {"entry": "DeliveryJobsMain", "message": start},
         ), R.GameReport("endfield"))
-        self.assertEqual(tasks(rep)["DeliveryJobsMain"], (R.FAIL, "1/2"))
+        self.assertEqual(tasks(rep)["DeliveryJobsMain"], (R.FAIL, "1/2 runs"))
+        # 2 Dec: "转交委托：❌失败 (2/2)" read as two of two hand-ins; it is spelt out now
+        self.assertIn("转交委托：❌失败 (跑了 2 次，失败 1 次)", R.render_game(rep, "zh"))
+        self.assertIn("Hand in deliveries: ❌ Failed (failed 1 of the 2 times it ran)", R.render_game(rep, "en"))
 
     def test_renamed_stash_entry(self):
         start = "Checking aspect ratio before task execution"

@@ -58,9 +58,21 @@ class GameReport:
         self.notes.append((key, params))
 
 
+# A task that ran more than once in one run and failed some of those times, as
+# "<failed>/<ran> runs": not a count of things done, so it is spelt out
+FAILED_RUNS = re.compile(r"^(\d+)/(\d+) runs$")
+
+
+def detail_text(detail, lang):
+    m = FAILED_RUNS.match(detail or "")
+    if m:
+        return t(lang, "detail.failed_runs", failed=int(m.group(1)), ran=int(m.group(2)))
+    return detail
+
+
 def status_text(status, detail, lang):
     text = t(lang, f"status.{status}")
-    return f"{text} ({detail})" if detail else text
+    return f"{text} ({detail_text(detail, lang)})" if detail else text
 
 
 def redo_lines(report, lang):

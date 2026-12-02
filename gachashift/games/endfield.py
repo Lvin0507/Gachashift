@@ -138,7 +138,8 @@ def parse_endfield_log(text, rep, interrupted=False, expected=None, labels=None)
         if n_runs == 0:
             rep.add(key, R.SKIPPED)
         elif n_fails:
-            rep.add(key, R.FAIL, f"{n_fails}/{n_runs}" if n_runs > 1 else "")
+            # the task is in MaaEnd's list more than once: how many of those failed
+            rep.add(key, R.FAIL, f"{n_fails}/{n_runs} runs" if n_runs > 1 else "")
         else:
             rep.add(key, R.OK)
     unknown = [key for key in runs if key not in expected]
