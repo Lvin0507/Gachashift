@@ -40,6 +40,9 @@ QUIET = {"support", "wrap_up"}
 
 # March7th Assistant's exit codes (utils/runs.py)
 EXIT_FIRST_RUN, EXIT_BUSY, EXIT_STOPPED = 3, 4, 6
+# A run whose record is closed (an exit code written) but whose window is still open, e.g.
+# waiting for Enter after a success (pause_after_success), is closed after this long
+FINISHED_GRACE = 60
 
 # Details from the daily log
 DETAILS = {
@@ -202,7 +205,7 @@ class StarRail(Game):
             return rep
         watch = self.watch(log)
         try:
-            rounds = 0
+            rounds, closed_at = 0, None
             while time.time() - start < limit:
                 pause(5)
                 rounds += 1
@@ -211,7 +214,16 @@ class StarRail(Game):
                 if not running:
                     reason = "exited"
                     break
-                if rounds % 3 == 0 and self.stuck(watch):
+                if rounds % 3:
+                    continue
+                record = run_record(m7_path, start)
+                if record and record.get("exit_code") is not None:
+                    # the run is over by its own record; only its window is left
+                    closed_at = closed_at or time.time()
+                    if time.time() - closed_at >= FINISHED_GRACE:
+                        reason = "finished"
+                        break
+                elif self.stuck(watch):
                     reason = "stalled"
                     break
         except StopRequested as e:

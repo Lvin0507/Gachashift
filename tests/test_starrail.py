@@ -167,6 +167,39 @@ class FilesTest(unittest.TestCase):
         self.assertIn("March7th Assistant", R.render_game(rep, "en"))
 
 
+class WaitTest(unittest.TestCase):
+    """3 Dec: March7th Assistant finished but kept its window open, waiting for Enter."""
+
+    def test_window_left_open_after_the_run(self):
+        clock = [1000.0]
+        killed = []
+
+        class Proc:
+            def poll(self):
+                return None   # never exits by itself
+
+        def pause(seconds):
+            clock[0] += seconds
+
+        def record(m7_path, since):
+            done = clock[0] >= 1000 + 11 * 60
+            return dict(RECORD, status="success", exit_code=0 if done else None)
+        game = GAMES_BY_ID["starrail"](dict(DEFAULT_CONFIG["games"]["starrail"], m7_path="C:/M7/March7th Assistant.exe"))
+        with mock.patch.multiple(starrail, pause=pause, processes_in=lambda folder: ["m7"],
+                                 kill_processes=lambda procs: killed.append("m7"), kill=lambda names: None,
+                                 log_size=lambda path: 0, read_since=lambda path, offset: "",
+                                 run_record=record), \
+                mock.patch.object(starrail.subprocess, "Popen", lambda *a, **k: Proc()), \
+                mock.patch.object(starrail.time, "time", lambda: clock[0]), \
+                mock.patch.object(starrail.time, "sleep", lambda s: None), \
+                mock.patch.object(type(game), "capture", lambda self, *a: None), \
+                mock.patch.object(type(game), "stuck", lambda self, watch: False):
+            rep = game.run()
+        self.assertEqual(rep.notes[-1], ("note.finished", {"minutes": rep.notes[-1][1]["minutes"]}))
+        self.assertLess(clock[0] - 1000, 13 * 60)   # a minute after its record closed, not 4 hours
+        self.assertEqual(killed, ["m7"])
+
+
 class ToolSettingsTest(unittest.TestCase):
     CONFIG = "# 检测更新\ncheck_update: false # 是否检查更新\nauto_update: false\nforgottenhall_enable: true\n"
 
