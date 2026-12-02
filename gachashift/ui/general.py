@@ -207,6 +207,7 @@ def build(app):
     for key, text in (("mute", "general.mute"), ("dim_screen", "general.dim"),
                       ("shutdown", "general.shutdown"), ("screenshots", "general.screenshots"),
                       ("report_every_task", "general.every_task"),
+                      ("game_news", "general.game_news"),
                       ("overlay", "general.overlay"), ("live_message", "general.live")):
         inner.addLayout(switch_row(app.tr(text), bool(options.get(key, key != "report_every_task")),
                                    lambda on, key=key: app.set_option(key, on)))
@@ -217,6 +218,8 @@ def build(app):
             inner.addWidget(label(app.tr("general.screenshots_hint"), "hint", wrap=True))
         if key == "report_every_task":
             inner.addWidget(label(app.tr("general.every_task_hint"), "hint", wrap=True))
+        if key == "game_news":
+            inner.addWidget(label(app.tr("general.game_news_hint"), "hint", wrap=True))
         if key == "overlay":
             inner.addWidget(label(app.tr("general.overlay_hint"), "hint", wrap=True))
         if key == "live_message":

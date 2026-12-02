@@ -101,6 +101,10 @@ Look at the redo lines and the screenshot in the report first. Some failures, li
 
 Some commissions have no BetterGI script yet, or a fight was lost. The reward can still be claimed with Adventurer Rank points (the `使用历练点完成每日委托` script), or from Katheryne yourself. Turn on both updating subscribed scripts automatically and updating them before a command-line run in BetterGI's script settings, so the commission scripts are current every morning.
 
+### A game is down for maintenance (or has a pre-download)
+
+Send `/skip <game>` from Telegram or Discord (`/skip zzz`, `/skip 星铁`, `/skip ba`): the run going on, or else the next one, leaves that game out and the report says so; `/cancel` undoes it. For Genshin, Star Rail and ZZZ, Gachashift also tells you ahead of time: before the morning run it checks HoYoPlay's own launcher API and sends one message when a pre-download opens or a maintenance is announced (General → "Tell me about pre-downloads and maintenance"). Pre-downloading itself is left to you in HoYoPlay; Gachashift doesn't start downloads. The other games' launchers have no public source for this, so for them you hear of a maintenance from the game.
+
 ### Star Rail: Divergent Universe or Memory of Chaos failed
 
 March7th Assistant fights with the team you set, and a difficulty or floor it can't clear fails every morning. Lower the Divergent Universe difficulty in March7th Assistant until it clears. For Memory of Chaos, Pure Fiction and Apocalyptic Shadow, set a team for each in March7th Assistant ("配置队伍失败" in the report means none was set), or, if you'd rather play them yourself after each update, turn them off there. A fight it loses can leave it standing still; Gachashift ends it after 15 minutes without movement, so the rest of the morning isn't held up.

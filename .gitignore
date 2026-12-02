@@ -23,6 +23,12 @@ running.json
 stop.request
 gamma.dim
 remote.pid
+plan.json
+waiting.json
+remote_choice.json
+skip_games.json
+ba_skipped.json
+news.json
 
 # Build output
 build/
@@ -31,4 +37,3 @@ Gachashift.spec
 # Real log excerpts the tests read
 !tests/logs/
 !tests/logs/*.log
-ba_skipped.json

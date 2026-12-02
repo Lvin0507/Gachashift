@@ -64,7 +64,7 @@ Other pages:
 - **Run**: run everything now, or test one game; the output appears as it happens. For a run started before bed, two switches: darken the screens, and shut the PC down when it's done (that one counts for the next run only)
 - **Schedule**: the daily Task Scheduler task (highest privileges, never starts late after a missed time)
 - **History**: past runs, with the report at the end. **Pack a problem report** puts the recent logs, screenshots, the end of each tool's log and your settings into one zip on the Desktop, with the Telegram token, Discord webhook, game UIDs and your Windows user name removed, ready to send to whoever helps you
-- **General**: languages; mute / darken the screen / shut down while running, the progress window and the progress message on the phone; what to do when someone is using the PC at the scheduled time; Telegram and Discord, each with a test message and remote control, and whether the phone report lists every task; the update check
+- **General**: languages; mute / darken the screen / shut down while running, the progress window and the progress message on the phone; what to do when someone is using the PC at the scheduled time; Telegram and Discord, each with a test message and remote control, whether the phone report lists every task, and pre-download and maintenance news (Genshin, Star Rail, ZZZ); the update check
 - **Appearance**: a background image, panel opacity, accent colour, and an image for each game. Images are files on your PC; they stay there and are never uploaded or bundled
 
 While a run is going on, a **Stop** button appears on every page.

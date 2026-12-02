@@ -371,6 +371,7 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
     after the others, once its update is done.
     status: called with a short line about what is running now (the tray icon).
     live: the progress message on the phone (live.LiveMessage), told as each game starts and ends."""
+    from .remote import skipped_games
     status = status or (lambda text: None)
     live = live or NoLive()
     reports, retry, later = [], [], []
@@ -387,6 +388,14 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
             for number, game_cls in enumerate(todo, 1):
                 gid = game_cls.id
                 game_cfg = cfg["games"].get(gid, {})
+                if not only and gid in skipped_games():
+                    # /skip <game> from the phone (its servers down for maintenance, say);
+                    # read again before each game, so it works for a run already going
+                    log(f"[{ts()}] " + t(lang, "log.skipped_game", game=game_name(gid, lang)))
+                    rep = R.GameReport("system")
+                    rep.note("note.skipped_game", game=game_name(gid, lang))
+                    reports.append(rep)
+                    continue
                 if updates and updates.blocking(game_cls(game_cfg)):
                     log(f"[{ts()}] " + t(lang, "log.after_update", game=game_name(gid, lang)))
                     placeholder = R.GameReport(gid)  # filled in once it has run
@@ -560,6 +569,10 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
         rep = R.GameReport("system")
         rep.note("note.previous_unfinished", started=cut_off)
         notices.append(rep)
+    if send and not only and opts.get("game_news", True):
+        # before the games, so a maintenance coming up can still be met with /skip <game>
+        from .news import send_news
+        send_news(cfg, lang, log)
     running = {"pid": os.getpid(), "started": ts(), "only": only,
                "since": datetime.datetime.now().isoformat(timespec="seconds")}
     running_file().write_text(json.dumps(running))
@@ -619,6 +632,9 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
         except FileNotFoundError:
             pass
         clear_stop()
+        if not only:
+            from .remote import run_ended
+            run_ended()   # /skip <game> was for this run
 
     reports = notices + reports  # a note about the last run goes above this run's games
     mark_new_tasks(reports)

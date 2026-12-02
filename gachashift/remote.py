@@ -6,6 +6,7 @@ only from there (on Discord they can also start with "!"):
     /shot            a screenshot of the PC
     /stop            stop the run (or the wait before it)
     /skip            skip today's run (stopping it if it already started)
+    /skip zzz        leave one game out of the run going on, or the next one (maintenance)
     /later 07:30     today's run starts at 07:30 instead
     /run             start a full run now
     /cancel          undo /skip or /later
@@ -59,6 +60,10 @@ def waiting_file():
 
 def choice_file():
     return app_dir() / "remote_choice.json"
+
+
+def skip_games_file():
+    return app_dir() / "skip_games.json"
 
 
 def pid_file():
@@ -117,9 +122,57 @@ def set_plan(day, **fields):
 
 
 def clear_plan():
-    had = plan_file().exists()
+    had = plan_file().exists() or skip_games_file().exists()
     remove(plan_file())
+    remove(skip_games_file())
     return had
+
+
+# /skip <game>: for the run going on, or else the next one; a note older than this is stale
+SKIP_GAMES_HOURS = 30
+GAME_WORDS = {
+    "endfield": ("endfield", "ef", "终末地", "終末地", "明日方舟终末地"),
+    "arknights": ("arknights", "ak", "maa", "明日方舟", "方舟"),
+    "wuthering": ("wuthering", "wuwa", "ww", "鸣潮", "鳴潮"),
+    "bluearchive": ("bluearchive", "ba", "baas", "蔚蓝档案", "碧蓝档案", "蔚藍檔案", "ブルアカ"),
+    "zzz": ("zzz", "zenless", "绝区零", "絕區零"),
+    "starrail": ("starrail", "hsr", "sr", "m7", "星铁", "崩铁", "星穹铁道", "崩坏星穹铁道"),
+    "genshin": ("genshin", "gi", "ys", "原神"),
+}
+
+
+def game_from_word(cfg, word):
+    """The game id a word names ("zzz", "星铁", a custom game's id or name), or None."""
+    from .games import ordered
+    word = word.strip().lower().replace(" ", "").replace(":", "").replace("：", "")
+    for gid, words in GAME_WORDS.items():
+        if word in words:
+            return gid
+    for game_cls in ordered(cfg):
+        name = str(cfg["games"].get(game_cls.id, {}).get("name") or "").lower().replace(" ", "")
+        if word in (game_cls.id, name):
+            return game_cls.id
+    return None
+
+
+def skipped_games(clock=time.time):
+    """The games left out with /skip <game>, for the run going on or the next one."""
+    data = read_json(skip_games_file())
+    if not data or clock() - float(data.get("at", 0)) > SKIP_GAMES_HOURS * 3600:
+        return []
+    return [g for g in data.get("games", []) if isinstance(g, str)]
+
+
+def skip_game(gid, clock=time.time):
+    games = skipped_games(clock)
+    if gid not in games:
+        games.append(gid)
+    return write_json(skip_games_file(), {"games": games, "at": clock()})
+
+
+def run_ended():
+    """A full run is over: its /skip <game> notes are used up."""
+    remove(skip_games_file())
 
 
 def command_list(lang, prefix="/"):
@@ -294,6 +347,11 @@ class Remote:
                        "remote.status_next_later" if plan.get("at") else "remote.status_next")
                 lines.append(self.tr(key, day=day_word(when, now, self.lang), at=f"{when:%H:%M}",
                                      later=plan.get("at", "")))
+        left_out = skipped_games()
+        if left_out:
+            from .i18n import game_name
+            lines.append(self.tr("remote.status_skip_games",
+                                 games=", ".join(game_name(g, self.lang) for g in left_out)))
         last = self.last_run()
         if last:
             lines.append(last)
@@ -333,6 +391,8 @@ class Remote:
 
     def do_skip(self, args):
         from .system import stop_file
+        if args:
+            return self.skip_one(" ".join(args))
         kind, info = self.state()
         if kind == "running":
             stop_file().touch()
@@ -349,6 +409,17 @@ class Remote:
             return self.tr("remote.status_no_schedule")
         set_plan(when.date(), skip=True)
         return self.tr("remote.will_skip", day=day_word(when, now, self.lang), at=f"{when:%H:%M}")
+
+    def skip_one(self, word):
+        """/skip zzz: one game left out (its servers are down for maintenance, say)."""
+        from .i18n import game_name
+        gid = game_from_word(self.cfg, word)
+        if gid is None:
+            return self.tr("remote.skip_which", word=word)
+        skip_game(gid)
+        kind, _ = self.state()
+        key = "remote.skip_game_now" if kind in ("running", "busy", "later") else "remote.skip_game_next"
+        return self.tr(key, game=game_name(gid, self.lang), prefix=self.prefix)
 
     def do_later(self, args):
         if not args or not parse_time(args[0]):

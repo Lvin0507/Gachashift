@@ -89,10 +89,12 @@ Going to bed with it set up? [Before bed](docs/en/notes.md#before-bed) has the f
   | `/shot` | A screenshot of the PC right now |
   | `/stop` | Stops the run (or its wait for the PC); the report follows |
   | `/skip` | Skips today's run; one already going is stopped |
+  | `/skip zzz` | Leaves one game out of the run going on, or the next one (its servers down for maintenance, say) |
   | `/later 07:30` | Starts today's run later, at the time given |
   | `/run` | Starts a full run now, without asking whoever is at the PC |
   | `/cancel` | Undoes `/skip` or `/later` |
   | `/help` | This list |
+- **Pre-download and maintenance news** for Genshin, Star Rail and ZZZ: before the morning run, the phone gets one message when HoYoPlay opens a pre-download or announces a maintenance, so you can `/skip` that game on the day.
 - **A see-through progress window** shows the game being run, the time and the last log lines. Clicks go through it and screenshots can't see it, so the tools aren't bothered.
 - **The report keeps up with your tools**: each task you turn on in a tool shows up (in Genshin, every step of your BetterGI one-dragon config, down to each script in a script group), marked "(new task)" on its first day. Each game's time and the whole run's are given, and a task that fails comes with a screenshot.
 - **Gets past the usual hiccups**: a game where nothing got done is tried again after the others, Endfield redoes only the unfinished tasks, Blue Archive pop-ups BAAS doesn't know are tapped away, and client updates can be handled first (experimental).
