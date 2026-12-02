@@ -17,7 +17,8 @@ DEFAULT_CONFIG = {
     "report_language": "en",     # Telegram / console report language
     # remote: answer /status, /stop, /run ... from that chat (remote.py)
     "telegram": {"enabled": False, "bot_token": "", "chat_id": "", "remote": False},
-    "discord": {"enabled": False, "webhook_url": ""},
+    # remote: answer the same commands in one channel, through a bot of the player's own
+    "discord": {"enabled": False, "webhook_url": "", "bot_token": "", "channel_id": "", "remote": False},
     "options": {
         "mute": True,            # mute while running, restore afterwards
         "dim_screen": False,     # darken the screen during the scheduled run, restore afterwards

@@ -272,7 +272,11 @@ def build(app):
         save_config(app.saved_cfg)
         app.changed()
         from .. import remote
-        remote.turn_on() if on else remote.turn_off()
+        # one listener answers both: it stops only when neither switch is on
+        if remote.remote_on(app.saved_cfg):
+            remote.turn_on()
+        else:
+            remote.turn_off()
 
     inner.addLayout(switch_row(app.tr("general.remote"), bool(tg.get("remote")), set_remote))
     inner.addWidget(label(app.tr("general.remote_hint"), "hint", wrap=True))
@@ -355,4 +359,45 @@ def discord_card(app):
     row.addWidget(button(app.tr("general.test_telegram"), None, send_test))
     row.addWidget(result, 1)
     inner.addLayout(row)
+    discord_remote(app, dc, inner)
     return card
+
+
+def discord_remote(app, dc, inner):
+    """A bot of the player's own that answers the same commands as Telegram's."""
+    grid = QGridLayout()
+    grid.setHorizontalSpacing(12)
+    grid.setVerticalSpacing(8)
+    token = QLineEdit(dc.get("bot_token", ""))
+    token.setEchoMode(QLineEdit.Password)
+    channel = QLineEdit(dc.get("channel_id", ""))
+    show = QCheckBox(app.tr("general.show"))
+    show.toggled.connect(lambda on: token.setEchoMode(QLineEdit.Normal if on else QLineEdit.Password))
+    grid.addWidget(label(app.tr("general.discord_bot_token"), "muted"), 0, 0)
+    grid.addWidget(token, 0, 1)
+    grid.addWidget(show, 0, 2)
+    grid.addWidget(label(app.tr("general.discord_channel"), "muted"), 1, 0)
+    grid.addWidget(channel, 1, 1)
+    grid.setColumnStretch(1, 1)
+    for edit, key in ((token, "bot_token"), (channel, "channel_id")):
+        edit.textChanged.connect(lambda text, key=key: (dc.__setitem__(key, text.strip()), app.changed()))
+
+    def set_remote(on):
+        # the listener reads the saved settings, so they are saved with the switch
+        dc["remote"] = on
+        app.saved_cfg["discord"] = copy.deepcopy(dc)
+        save_config(app.saved_cfg)
+        app.changed()
+        from .. import remote
+        if remote.remote_on(app.saved_cfg):
+            remote.turn_on()
+        else:
+            remote.turn_off()
+
+    inner.addLayout(switch_row(app.tr("general.discord_remote"), bool(dc.get("remote")), set_remote))
+    inner.addLayout(grid)
+    inner.addWidget(label(app.tr("general.discord_remote_hint"), "hint", wrap=True))
+    from ..remote import command_list
+    commands = label(command_list(app.lang, "!"), "hint", wrap=True)
+    commands.setTextInteractionFlags(Qt.TextSelectableByMouse)
+    inner.addWidget(commands)

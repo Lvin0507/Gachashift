@@ -32,6 +32,8 @@ Windows 会问一次要不要给管理员权限，要按「是」。按了「否
 
 可以，用 Telegram：在「通用 → Telegram」打开「用 Telegram 远程操作」，然后在和 bot 的对话框打 `/`，就会出现指令清单（发 `/help` 也会列出）。`/status` 看正在跑什么、下次几点跑、上次结果；`/shot` 截图；`/stop` 停止运行；`/skip` 跳过今天的运行（已经开始的话就停下来）；`/later 07:30` 今天晚点再跑；`/run` 马上开始完整运行，不会问电脑前的人；`/cancel` 取消 `/skip` 或 `/later`。只会回应「通用」里那个 Chat ID。每次 Windows 登录时会在背景启动一个小程序来接收，所以电脑要开着、已登录才会回应。`/run` 用的是 Gachashift 的排程任务，所以「排程」页要先设好；跑完会不会关机，照「通用」的设定。
 
+Discord 也一样，不过要用你自己的 bot（战报用的 Webhook 只能发消息）：在「通用 → Discord」打开「用 Discord 远程操作」，贴上 bot 的 Token 和频道 ID，然后在那个频道用 `!` 开头打指令（`!status`、`!later 07:30`；用 `/` 也可以）。bot 要在 Developer Portal 开启 Message Content Intent，不然收到的消息都是空的；遇到这种情况它会在频道里提醒你。设定步骤写在开关下面。
+
 ## 早上的战报
 
 ### 运行时有一条静音消息一直在变

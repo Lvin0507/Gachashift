@@ -81,7 +81,7 @@ Going to bed with it set up? [Before bed](docs/en/notes.md#before-bed) has the f
 - **Someone still at the PC?** At the scheduled time Gachashift looks for keyboard and mouse use, a full-screen program and sound. If someone is there, a small corner window asks to start now, later or skip today; a full-screen game is never interrupted, and the run waits instead. Your phone is told either way, and there is a latest time it starts by. All of it is adjustable under General.
 - **Stop at any time** by holding **Ctrl+Alt+Shift+S** for a second, from the tray icon, or with Stop in the app. The game is closed and the report lists what finished.
 - **Follow it from your phone**: one quiet Telegram / Discord message is updated as each game starts and ends; only the report at the end makes a sound.
-- **Control it from Telegram** (optional, General → Telegram → "Control from Telegram"). Only your own chat is answered; type `/` in it for the list:
+- **Control it from Telegram or Discord** (optional, General → "Control from Telegram" / "Control from Discord"). Only your own chat or channel is answered; in Telegram type `/` for the list, in Discord start the commands with `!` (`!status`):
 
   | Command | What it does |
   |---|---|

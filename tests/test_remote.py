@@ -1,4 +1,5 @@
-"""Telegram remote control: the commands, the notes they leave for the run, and the listener."""
+"""Remote control from Telegram and Discord: the commands, the notes they leave for the run,
+and the listener."""
 
 import copy
 import datetime
@@ -289,6 +290,104 @@ class ListenTest(Folder):
         self.assertTrue(RM.claim(self.dir / "remote.pid"))
         (self.dir / "remote.pid").write_text(json.dumps({"pid": os.getppid()}))
         self.assertFalse(RM.claim(self.dir / "remote.pid"))
+
+
+class DiscordTest(Folder):
+    def message(self, mid, text, bot=False, attachments=()):
+        return {"id": str(mid), "content": text, "author": {"bot": bot}, "attachments": list(attachments)}
+
+    def discord(self, messages, telegram=False):
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        cfg["discord"].update(remote=True, bot_token="D", channel_id="555")
+        if telegram:
+            cfg["telegram"].update(enabled=True, remote=True, bot_token="T", chat_id="111")
+        bot = FakeBot()
+        bot.skip_old = lambda: "100"
+        asked = []
+
+        def look(after):
+            asked.append(after)
+            return messages.pop(0) if messages else []
+        bot.messages = look
+        tg = FakeBot()
+        tg.skip_old = lambda: 1
+        tg_waits = []
+        tg.updates = lambda offset, timeout=None: tg_waits.append(timeout) or []
+        waits = []
+        RM.listen(load=lambda: cfg, make_bot=lambda *a: tg, make_discord=lambda token, channel: bot,
+                  sleep=waits.append, rounds=3, scheduled=lambda: "05:00")
+        return bot, asked, waits, tg_waits
+
+    def test_commands_in_the_channel(self):
+        bot, asked, waits, _ = self.discord([
+            [self.message(101, "!help"), self.message(102, "hello"), self.message(103, "/later 07:30"),
+             self.message(104, "Gachashift commands", bot=True)],
+            [self.message(105, "!status")],
+        ])
+        self.assertEqual(asked, ["100", "104", "105"])
+        self.assertEqual(len(bot.replies), 3)
+        self.assertTrue(bot.replies[0].startswith("Gachashift commands (start them with ! or /)"))
+        self.assertIn("!later 07:30 · start today's run later", bot.replies[0])
+        self.assertIn("07:30", bot.replies[1])
+        self.assertEqual(waits, [RM.DISCORD_SECONDS] * 3)   # no Telegram request to wait on
+
+    def test_empty_messages_mean_no_message_content_intent(self):
+        bot, _, _, _ = self.discord([[self.message(101, ""), self.message(102, "")],
+                                     [self.message(103, "")]])
+        self.assertEqual(len(bot.replies), 1)   # said once, not for every message
+        self.assertIn("Message Content Intent", bot.replies[0])
+        bot, _, _, _ = self.discord([[self.message(101, "", attachments=[{"id": "1"}])]])
+        self.assertEqual(bot.replies, [])       # a picture on its own isn't a sign
+
+    def test_with_telegram_too(self):
+        bot, asked, waits, tg_waits = self.discord([[self.message(101, "!help")]], telegram=True)
+        self.assertEqual(len(bot.replies), 1)
+        self.assertEqual(tg_waits, [RM.DISCORD_SECONDS] * 3)   # Telegram's wait is the pause
+        self.assertEqual(waits, [])
+
+    def test_unreachable_is_tried_again_later(self):
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        cfg["discord"].update(remote=True, bot_token="D", channel_id="555")
+        made, now = [], [0]
+
+        def make(token, channel):
+            made.append(now[0])
+            raise RM.requests.exceptions.ConnectionError("offline")
+
+        def sleep(seconds):
+            now[0] += seconds
+        RM.listen(load=lambda: cfg, make_discord=make, sleep=sleep, clock=lambda: now[0], rounds=20)
+        self.assertEqual(made, [0, 60])   # once a minute, not every 5 seconds
+
+    def test_bot_over_rest(self):
+        got, posted = [], []
+
+        class Answer:
+            ok, status_code = True, 200
+
+            def json(self):
+                return [{"id": "9"}, {"id": "8"}]
+
+        def get(url, **kw):
+            got.append((url, kw["params"], kw["headers"]["Authorization"]))
+            return Answer()
+        bot = RM.DiscordBot("TOKEN", "555", get=get, post=lambda url, **kw: posted.append((url, kw)) or Answer())
+        self.assertEqual([m["id"] for m in bot.messages("7")], ["8", "9"])   # oldest first
+        self.assertEqual(got[0], ("https://discord.com/api/v10/channels/555/messages",
+                                  {"limit": 50, "after": "7"}, "Bot TOKEN"))
+        self.assertEqual(bot.skip_old(), "9")
+        self.assertTrue(bot.reply("x" * 3000))
+        self.assertEqual(len(posted[0][1]["json"]["content"]), 2000)
+        Answer.status_code, Answer.ok = 403, False
+        with self.assertRaises(ValueError):
+            bot.messages()
+
+    def test_secrets_left_out_of_a_bug_report(self):
+        from gachashift import bugreport
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        cfg["discord"].update(bot_token="MTIzNDU2.abc.def", channel_id="555")
+        self.assertEqual(bugreport.safe_settings(cfg)["discord"]["bot_token"], bugreport.REMOVED)
+        self.assertNotIn("MTIzNDU2.abc.def", bugreport.redactor(cfg)("token MTIzNDU2.abc.def here"))
 
 
 class TextsTest(unittest.TestCase):

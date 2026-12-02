@@ -9,7 +9,10 @@
   },
   "discord": {
     "enabled": false,
-    "webhook_url": ""
+    "webhook_url": "",
+    "bot_token": "",
+    "channel_id": "",
+    "remote": false
   },
   "options": {
     "mute": true,

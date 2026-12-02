@@ -32,6 +32,8 @@ Someone seemed to be using the PC at the scheduled time (keyboard or mouse, a fu
 
 Yes, from Telegram: turn on General → Telegram → "Control from Telegram", then type `/` in the chat with your bot to see the commands (`/help` lists them too). `/status` says what is running, when the next run is and how the last one went; `/shot` sends a screenshot; `/stop` stops the run; `/skip` skips today's run (or stops it if it has started); `/later 07:30` starts today's run later; `/run` starts a full run now, without asking whoever is at the PC; `/cancel` undoes `/skip` or `/later`. Only the chat ID under General is answered. A small listener starts whenever Windows logs in; the PC has to be on and logged in for it to answer. `/run` starts Gachashift's scheduled task, so the Schedule page has to be set, and the PC shuts down afterwards if General says so.
 
+From Discord it works the same with a bot of your own (the report's webhook can only post): turn on General → Discord → "Control from Discord", paste the bot's token and the channel's ID, and type the commands in that channel starting with `!` (`!status`, `!later 07:30`; `/` works too). The bot needs Message Content Intent turned on in the Developer Portal, or every message reaches it empty; it says so in the channel if that's the case. The steps are under the switch.
+
 ## The morning report
 
 ### A quiet message that keeps changing during the run

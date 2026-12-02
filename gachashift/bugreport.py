@@ -31,7 +31,8 @@ REMOVED = "(removed)"
 
 def redactor(cfg, home=None):
     """A function that removes private details from text, knowing this player's secrets."""
-    secrets = [cfg.get("telegram", {}).get("bot_token", ""), cfg.get("discord", {}).get("webhook_url", "")]
+    secrets = [cfg.get("telegram", {}).get("bot_token", ""), cfg.get("discord", {}).get("webhook_url", ""),
+               cfg.get("discord", {}).get("bot_token", "")]
     chat = str(cfg.get("telegram", {}).get("chat_id", ""))
     if len(chat) >= 5:  # short values would match ordinary numbers
         secrets.append(chat)
@@ -62,8 +63,9 @@ def safe_settings(cfg):
     for key in ("bot_token", "chat_id"):
         if tg.get(key):
             tg[key] = REMOVED
-    if out.get("discord", {}).get("webhook_url"):
-        out["discord"]["webhook_url"] = REMOVED
+    for key in ("webhook_url", "bot_token"):
+        if out.get("discord", {}).get(key):
+            out["discord"][key] = REMOVED
     return out
 
 

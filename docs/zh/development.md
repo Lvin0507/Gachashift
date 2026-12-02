@@ -14,7 +14,7 @@ gachashift/           程序本体
   prompt.py           排程运行前的“即将开始”视窗
   overlay.py          半透明进度小窗和角落的提示条
   live.py             Telegram / Discord 上随游戏进度编辑的进度消息
-  remote.py           Telegram 指令（/status、/stop、/run 等）和接收指令的小程序
+  remote.py           Telegram 和 Discord 指令（/status、/stop、/run 等）和接收指令的小程序
   config.py           config.json、默认值，以及从旧版 .env 迁移
   system.py           进程、日志、启动器点击、Steam、锁定画面、静音与亮度
   report.py           结构化的结果、Telegram 与 Discord 消息

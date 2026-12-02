@@ -1102,8 +1102,14 @@ for _lang, _table in LIVE_STRINGS.items():
 # ---------- Telegram remote control (remote.py) ----------
 REMOTE_STRINGS = {
     "en": {
-        "log.skipped_remote": "Skipped: /skip was sent from Telegram.",
-        "remote.skipped_note": "⏭️ Gachashift: today's run was skipped, as asked from Telegram.",
+        "log.skipped_remote": "Skipped: /skip was sent from Telegram or Discord.",
+        "remote.skipped_note": "⏭️ Gachashift: today's run was skipped, as asked.",
+        "remote.help_discord": "Gachashift commands (start them with ! or /):",
+        "remote.discord_intent": "⚠️ Gachashift can't read the messages in this channel: in the Discord Developer Portal, open your bot's Bot page and turn on Message Content Intent.",
+        "general.discord_remote": "Control from Discord",
+        "general.discord_bot_token": "Bot token",
+        "general.discord_channel": "Channel ID",
+        "general.discord_remote_hint": "Type the commands below in that channel, starting with ! (or /); !help lists them. This needs a bot of your own, not the webhook: in the Discord Developer Portal create an application, on its Bot page copy the token and turn on Message Content Intent, then invite it to your server (OAuth2 → URL Generator: bot; View Channels, Send Messages, Attach Files, Read Message History). For the channel ID, turn on Developer Mode in Discord's Advanced settings and right-click the channel → Copy Channel ID. The same listener as Telegram's answers, so the PC has to be on. Turning this on saves the Discord settings.",
         "remote.today": "today",
         "remote.tomorrow": "tomorrow",
         "remote.help": "Gachashift commands (tap / in the chat for the list):",
@@ -1142,8 +1148,14 @@ REMOTE_STRINGS = {
         "general.remote_hint": "Send these to your bot from the chat above (only that chat is answered); /help lists them too. A small listener starts whenever Windows logs in, so the PC has to be on. Turning this on saves the Telegram settings.",
     },
     "zh": {
-        "log.skipped_remote": "已跳过：Telegram 发了 /skip。",
-        "remote.skipped_note": "⏭️ Gachashift：照你在 Telegram 的指令，今天的运行跳过了。",
+        "log.skipped_remote": "已跳过：Telegram 或 Discord 发了 /skip。",
+        "remote.skipped_note": "⏭️ Gachashift：照你的指令，今天的运行跳过了。",
+        "remote.help_discord": "Gachashift 指令（用 ! 或 / 开头）：",
+        "remote.discord_intent": "⚠️ Gachashift 读不到这个频道的消息：请到 Discord Developer Portal，打开你的 bot 的 Bot 页面，开启 Message Content Intent。",
+        "general.discord_remote": "用 Discord 远程操作",
+        "general.discord_bot_token": "Bot Token",
+        "general.discord_channel": "频道 ID",
+        "general.discord_remote_hint": "在那个频道里打下面的指令，用 ! 开头（/ 也可以）；打 !help 会列出来。这要用你自己的 bot，不是上面的 Webhook：在 Discord Developer Portal 建一个 Application，在 Bot 页面复制 Token 并开启 Message Content Intent，再把它邀请进你的服务器（OAuth2 → URL Generator：bot；View Channels、Send Messages、Attach Files、Read Message History）。频道 ID：在 Discord 的「进阶」设置开启开发者模式，右键频道 → 复制频道 ID。和 Telegram 用同一个背景小程序接收，所以电脑要开着。打开时会顺便保存 Discord 设置。",
         "remote.today": "今天",
         "remote.tomorrow": "明天",
         "remote.help": "Gachashift 指令（在对话框打 / 会出现清单）：",

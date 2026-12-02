@@ -1,5 +1,6 @@
-"""Telegram remote control: a small listener that starts when Windows logs in and answers
-commands sent from the chat set under General, and only from that chat:
+"""Remote control from Telegram or Discord: a small listener that starts when Windows logs in
+and answers commands sent from the Telegram chat or the Discord channel set under General, and
+only from there (on Discord they can also start with "!"):
 
     /status          what is running, when the next run is, how the last one went
     /shot            a screenshot of the PC
@@ -13,7 +14,11 @@ The listener never runs games itself. It leaves notes in Gachashift's folder tha
 reads: stop.request (like the Stop button), plan.json (/skip, /later) and remote_choice.json
 (start or skip while the run waits for someone to leave the PC). A run waiting on any of
 these writes waiting.json, so /status can say so. /run starts the scheduled task, which has
-the admin rights the games need; the listener itself has none."""
+the admin rights the games need; the listener itself has none.
+
+Discord has no way to hand messages to a program on a home PC except its gateway, so the
+listener asks for the channel's newest messages every few seconds instead. That needs the
+bot's Message Content Intent (Developer Portal → Bot), or every message arrives empty."""
 
 import atexit
 import datetime
@@ -36,6 +41,9 @@ RUN_VALUE = "Gachashift remote"
 COMMANDS = [("status", ""), ("shot", ""), ("stop", ""), ("skip", ""), ("later", "07:30"),
             ("run", ""), ("cancel", ""), ("help", "")]
 POLL_SECONDS = 50          # Telegram holds each request open this long when nothing comes
+DISCORD_SECONDS = 5        # how often the Discord channel is looked at
+DISCORD_API = "https://discord.com/api/v10"
+PREFIXES = ("/", "!")      # Discord's own "/" menu only lists registered commands
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -114,14 +122,15 @@ def clear_plan():
     return had
 
 
-def command_list(lang):
+def command_list(lang, prefix="/"):
     """One line per command: "/later 07:30 · start today's run later, at the time given"."""
-    return "\n".join(f"/{name}{' ' + example if example else ''} · {t(lang, 'remote.cmd.' + name)}"
+    return "\n".join(f"{prefix}{name}{' ' + example if example else ''} · {t(lang, 'remote.cmd.' + name)}"
                      for name, example in COMMANDS)
 
 
-def help_text(lang):
-    return t(lang, "remote.help") + "\n" + command_list(lang)
+def help_text(lang, prefix="/"):
+    head = "remote.help" if prefix == "/" else "remote.help_discord"
+    return t(lang, head) + "\n" + command_list(lang, prefix)
 
 
 def take_choice():
@@ -233,8 +242,8 @@ class Remote:
     """Answers one command. The parts that touch Windows are parameters, for the tests."""
 
     def __init__(self, cfg, lang, bot, now=datetime.datetime.now, scheduled=default_scheduled,
-                 start_task=default_start_task, shot=default_shot):
-        self.cfg, self.lang, self.bot, self.now = cfg, lang, bot, now
+                 start_task=default_start_task, shot=default_shot, prefix="/"):
+        self.cfg, self.lang, self.bot, self.now, self.prefix = cfg, lang, bot, now, prefix
         self.scheduled, self.start_task, self.shot = scheduled, start_task, shot
 
     def tr(self, key, **kwargs):
@@ -254,14 +263,14 @@ class Remote:
         parts = text.strip().split()
         if not parts:
             return None
-        command = parts[0].lstrip("/").split("@")[0].lower()
+        command = parts[0].lstrip("".join(PREFIXES)).split("@")[0].lower()
         handler = getattr(self, f"do_{command}", None)
         if handler is None or command == "help":
-            return help_text(self.lang)
+            return help_text(self.lang, self.prefix)
         return handler(parts[1:])
 
     def do_start(self, args):   # the first message to a bot is /start
-        return help_text(self.lang)
+        return help_text(self.lang, self.prefix)
 
     def do_status(self, args):
         now = self.now()
@@ -433,9 +442,64 @@ class Bot:
             return False
 
 
-def remote_on(cfg):
+# ---------- Discord ----------
+
+class DiscordBot:
+    """A bot in one channel, over Discord's REST API (no gateway: see the top of this file)."""
+
+    def __init__(self, token, channel_id, get=requests.get, post=requests.post):
+        self.channel = f"{DISCORD_API}/channels/{channel_id}"
+        self.headers = {"Authorization": f"Bot {token}",
+                        "User-Agent": "DiscordBot (https://github.com/Lvin0507/Gachashift, 1)"}
+        self.get, self.post = get, post
+
+    def messages(self, after=None, limit=50):
+        params = {"limit": limit}
+        if after:
+            params["after"] = after
+        r = self.get(f"{self.channel}/messages", params=params, headers=self.headers, timeout=15)
+        if r.status_code in (401, 403, 404):
+            raise ValueError(f"Discord answered {r.status_code}: check the bot token, the channel ID "
+                             "and that the bot can see that channel")
+        found = r.json() if r.ok else []
+        return sorted((m for m in found if isinstance(m, dict)), key=lambda m: int(m.get("id", 0)))
+
+    def skip_old(self):
+        """The newest message now: commands sent while the listener wasn't running are left."""
+        found = self.messages(limit=1)
+        return found[-1]["id"] if found else "0"
+
+    def set_commands(self, lang):
+        return True   # Discord's "/" menu is for registered commands, which need the gateway
+
+    def reply(self, text):
+        try:
+            return self.post(f"{self.channel}/messages", json={"content": text[:2000]},
+                             headers=self.headers, timeout=15).ok
+        except requests.exceptions.RequestException:
+            return False
+
+    def photo(self, path, caption):
+        try:
+            with open(path, "rb") as f:
+                return self.post(f"{self.channel}/messages", headers=self.headers, timeout=60,
+                                 data={"payload_json": json.dumps({"content": caption[:2000]})},
+                                 files={"files[0]": (os.path.basename(path), f)}).ok
+        except (OSError, requests.exceptions.RequestException):
+            return False
+
+
+def telegram_remote(cfg):
     tg = cfg.get("telegram", {})
     return bool(tg.get("enabled") and tg.get("remote"))
+
+
+def discord_remote(cfg):
+    return bool(cfg.get("discord", {}).get("remote"))
+
+
+def remote_on(cfg):
+    return telegram_remote(cfg) or discord_remote(cfg)
 
 
 def claim(pid_path=None):
@@ -449,15 +513,72 @@ def claim(pid_path=None):
     return True
 
 
-def listen(load=load_config, make_bot=Bot, sleep=time.sleep, rounds=None, **remote_parts):
-    """The listener's loop. Settings are read again every round, so a new token or chat id
-    takes effect without a restart, and turning the switch off ends it."""
+class Channel:
+    """One place commands come from: the bot, where it has read up to, and when to try again
+    after it couldn't be reached."""
+
+    def __init__(self, name, make):
+        self.name, self.make = name, make
+        self.key = self.bot = self.offset = None
+        self.retry_at = 0
+        self.warned = False
+
+    def connect(self, key, lang):
+        if key != self.key:
+            self.key, self.warned = key, False
+            self.bot = self.make(*key)
+            self.offset = self.bot.skip_old()
+            self.bot.set_commands(lang)
+
+    def drop(self, now):
+        self.key = None   # start over, old messages skipped, once it's back
+        self.retry_at = now + 60
+
+
+def telegram_commands(channel, discord_too):
+    """The commands sent from the chat in General since the last look."""
+    # with Discord to look at as well, Telegram can't hold the request open for long
+    updates = (channel.bot.updates(channel.offset, timeout=DISCORD_SECONDS) if discord_too
+               else channel.bot.updates(channel.offset))
+    found = []
+    for update in updates:
+        channel.offset = update["update_id"] + 1
+        message = update.get("message") or {}
+        if str(message.get("chat", {}).get("id")) != channel.key[1]:
+            continue   # only the chat in General may give commands
+        text = message.get("text") or ""
+        if text.startswith("/"):
+            found.append(text)
+    return found
+
+
+def discord_commands(channel, lang):
+    """The commands posted in the channel in General since the last look."""
+    found = []
+    for message in channel.bot.messages(channel.offset):
+        channel.offset = message["id"]
+        if (message.get("author") or {}).get("bot"):
+            continue   # its own answers, and other bots
+        text = (message.get("content") or "").strip()
+        if text.startswith(PREFIXES):
+            found.append(text)
+        elif not text and not message.get("attachments") and not channel.warned:
+            # a message with nothing in it: the bot isn't allowed to read messages
+            channel.warned = True
+            channel.bot.reply(t(lang, "remote.discord_intent"))
+    return found
+
+
+def listen(load=load_config, make_bot=Bot, make_discord=DiscordBot, sleep=time.sleep, rounds=None,
+           clock=time.time, **remote_parts):
+    """The listener's loop. Settings are read again every round, so a new token, chat or
+    channel takes effect without a restart, and turning the switches off ends it."""
     from .system import ts
     if not claim():
         print(f"[{ts()}] another listener is already running")
         return
-    print(f"[{ts()}] listening for Telegram commands")
-    bot, key, offset = None, None, None
+    print(f"[{ts()}] listening for commands")
+    telegram, discord = Channel("Telegram", make_bot), Channel("Discord", make_discord)
     while rounds is None or rounds > 0:
         if rounds is not None:
             rounds -= 1
@@ -465,37 +586,39 @@ def listen(load=load_config, make_bot=Bot, sleep=time.sleep, rounds=None, **remo
         if not remote_on(cfg):
             print(f"[{ts()}] remote control is off; stopping")
             return
-        tg = cfg["telegram"]
-        if not (tg.get("bot_token") and tg.get("chat_id")):
-            sleep(60)
-            continue
-        try:
-            if (tg["bot_token"], str(tg["chat_id"])) != key:
-                key = (tg["bot_token"], str(tg["chat_id"]))
-                bot = make_bot(*key)
-                offset = bot.skip_old()
-                bot.set_commands(cfg.get("report_language", "en"))
-            updates = bot.updates(offset)
-        except (requests.exceptions.RequestException, ValueError, KeyError) as e:
-            print(f"[{ts()}] Telegram unreachable ({type(e).__name__}); trying again in a minute")
-            key = None   # start over, old updates included, once it's back
-            sleep(60)
-            continue
-        for update in updates:
-            offset = update["update_id"] + 1
-            message = update.get("message") or {}
-            if str(message.get("chat", {}).get("id")) != key[1]:
-                continue   # only the chat in General may give commands
-            text = message.get("text") or ""
-            if not text.startswith("/"):
+        lang = cfg.get("report_language", "en")
+        tg, dc = cfg.get("telegram", {}), cfg.get("discord", {})
+        active = []
+        if telegram_remote(cfg) and tg.get("bot_token") and tg.get("chat_id"):
+            active.append((telegram, (tg["bot_token"], str(tg["chat_id"])), "/"))
+        if discord_remote(cfg) and dc.get("bot_token") and dc.get("channel_id"):
+            active.append((discord, (dc["bot_token"], str(dc["channel_id"])), "!"))
+        polled = False
+        for channel, key, prefix in active:
+            if clock() < channel.retry_at:
                 continue
-            print(f"[{ts()}] command: {text.split()[0]}")
             try:
-                answer = Remote(cfg, cfg.get("report_language", "en"), bot, **remote_parts).handle(text)
-            except Exception as e:   # one bad command mustn't end the listener
-                answer = f"⚠️ {type(e).__name__}: {e}"
-            if answer:
-                bot.reply(answer)
+                channel.connect(key, lang)
+                texts = (discord_commands(channel, lang) if channel is discord
+                         else telegram_commands(channel, any(c is discord for c, _, _ in active)))
+                polled = polled or channel is telegram
+            except (requests.exceptions.RequestException, ValueError, KeyError, TypeError) as e:
+                print(f"[{ts()}] {channel.name} unreachable ({type(e).__name__}: {e}); trying again in a minute")
+                channel.drop(clock())
+                continue
+            for text in texts:
+                print(f"[{ts()}] {channel.name} command: {text.split()[0]}")
+                try:
+                    answer = Remote(cfg, lang, channel.bot, prefix=prefix, **remote_parts).handle(text)
+                except Exception as e:   # one bad command mustn't end the listener
+                    answer = f"⚠️ {type(e).__name__}: {e}"
+                if answer:
+                    channel.bot.reply(answer)
+        if not active:
+            sleep(60)
+        elif not polled:
+            # Telegram's long request is the wait; without it, wait here
+            sleep(DISCORD_SECONDS)
 
 
 # ---------- starting and stopping the listener (the App's switch) ----------

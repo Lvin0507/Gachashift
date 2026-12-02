@@ -14,7 +14,7 @@ gachashift/           The program
   prompt.py           The "about to start" window for scheduled runs
   overlay.py          The see-through progress window and the corner banner
   live.py             The progress message on Telegram / Discord, edited as games run
-  remote.py           Telegram commands (/status, /stop, /run ...) and their listener
+  remote.py           Telegram and Discord commands (/status, /stop, /run ...) and their listener
   config.py           config.json, defaults, and migration from the old .env
   system.py           Processes, logs, launcher clicks, Steam, lock screen, mute and brightness
   report.py           Structured results, the Telegram and Discord messages
