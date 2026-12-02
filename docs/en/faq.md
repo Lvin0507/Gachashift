@@ -38,6 +38,10 @@ Yes, from Telegram: turn on General → Telegram → "Control from Telegram", th
 
 That's the run's progress: it shows each game waiting, running (since when) and done (how long it took), and ends with "Done at …, the report follows". It is sent without a sound and only edited after that, so it doesn't wake you; the report itself arrives as a new message. Turn it off under General → "Show the run's progress on the phone".
 
+### "The other 14 done": which ones?
+
+To keep the morning message short, a game that went well takes one line and a game with a problem lists only the tasks that need a look. Every task is in the run log under History. To have the phone report list every task too, turn on General → "List every task in the report on the phone".
+
 ### No message at all this morning
 
 When Gachashift itself fails, it still sends "Gachashift stopped with an error". So no message at all usually means the PC didn't run:

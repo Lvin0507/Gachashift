@@ -212,9 +212,10 @@ def render_compact(report, lang):
     return line
 
 
-def render_all(reports, lang, compact=False):
+def render_all(reports, lang, compact=False, every_task=False):
     """The whole report. compact: the version sent to phones, with what needs the player
-    first; the full one goes to the run log (History)."""
+    first; the full one goes to the run log (History). every_task: the phone version still
+    lists every task, rather than "the other 14 done" (General: "List every task")."""
     total = total_line(reports, lang)
     if not compact:
         return "\n\n".join(([total] if total else []) + [render_game(r, lang) for r in reports])
@@ -223,24 +224,43 @@ def render_all(reports, lang, compact=False):
             if todo else t(lang, "actions.none"))
     if total:
         head = total + "\n\n" + head
-    return "\n\n".join([head] + [render_compact(r, lang) for r in reports])
+    games = [render_game(r, lang) if every_task else render_compact(r, lang) for r in reports]
+    return "\n\n".join([head] + games)
 
 
-def send_telegram(token, chat_id, reports, lang):
-    """Send the report; fall back to plain text if Telegram rejects the HTML."""
+def chunks_of(text, limit):
+    """text split between lines into pieces of at most limit characters."""
+    pieces, current = [], ""
+    for line in text.splitlines():
+        line = line[:limit]
+        if current and len(current) + len(line) + 1 > limit:
+            pieces.append(current)
+            current = line
+        else:
+            current = f"{current}\n{line}" if current else line
+    if current.strip():
+        pieces.append(current)
+    return pieces
+
+
+def send_telegram(token, chat_id, reports, lang, every_task=False):
+    """Send the report; fall back to plain text if Telegram rejects the HTML. A message holds
+    4096 characters, so a long report (every task listed) goes as several."""
     title = t(lang, "report.title", date=datetime.datetime.now().strftime("%m-%d"))
-    body = render_all(reports, lang, compact=True)
+    body = render_all(reports, lang, compact=True, every_task=every_task)
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    text = f"<b>{html.escape(title)}</b>\n\n{html.escape(body)}"
-    try:
-        r = requests.post(url, json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=15)
-        if r.ok:
-            return True
-        plain = html.unescape(re.sub(r"</?b>", "", text))
-        return requests.post(url, json={"chat_id": chat_id, "text": plain}, timeout=15).ok
-    except requests.exceptions.RequestException as e:
-        print(f"Telegram failed: {type(e).__name__}")
-        return False
+    sent = True
+    for i, piece in enumerate(chunks_of(body, 3800)):
+        text = (f"<b>{html.escape(title)}</b>\n\n" if i == 0 else "") + html.escape(piece)
+        try:
+            r = requests.post(url, json={"chat_id": chat_id, "text": text, "parse_mode": "HTML"}, timeout=15)
+            if not r.ok:
+                plain = html.unescape(re.sub(r"</?b>", "", text))
+                sent = requests.post(url, json={"chat_id": chat_id, "text": plain}, timeout=15).ok and sent
+        except requests.exceptions.RequestException as e:
+            print(f"Telegram failed: {type(e).__name__}")
+            return False
+    return sent
 
 
 def send_text(cfg, text):
@@ -291,31 +311,22 @@ def card_colour(reports):
     return CARD_OK
 
 
-def discord_cards(reports, lang, limit=4000):
+def discord_cards(reports, lang, limit=4000, every_task=False):
     """The report as Discord embeds (one per message), coloured by card_colour. A card holds
     up to 4096 characters, so a long report is split between lines over several cards."""
     title = t(lang, "report.title", date=datetime.datetime.now().strftime("%m-%d"))
     colour = card_colour(reports)
-    chunks, current = [], ""
-    for line in render_all(reports, lang, compact=True).splitlines():
-        line = line[:limit]
-        if current and len(current) + len(line) + 1 > limit:
-            chunks.append(current)
-            current = line
-        else:
-            current = f"{current}\n{line}" if current else line
-    if current.strip():
-        chunks.append(current)
+    chunks = chunks_of(render_all(reports, lang, compact=True, every_task=every_task), limit)
     cards = [{"description": chunk, "color": colour} for chunk in chunks]
     if cards:
         cards[0]["title"] = title
     return cards
 
 
-def send_discord(webhook_url, reports, lang):
+def send_discord(webhook_url, reports, lang, every_task=False):
     """Send the report to a Discord channel through a webhook, as coloured cards."""
     try:
-        for card in discord_cards(reports, lang):
+        for card in discord_cards(reports, lang, every_task=every_task):
             r = requests.post(webhook_url, json={"embeds": [card]}, timeout=15)
             if not r.ok:
                 print(f"Discord failed: HTTP {r.status_code}")

@@ -172,3 +172,33 @@ class NewTaskTest(unittest.TestCase):
         self.path.write_text("not json", encoding="utf-8")
         self.assertEqual(self.day("zzz", "mail"), {"mail": False})
         self.assertIn("zzz", json.loads(self.path.read_text(encoding="utf-8")))
+
+
+class EveryTaskTest(unittest.TestCase):
+    """General: "List every task in the report on the phone" (2 Dec: "the other 14 done"
+    doesn't tell a new player what was done)."""
+
+    def reports(self):
+        rep = R.GameReport("endfield")
+        for i in range(15):
+            rep.add(f"task{i}", R.OK)
+        rep.add("SeizeDeliveryJobs", R.FAIL, "0/3")
+        return [rep]
+
+    def test_switch(self):
+        short = R.render_all(self.reports(), "en", compact=True)
+        full = R.render_all(self.reports(), "en", compact=True, every_task=True)
+        self.assertIn("The other 15 done", short)
+        self.assertNotIn("The other", full)
+        self.assertEqual(full.count("\n✅") + full.count(": ✅"), 15)
+        self.assertTrue(full.startswith("📋"))          # what needs you still comes first
+
+    def test_long_reports_go_as_several_telegram_messages(self):
+        sent = []
+        reps = self.reports() * 40
+        with mock.patch.object(R.requests, "post",
+                               lambda url, json, timeout: sent.append(json["text"]) or mock.Mock(ok=True)):
+            self.assertTrue(R.send_telegram("T", "1", reps, "en", every_task=True))
+        self.assertGreater(len(sent), 1)
+        self.assertTrue(all(len(text) <= 4096 for text in sent))
+        self.assertTrue(sent[0].startswith("<b>"))

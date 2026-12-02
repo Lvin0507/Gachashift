@@ -19,6 +19,7 @@
     "shutdown": true,
     "check_updates": true,
     "screenshots": true,
+    "report_every_task": false,
     "overlay": true,
     "live_message": true,
     "update_games": false,

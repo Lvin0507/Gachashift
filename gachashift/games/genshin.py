@@ -60,6 +60,10 @@ DOMAIN_TALLY = re.compile(r"当前刷取情况：[\"“]?([^\"”\r\n]+)")
 TALLY_PAIR = re.compile(r"\((\d+)/(\d+)\)")
 # newer BetterGI sums it up in the task's result instead: "领奖 6/6 次"
 DOMAIN_RESULT = re.compile(r"领奖 (\d+)/(\d+) 次")
+# the reward screen didn't offer the resin the domain settings ask for (2 Dec: original resin
+# set for 6 rewards, after condensed resin was crafted first): '...当前可用树脂选项无法满足配置。
+# 你可能设置的刷取次数过多！退出秘境。'
+DOMAIN_TOO_MANY = "当前可用树脂选项无法满足配置"
 # BetterGI only acts while the game is the foreground window; otherwise it logs this every
 # second and, after a while, gives up on the task
 PAUSED = re.compile(r"当前获取焦点的窗口为: ?(.+?)，不是原神，暂停")
@@ -371,6 +375,8 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False, flow=None, groups=(
         if any(end in text for end in DOMAIN_ENDED):
             if target and 0 < target[0] < target[1]:
                 status = R.PARTIAL   # not enough resin for the rewards that were asked for
+                if DOMAIN_TOO_MANY in text:
+                    rep.note("note.bgi_resin_short", done=target[0], wanted=target[1])
             else:
                 status = R.OK if rounds or (target and target[0]) else R.NOTHING
             rep.add("domain", status, detail if status != R.NOTHING else "")

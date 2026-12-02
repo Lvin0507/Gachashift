@@ -141,6 +141,15 @@ class GenshinTest(unittest.TestCase):
                                       "daily_reward": (R.FAIL, "未领取")})
         self.assertIn("tool.bgi_domain", notes(rep))
 
+    def test_resin_the_domain_settings_cant_get(self):
+        # 2 Dec: condensed resin crafted first, then the domain was set for 6 original-resin
+        # rewards; the reward screen had none to offer after the first
+        rep = self.parse("bettergi_2026-12-02_resin.log")
+        self.assertEqual(tasks(rep)["domain"], (R.PARTIAL, "1/6"))
+        self.assertIn(("note.bgi_resin_short", {"done": 1, "wanted": 6}), rep.notes)
+        self.assertEqual(tasks(rep)["commissions"], (R.PARTIAL, "2/4"))
+        self.assertIn("1/6", R.render_game(rep, "en"))
+
     def test_reward_given_means_all_four_were_done(self):
         # 1 Dec 19:12: BetterGI gave up on a letter it had in fact delivered (the check timed
         # out), then Katheryne gave the reward, which she only does for all four

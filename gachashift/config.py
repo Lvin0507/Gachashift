@@ -26,6 +26,7 @@ DEFAULT_CONFIG = {
         "shutdown": True,        # shut the PC down when everything is done
         "check_updates": True,   # ask GitHub for a newer release when the app opens
         "screenshots": True,     # send a screenshot of a game that didn't go well
+        "report_every_task": False,  # the phone report lists every task, not "the other 14 done"
         "overlay": True,         # a small see-through window with the game and log while running
         "live_message": True,    # a quiet Telegram / Discord message edited as each game runs
         "update_games": False,   # check for and run client updates first (updater.py)
