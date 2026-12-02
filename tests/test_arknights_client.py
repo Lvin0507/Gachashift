@@ -20,7 +20,7 @@ class Game:
     def __init__(self, window_at=10, writes=(), size=(1270, 688), running=False, resizable=True):
         self.clock = [0.0]
         self.window_at, self.writes, self.size = window_at, list(writes), size
-        self.running, self.resizable, self.opened = running, resizable, []
+        self.running, self.resizable, self.opened, self.moved = running, resizable, [], []
         self.total = 0
 
     def now(self):
@@ -47,7 +47,8 @@ class Game:
                 mock.patch.object(arknights.system, "pids_of", lambda exe: {1}),
                 mock.patch.object(arknights.system, "written_by", self.written),
                 mock.patch.object(arknights.system, "client_size", lambda hwnd: self.size),
-                mock.patch.object(arknights.system, "set_client_size", set_size)]
+                mock.patch.object(arknights.system, "set_client_size", set_size),
+                mock.patch.object(arknights.system, "keep_uncovered", lambda hwnd: self.moved.append(hwnd) or False)]
 
     def ready(self):
         patches = self.patches()
@@ -113,6 +114,28 @@ class ReadyTest(unittest.TestCase):
                 mock.patch.object(arknights, "process_running", lambda exe: False):
             self.assertIsNone(arknights.ready_client("D:/AK/Arknights.exe", "Arknights.exe",
                                                      clock=game.now, wait=game.wait, log=lambda m: None))
+
+
+class PlaceTest(unittest.TestCase):
+    """Where the window goes (outer size 1296x759 for a 1280x720 inside)."""
+
+    def test_left_of_the_progress_window(self):
+        from gachashift import system
+        # 1920x1080 with a 48 px taskbar at the bottom
+        x, y = system.placed((1296, 759), (0, 0, 1920, 1032))
+        self.assertEqual((x, y), (72, 136))
+        self.assertLessEqual(x + 1296, 1920 - system.OVERLAY_ROOM)
+        self.assertLessEqual(y + 759, 1032)                       # clear of the taskbar
+
+    def test_small_screen_centres_it(self):
+        from gachashift import system
+        self.assertEqual(system.placed((1296, 759), (0, 0, 1536, 824)), (120, 32))
+        # bigger than the screen: the top left corner stays on it
+        self.assertEqual(system.placed((1296, 759), (0, 0, 1280, 680)), (0, 0))
+
+    def test_second_screen(self):
+        from gachashift import system
+        self.assertEqual(system.placed((1296, 759), (1920, 0, 4480, 1400)), (1920 + 392, 320))
 
 
 class PathTest(unittest.TestCase):

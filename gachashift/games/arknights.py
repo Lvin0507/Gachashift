@@ -7,7 +7,9 @@ downloaded at the title screen made every task fail (3 Dec). An update shows as 
 writing to the disk; once that has been quiet for a while, the game is at its title screen.
 MAA then finds the game already open and uses it (opening it again brings no second window).
 MAA also needs a 16:9 window of at least 1280x720; on 3 Dec, after an update, the game's
-window came up with a 1270x688 inside, so the window is set to 1280x720 when it isn't 16:9."""
+window came up with a 1270x688 inside, so the window is set to 1280x720 when it isn't 16:9.
+It is put where nothing covers it: MAA clicks with the real mouse, so a part under the
+taskbar can't be clicked (3 Dec, once resized)."""
 
 import os
 import re
@@ -115,6 +117,9 @@ def ready_client(path, exe, clock=time.time, wait=pause, log=print):
             new = system.set_client_size(hwnd, *MAA_SIZE)
             info["resized"] = (size, new)
             log(f"[{ts()}] {exe}'s window was {size[0]}x{size[1]}, not 16:9: set to {new[0]}x{new[1]}")
+        elif system.keep_uncovered(hwnd):
+            # MAA clicks with the real mouse: a click under the taskbar would land on it
+            log(f"[{ts()}] moved {exe}'s window out from under the taskbar")
     except Exception as e:   # a window that won't be measured or moved: MAA says so itself
         log(f"[{ts()}] could not check {exe}'s window: {type(e).__name__}: {e}")
     return info

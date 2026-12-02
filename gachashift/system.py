@@ -396,24 +396,71 @@ def client_size(hwnd):
     return rect.right, rect.bottom
 
 
+# Room kept free at the right of the screen for the progress window (overlay.py: 440 wide)
+OVERLAY_ROOM = 480
+
+
+class _MonitorInfo(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
+                ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
+
+
+def work_area(hwnd):
+    """(left, top, right, bottom) of the screen the window is on, without the taskbar."""
+    user32 = _user32()
+    user32.MonitorFromWindow.restype = wintypes.HANDLE
+    monitor = user32.MonitorFromWindow(hwnd, 2)   # MONITOR_DEFAULTTONEAREST
+    info = _MonitorInfo()
+    info.cbSize = ctypes.sizeof(_MonitorInfo)
+    if not user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+        return 0, 0, user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
+    work = info.rcWork
+    return work.left, work.top, work.right, work.bottom
+
+
+def placed(size, work, keep_right=OVERLAY_ROOM):
+    """Where a window of this outer size goes: in the middle of the usable screen, left of
+    the progress window when there is room, never under the taskbar."""
+    width, height = size
+    left, top, right, bottom = work
+    if right - left - keep_right >= width:
+        right -= keep_right
+    return left + max(0, (right - left - width) // 2), top + max(0, (bottom - top - height) // 2)
+
+
 def set_client_size(hwnd, width, height):
     """Resize a window so its inside is width x height (the border and title bar come on top),
-    keeping it on the screen. Returns the size it then has."""
+    and put it where nothing covers it (see placed). Returns the size it then has."""
     make_dpi_aware()
     user32 = _user32()
     style = user32.GetWindowLongW(hwnd, -16)      # GWL_STYLE
     ex_style = user32.GetWindowLongW(hwnd, -20)   # GWL_EXSTYLE
     rect = wintypes.RECT(0, 0, width, height)
     user32.AdjustWindowRectEx(ctypes.byref(rect), style, False, ex_style)
-    outer_w, outer_h = rect.right - rect.left, rect.bottom - rect.top
-    where = wintypes.RECT()
-    user32.GetWindowRect(hwnd, ctypes.byref(where))
-    screen_w, screen_h = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
-    x = max(0, min(where.left, screen_w - outer_w))
-    y = max(0, min(where.top, screen_h - outer_h))
+    outer = (rect.right - rect.left, rect.bottom - rect.top)
+    x, y = placed(outer, work_area(hwnd))
     # SWP_NOZORDER | SWP_NOACTIVATE
-    user32.SetWindowPos(hwnd, None, x, y, outer_w, outer_h, 0x0004 | 0x0010)
+    user32.SetWindowPos(hwnd, None, x, y, outer[0], outer[1], 0x0004 | 0x0010)
     return client_size(hwnd)
+
+
+def window_rect(hwnd):
+    where = wintypes.RECT()
+    _user32().GetWindowRect(hwnd, ctypes.byref(where))
+    return where.left, where.top, where.right, where.bottom
+
+
+def keep_uncovered(hwnd):
+    """Move a window that is partly under the taskbar or off the screen (its size kept).
+    True when it was moved."""
+    left, top, right, bottom = window_rect(hwnd)
+    work = work_area(hwnd)
+    if left >= work[0] and top >= work[1] and right <= work[2] and bottom <= work[3]:
+        return False
+    x, y = placed((right - left, bottom - top), work)
+    # SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
+    _user32().SetWindowPos(hwnd, None, x, y, 0, 0, 0x0001 | 0x0004 | 0x0010)
+    return True
 
 
 def written_by(pids):
