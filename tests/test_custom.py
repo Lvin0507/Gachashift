@@ -36,7 +36,7 @@ class ListTest(unittest.TestCase):
     def test_order_and_removal(self):
         gid = C.add_custom(self.cfg)
         move(self.cfg, gid, -1)
-        self.assertEqual(self.cfg["order"][-2:], [gid, "genshin"])
+        self.assertEqual(self.cfg["order"][-2:], [gid, "starrail"])
         self.cfg["appearance"]["game_images"][gid] = "x.png"
         C.remove_custom(self.cfg, gid)
         self.assertNotIn(gid, self.cfg["games"])

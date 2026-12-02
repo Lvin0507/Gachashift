@@ -60,6 +60,11 @@ DEFAULT_CONFIG = {
                 "client": "official",      # official / steam
                 "od_dir": "", "game_path": "", "steam_appid": "4162040",
                 "launcher_exe": "HYP.exe", "start_button": [0.85, 0.86]},
+        "starrail": {"enabled": False, "days": ALL_DAYS, "wait_for_reset": True,
+                     "server": "asia",         # asia / america / europe
+                     "m7_path": "",            # March7th Assistant.exe
+                     "game_path": "",          # StarRail.exe (March7th Assistant starts it)
+                     "time_limit": 240},       # minutes before the run is ended
         "genshin": {"enabled": False, "days": ALL_DAYS, "wait_for_reset": True,
                     "server": "asia",          # asia / america / europe
                     "bgi_path": "", "onedragon_config": "默认配置", "game_path": ""},

@@ -145,6 +145,24 @@
       ],
       "retry": true
     },
+    "starrail": {
+      "enabled": false,
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "wait_for_reset": true,
+      "server": "asia",
+      "m7_path": "",
+      "game_path": "",
+      "time_limit": 240,
+      "retry": true
+    },
     "genshin": {
       "enabled": false,
       "days": [

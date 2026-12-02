@@ -14,7 +14,7 @@
 
 </div>
 
-Gachashift 本身不玩游戏。每天早上，它按顺序打开你已经在用的自动化工具（MaaEnd、MAA、ok-ww、BAAS、OneDragon、BetterGI，或你自己加入的任何程序），等它们跑完、帮它们收尾，在它们卡住的地方帮一把，最后把一份简短的战报发到你的手机。
+Gachashift 本身不玩游戏。每天早上，它按顺序打开你已经在用的自动化工具（MaaEnd、MAA、ok-ww、BAAS、OneDragon、三月七小助手、BetterGI，或你自己加入的任何程序），等它们跑完、帮它们收尾，在它们卡住的地方帮一把，最后把一份简短的战报发到你的手机。
 
 <p align="center"><img src="docs/images/home.png" width="720" alt="Gachashift 首页"></p>
 
@@ -43,6 +43,7 @@ Gachashift 本身不玩游戏。每天早上，它按顺序打开你已经在用
 | 鸣潮（官方或 Steam） | [ok-ww](https://github.com/ok-oldking/ok-wuthering-waves) | 每周乐园，默认每周一 |
 | 蔚蓝档案（日服 PC 客户端） | [BAAS](https://github.com/pur1fying/blue_archive_auto_script) | 咖啡厅、课程表、竞技场、扫荡、制造、领取奖励 |
 | 绝区零（官方或 Steam） | [OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) | 兑换码、签到、邮件、录像店、咖啡店、领取奖励 |
+| 崩坏：星穹铁道 | [三月七小助手](https://github.com/moesnow/March7thAssistant) | 你在它里面设好的完整运行：清体力、差分宇宙、混沌回忆等、每日实训、领奖 |
 | 原神 | [BetterGI](https://github.com/babalae/better-genshin-impact) | 邮件、每日委托、委托奖励、探索派遣、秘境（树脂） |
 | 其他 | 任何程序或脚本 | 首页的 **＋ 加入其他程序**：Gachashift 启动它，等它关闭、log 出现某一行或到了设定时间，再报告成功或失败 |
 
@@ -105,6 +106,7 @@ Gachashift 只负责调度这些工具并读取它们的日志，所有实际的
 - [ok-wuthering-waves](https://github.com/ok-oldking/ok-wuthering-waves)：鸣潮
 - [BAAS](https://github.com/pur1fying/blue_archive_auto_script)：蔚蓝档案
 - [ZenlessZoneZero-OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon)：绝区零
+- [March7thAssistant](https://github.com/moesnow/March7thAssistant)：崩坏：星穹铁道
 - [BetterGI](https://github.com/babalae/better-genshin-impact)：原神
 
 本仓库不包含也不散布它们的任何代码。每个项目都有自己的授权，使用前请自行确认。

@@ -257,6 +257,20 @@ def onedragon_update(game_cfg):
     save_text(path, new)
 
 
+def m7_update(game_cfg):
+    """check_update back to true in March7th Assistant's config.yaml, the file kept as it is
+    otherwise."""
+    path = C.m7_config_path(game_cfg)
+    if not os.path.isfile(path):
+        raise FixError("fix.no_file")
+    with open(path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    new, count = C.M7_NO_UPDATE.subn(r"\g<1>true", text)
+    if not count:
+        raise FixError("fix.choose_in_tool")
+    save_text(path, new)
+
+
 def bgi_game_path(game_cfg):
     path = need_game_path(game_cfg)
     config = (C.bgi_paths(game_cfg) or ("",))[0]
@@ -307,6 +321,7 @@ FIXES = {
     ("bluearchive", "tool.baas_no_update"): baas_update,
     ("zzz", "tool.od_instance"): onedragon_instance,
     ("zzz", "tool.od_no_update"): onedragon_update,
+    ("starrail", "tool.m7_no_update"): m7_update,
     ("genshin", "tool.bgi_game_path"): bgi_game_path,
     ("genshin", "tool.bgi_finish"): bgi_finish,
     ("genshin", "tool.power"): bgi_finish,
@@ -327,7 +342,8 @@ def tool_running(gid, game_cfg):
     if gid == "genshin":
         return process_running("BetterGI.exe")
     folder = {"wuthering": os.path.dirname(game_cfg.get("okww_path") or ""),
-              "bluearchive": game_cfg.get("baas_dir"), "zzz": game_cfg.get("od_dir")}.get(gid)
+              "bluearchive": game_cfg.get("baas_dir"), "zzz": game_cfg.get("od_dir"),
+              "starrail": os.path.dirname(game_cfg.get("m7_path") or "")}.get(gid)
     return bool(folder) and bool(processes_in(folder))
 
 

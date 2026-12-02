@@ -2,7 +2,7 @@
 
 第一次用 Gachashift，照这一页做就好，大约 20 分钟。遇到问题先看 [常见问题](faq.md)，挂机前请看一下 [注意事项](notes.md)。
 
-Gachashift 本身不玩游戏。它在每天早上按顺序打开你已经在用的自动化工具（MaaEnd、MAA、ok-ww、BAAS、OneDragon、BetterGI），等它们跑完、收好尾，再把战报发到你的手机。所以 **工具自己能跑，Gachashift 才能跑**。
+Gachashift 本身不玩游戏。它在每天早上按顺序打开你已经在用的自动化工具（MaaEnd、MAA、ok-ww、BAAS、OneDragon、三月七小助手、BetterGI），等它们跑完、收好尾，再把战报发到你的手机。所以 **工具自己能跑，Gachashift 才能跑**。
 
 ## 1. 先让工具自己跑通
 
@@ -15,6 +15,7 @@ Gachashift 本身不玩游戏。它在每天早上按顺序打开你已经在用
 | 鸣潮 | ok-ww | [ok-ww](https://github.com/ok-oldking/ok-wuthering-waves) |
 | 蔚蓝档案（日服 PC） | BAAS | [BAAS](https://github.com/pur1fying/blue_archive_auto_script) |
 | 绝区零 | OneDragon | [OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) |
+| 崩坏：星穹铁道 | 三月七小助手 | [三月七小助手](https://github.com/moesnow/March7thAssistant) |
 | 原神 | BetterGI | [快速上手](https://www.bettergi.com/quickstart.html) |
 
 Gachashift 还需要每个工具的几项设置是对的，例如「完成后退出」「保留自动更新」。不用现在背下来：之后 App 首页会自动检查，不对的地方大多有 **帮我改** 按钮。想先看清单的话在 [详细说明 → 工具需要的设置](guide.md#工具需要的设置)。

@@ -19,6 +19,7 @@ TARGETS = {
     "bluearchive": [("baas_exe", re.compile(r"^BlueArchiveAutoScript.*\.exe$", re.I)),
                     ("launcher_path", "BlueArchive_JP_Gamelauncher.exe")],
     "zzz": [("od_dir", "OneDragon-Launcher.exe")],
+    "starrail": [("m7_path", "March7th Assistant.exe")],
     "genshin": [("bgi_path", "BetterGI.exe")],
 }
 # Each game's own exe, kept as game_path (the tools' settings can be fixed to point at it)
@@ -28,6 +29,7 @@ GAMES = {
     "wuthering": "Client-Win64-Shipping.exe",
     "bluearchive": "BlueArchive.exe",
     "zzz": "ZenlessZoneZero.exe",
+    "starrail": "StarRail.exe",
     "genshin": re.compile(r"^(GenshinImpact|YuanShen)\.exe$", re.I),
 }
 for _gid, _target in GAMES.items():

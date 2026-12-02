@@ -4,13 +4,14 @@ from .bluearchive import BlueArchive
 from .custom import custom_class, custom_ids, names as custom_names
 from .endfield import Endfield
 from .genshin import Genshin
+from .starrail import StarRail
 from .wuthering import WutheringWaves
 from .zzz import ZenlessZoneZero
 
 # The default order. Blue Archive, ZZZ and Genshin go last: they may wait for their server's
 # daily reset. Genshin is the slowest and least predictable, so a timeout there can't hold up
 # the rest. The player can change the order on Home; ordered() applies it.
-GAMES = [Endfield, Arknights, WutheringWaves, BlueArchive, ZenlessZoneZero, Genshin]
+GAMES = [Endfield, Arknights, WutheringWaves, BlueArchive, ZenlessZoneZero, Genshin, StarRail]
 GAMES_BY_ID = {g.id: g for g in GAMES}
 
 

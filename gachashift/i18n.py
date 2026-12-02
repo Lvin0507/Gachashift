@@ -266,6 +266,7 @@ GAME_NAMES = {
     "wuthering": {"en": "🌊 Wuthering Waves", "zh": "🌊 鸣潮"},
     "bluearchive": {"en": "📘 Blue Archive", "zh": "📘 蔚蓝档案"},
     "zzz": {"en": "⚡ Zenless Zone Zero", "zh": "⚡ 绝区零"},
+    "starrail": {"en": "🚂 Honkai: Star Rail", "zh": "🚂 崩坏：星穹铁道"},
     "genshin": {"en": "✨ Genshin Impact", "zh": "✨ 原神"},
     "system": {"en": "🖥️ PC", "zh": "🖥️ 电脑"},
 }
@@ -316,6 +317,28 @@ LABELS = {
         "丽都周纪 (领奖励)": {"en": "Weekly rewards"},
         "体力刷本": {"en": "Stamina farming"},
         "一条龙": {"en": "One-dragon run", "zh": "一条龙"},
+    },
+    "starrail": {
+        "main": {"en": "Full run", "zh": "完整运行"},
+        "redemption": {"en": "Redeem codes", "zh": "兑换码"},
+        "relic_cleanup": {"en": "Weekly relic clean-up", "zh": "每周遗器清理"},
+        "build_target": {"en": "Build targets", "zh": "培养目标"},
+        "activity": {"en": "Events", "zh": "活动"},
+        "echo": {"en": "Echo of War", "zh": "历战余响"},
+        "power": {"en": "Trailblaze Power", "zh": "清体力"},
+        "resin": {"en": "Self-Modeling Resin", "zh": "合成自塑尘脂"},
+        "ember": {"en": "Embers exchange", "zh": "余烬兑换"},
+        "weekly_currencywars": {"en": "Currency Wars points", "zh": "货币战争积分奖励"},
+        "weekly_divergent": {"en": "Divergent Universe points", "zh": "差分宇宙积分奖励"},
+        "fight": {"en": "Overworld farming", "zh": "锄大地"},
+        "divergent_count": {"en": "Divergent Universe runs", "zh": "差分宇宙固定次数"},
+        "universe": {"en": "Simulated Universe", "zh": "模拟宇宙"},
+        "forgottenhall": {"en": "Memory of Chaos", "zh": "混沌回忆"},
+        "purefiction": {"en": "Pure Fiction", "zh": "虚构叙事"},
+        "apocalyptic": {"en": "Apocalyptic Shadow", "zh": "末日幻影"},
+        "lc3": {"en": "3★ Light Cone superimposing", "zh": "三星光锥叠加"},
+        "reward": {"en": "Rewards", "zh": "日常领奖"},
+        "daily": {"en": "Daily Training", "zh": "每日实训"},
     },
     "genshin": {
         "mail": {"en": "Mail", "zh": "邮件"},
@@ -1185,4 +1208,33 @@ REPORT_STRINGS = {
 }
 
 for _lang, _table in REPORT_STRINGS.items():
+    STRINGS[_lang].update(_table)
+
+# ---------- Honkai: Star Rail (March7th Assistant) ----------
+STARRAIL_STRINGS = {
+    "en": {
+        "note.m7_first_run": "⚠️ March7th Assistant wants its first-use confirmation: open it once by hand and accept it",
+        "note.m7_busy": "⚠️ March7th Assistant was already running another task, so it didn't start this one",
+        "hint.m7_path": "check the March7th Assistant path on the Games page",
+        "f.m7_path": "March7th Assistant.exe",
+        "h.m7_path": "In March7th Assistant's folder (not March7th Launcher.exe). It starts the game itself and runs the full run you set up in it.",
+        "f.time_limit": "Longest it may run (minutes)",
+        "h.time_limit": "After this long it is closed, so the games after it still run. The weekly Currency Wars and Divergent Universe make some mornings much longer than others. Gachashift also ends it if nothing has moved for 15 minutes.",
+        "tool.m7_no_update": "March7th Assistant's update check is off (check_update), so nobody hears when a new version is out. The morning run only checks; it never installs one. Turn the check back on.",
+        "note.m7_new_version": "🆕 March7th Assistant {new} is out (this is {old}): open March7th Launcher once to update, the morning run doesn't install updates",
+    },
+    "zh": {
+        "note.m7_first_run": "⚠️ 三月七需要先确认首次使用：请手动打开一次并按确认",
+        "note.m7_busy": "⚠️ 三月七已经在跑别的任务，所以这次没有开始",
+        "hint.m7_path": "请检查游戏页的 March7th Assistant 路径",
+        "f.m7_path": "March7th Assistant.exe",
+        "h.m7_path": "在三月七的文件夹里（不是 March7th Launcher.exe）。它会自己开游戏，跑你在三月七里设好的完整运行。",
+        "f.time_limit": "最长运行时间（分钟）",
+        "h.time_limit": "超过这个时间就关掉，后面的游戏才跑得到。每周的货币战争和差分宇宙会让某些早上比平常久很多。画面和日志 15 分钟都没动时，Gachashift 也会提早结束它。",
+        "tool.m7_no_update": "三月七关掉了检查更新（check_update），出了新版本也不会知道。早上的运行只会检查，不会安装。请重新打开检查更新。",
+        "note.m7_new_version": "🆕 三月七出了新版本 {new}（现在是 {old}）：请打开一次 March7th Launcher 更新，早上的运行不会自己装",
+    },
+}
+
+for _lang, _table in STARRAIL_STRINGS.items():
     STRINGS[_lang].update(_table)

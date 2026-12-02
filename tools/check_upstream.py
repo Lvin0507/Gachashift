@@ -210,6 +210,26 @@ WATCH = [
         ],
     },
     {
+        "repo": "moesnow/March7thAssistant",
+        "game": "Honkai: Star Rail",
+        "used_in": "gachashift/games/starrail.py",
+        "paths": ["utils", "tasks", "module/overview"],
+        "strings": [
+            '"--non-interactive"', '"--after-finish"',          # how the run is started
+            "EXIT_FIRST_RUN_REQUIRED = 3", "EXIT_BUSY = 4", "EXIT_STOPPED = 6",
+            'f"{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"',   # run ids sort by time
+            '"plan": [],',
+            'state = "failed" if result is False else "skipped" if skip else "success"',
+            '"weekly_divergent"', '"forgottenhall"', '"purefiction"', '"apocalyptic"',
+            'log.info(f"已结算 {waves} 次")',
+            "每日实训活跃度 {activity}/{maximum}",
+            'log.info(f"差分宇宙积分：{score_parts[0]} / {max_score}")',
+            'log.error(f"第{level}层挑战失败")',
+            'log.info(f"发现新版本：{cfg.version}  ——→  {info.version}")',
+            "if not cfg.check_update:",
+        ],
+    },
+    {
         "repo": "babalae/bettergi-scripts-list",
         "game": "Genshin Impact",
         "used_in": "gachashift/games/genshin.py",

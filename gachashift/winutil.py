@@ -19,9 +19,9 @@ from .i18n import game_name
 
 SHORT_NAMES = {
     "en": {"endfield": "Endfield", "arknights": "Arknights", "wuthering": "Wuthering Waves",
-           "bluearchive": "Blue Archive", "zzz": "ZZZ", "genshin": "Genshin"},
+           "bluearchive": "Blue Archive", "zzz": "ZZZ", "starrail": "Star Rail", "genshin": "Genshin"},
     "zh": {"endfield": "终末地", "arknights": "明日方舟", "wuthering": "鸣潮",
-           "bluearchive": "蔚蓝档案", "zzz": "绝区零", "genshin": "原神"},
+           "bluearchive": "蔚蓝档案", "zzz": "绝区零", "starrail": "星铁", "genshin": "原神"},
 }
 # Settings that only matter for the Steam client (ZZZ and Wuthering Waves)
 STEAM_ONLY = {"steam_appid", "launcher_exe", "start_button"}
@@ -35,6 +35,7 @@ TOOLS = {
     "wuthering": ("ok-ww", "https://github.com/ok-oldking/ok-wuthering-waves"),
     "bluearchive": ("BAAS", "https://github.com/pur1fying/blue_archive_auto_script"),
     "zzz": ("OneDragon", "https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon"),
+    "starrail": ("March7th Assistant", "https://github.com/moesnow/March7thAssistant"),
     "genshin": ("BetterGI", "https://github.com/babalae/better-genshin-impact"),
 }
 
@@ -54,6 +55,8 @@ FIELDS = {
     "zzz": [("client", "choice", ["official", "steam"]), ("server", "choice", ["asia", "america", "europe"]),
             ("od_dir", "dir", None), ("game_path", "exe", None), ("steam_appid", "text", None), ("launcher_exe", "text", None),
             ("start_button", "point", None), ("wait_for_reset", "bool", None)],
+    "starrail": [("server", "choice", ["asia", "america", "europe"]), ("m7_path", "exe", None),
+                 ("game_path", "exe", None), ("time_limit", "number", None), ("wait_for_reset", "bool", None)],
     "genshin": [("server", "choice", ["asia", "america", "europe"]), ("bgi_path", "exe", None), ("game_path", "exe", None),
                 ("onedragon_config", "bgi_config", None), ("wait_for_reset", "bool", None)],
 }

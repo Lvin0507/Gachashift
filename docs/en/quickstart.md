@@ -2,7 +2,7 @@
 
 Using Gachashift for the first time? Follow this page; it takes about 20 minutes. If something goes wrong, check the [FAQ](faq.md), and read [Things to know](notes.md) before leaving it to run overnight.
 
-Gachashift doesn't play the games itself. Each morning it opens the automation tools you already use (MaaEnd, MAA, ok-ww, BAAS, OneDragon, BetterGI) one after another, waits for them, cleans up after them and sends the report to your phone. So **Gachashift can only run what the tool can run on its own**.
+Gachashift doesn't play the games itself. Each morning it opens the automation tools you already use (MaaEnd, MAA, ok-ww, BAAS, OneDragon, March7th Assistant, BetterGI) one after another, waits for them, cleans up after them and sends the report to your phone. So **Gachashift can only run what the tool can run on its own**.
 
 ## 1. Get each tool working on its own
 
@@ -15,6 +15,7 @@ For each game you play, install its tool, set it up with the tool's own guide, a
 | Wuthering Waves | ok-ww | [ok-ww](https://github.com/ok-oldking/ok-wuthering-waves) |
 | Blue Archive (JP PC) | BAAS | [BAAS](https://github.com/pur1fying/blue_archive_auto_script) |
 | Zenless Zone Zero | OneDragon | [OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) |
+| Honkai: Star Rail | March7th Assistant | [March7th Assistant](https://github.com/moesnow/March7thAssistant) |
 | Genshin Impact | BetterGI | [Quick start](https://www.bettergi.com/quickstart.html) |
 
 Gachashift also relies on a few of each tool's settings, such as "exit when done" and keeping its own updates on. No need to learn them now: Home checks them later, and most come with a **Fix it** button. The full list is in [Guide → Tool settings](guide.md#tool-settings).

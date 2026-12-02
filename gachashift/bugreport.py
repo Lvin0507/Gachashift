@@ -7,6 +7,7 @@ a summary of the PC and the paths. Tokens, webhooks, game UIDs, the Windows user
 account SIDs and e-mail addresses are removed from every text file."""
 
 import datetime
+import glob
 import json
 import os
 import platform
@@ -83,6 +84,12 @@ def tool_logs(cfg, today=None):
             found.append((f"tools/{gid}-ok-script.log", g["log_path"]))
         elif gid == "zzz" and g.get("od_dir"):
             found.append((f"tools/{gid}-log.txt", os.path.join(g["od_dir"], ".log", "log.txt")))
+        elif gid == "starrail" and g.get("m7_path"):
+            from .games import starrail
+            logs = sorted(glob.glob(os.path.join(starrail.data_dir(g["m7_path"]), "logs", "*.log")))
+            runs = sorted(glob.glob(os.path.join(starrail.runs_dir(g["m7_path"]), "*.json")))
+            for path in logs[-1:] + runs[-1:]:
+                found.append((f"tools/starrail-{os.path.basename(path)}", path))
         elif g.get("custom") and g.get("log"):
             from .games.custom import LogSource
             logs = sorted(LogSource(g["log"]).files(), key=lambda f: os.path.getmtime(f)

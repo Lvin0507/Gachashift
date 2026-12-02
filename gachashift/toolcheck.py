@@ -309,6 +309,40 @@ def check_onedragon(text):
     return ["tool.od_instance"]
 
 
+# --- Honkai: Star Rail (March7th Assistant) -----------------------------------------------
+
+def m7_config_path(cfg):
+    """config.yaml: under userdata/ in newer versions, next to the exe in older ones."""
+    folder = os.path.dirname(cfg.get("m7_path") or "")
+    if not folder:
+        return ""
+    return first([os.path.join(folder, "userdata", "config.yaml"), os.path.join(folder, "config.yaml")]) or ""
+
+
+def m7_config(cfg):
+    path = m7_config_path(cfg)
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+# "check_update: false" (YAML, read line by line: the file is kept as March7th Assistant
+# wrote it, comments included). Its full run only checks for a new version and says so in
+# its log; installing one is March7th Launcher's job. (auto_update in the file is not used.)
+M7_NO_UPDATE = re.compile(r"^(check_update:[ \t]*)false\b", re.M | re.I)
+
+
+def check_m7(text):
+    """The run itself needs nothing set in March7th Assistant: Gachashift tells it not to
+    wait for Enter and only to close the game when done. Its update check should stay on,
+    so the report can say when a new version is out: the game changes often."""
+    if not text:
+        return []
+    return ["tool.m7_no_update"] if M7_NO_UPDATE.search(text) else []
+
+
 # --- Genshin (BetterGI) -------------------------------------------------------------------
 
 def bgi_paths(cfg):
@@ -422,6 +456,8 @@ def check_game(gid, cfg):
             if not onedragon_updates_itself(cfg):
                 problems.append("tool.od_no_update")
             return problems
+        if gid == "starrail":
+            return check_m7(m7_config(cfg))
         if gid == "genshin":
             return check_bgi(bgi_files(cfg))
     except Exception as e:  # a check must never stop the app or a run

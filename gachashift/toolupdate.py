@@ -22,7 +22,8 @@ from .system import processes_in, ts
 RESTART_GRACE = 90      # seconds a tool may be gone while it restarts itself after an update
 UPDATER_WAIT = 180      # at most this long for an updater still copying files at cleanup
 TOOL_NAMES = {"endfield": "MaaEnd", "arknights": "MAA", "wuthering": "ok-ww",
-              "bluearchive": "BAAS", "zzz": "OneDragon", "genshin": "BetterGI"}
+              "bluearchive": "BAAS", "zzz": "OneDragon", "starrail": "March7th Assistant",
+              "genshin": "BetterGI"}
 # Versions some tools carry when their build didn't set one: not worth showing
 PLACEHOLDERS = {"", "0.0.0", "0.0.1", "1.0.0", "1.0.0.0", "0.0.0.0", "v0.0.0", "dev"}
 

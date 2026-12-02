@@ -99,6 +99,10 @@ Look at the redo lines and the screenshot in the report first. Some failures, li
 
 Some commissions have no BetterGI script yet, or a fight was lost. The reward can still be claimed with Adventurer Rank points (the `使用历练点完成每日委托` script), or from Katheryne yourself. Turn on both updating subscribed scripts automatically and updating them before a command-line run in BetterGI's script settings, so the commission scripts are current every morning.
 
+### Star Rail: Divergent Universe or Memory of Chaos failed
+
+March7th Assistant fights with the team you set, and a difficulty or floor it can't clear fails every morning. Lower the Divergent Universe difficulty in March7th Assistant until it clears. For Memory of Chaos, Pure Fiction and Apocalyptic Shadow, set a team for each in March7th Assistant ("配置队伍失败" in the report means none was set), or, if you'd rather play them yourself after each update, turn them off there. A fight it loses can leave it standing still; Gachashift ends it after 15 minutes without movement, so the rest of the morning isn't held up.
+
 ## Other
 
 ### Is my account safe?

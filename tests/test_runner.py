@@ -129,18 +129,20 @@ class OrderTest(unittest.TestCase):
         return [g.id for g in ordered(cfg)]
 
     def test_default(self):
-        self.assertEqual(self.ids({}), ["endfield", "arknights", "wuthering", "bluearchive", "zzz", "genshin"])
+        self.assertEqual(self.ids({}), ["endfield", "arknights", "wuthering", "bluearchive", "zzz", "genshin",
+                                         "starrail"])
 
     def test_saved_order_with_a_game_it_does_not_know_yet(self):
-        # an order saved before Genshin existed: Genshin follows at the end
+        # an order saved before Genshin and Star Rail existed: they follow at the end
         cfg = {"order": ["zzz", "endfield", "nosuchgame", "zzz", "arknights", "wuthering", "bluearchive"]}
-        self.assertEqual(self.ids(cfg), ["zzz", "endfield", "arknights", "wuthering", "bluearchive", "genshin"])
+        self.assertEqual(self.ids(cfg), ["zzz", "endfield", "arknights", "wuthering", "bluearchive", "genshin",
+                                         "starrail"])
 
     def test_move(self):
         from gachashift.games import move
         cfg = {}
         move(cfg, "genshin", -1)
-        self.assertEqual(self.ids(cfg)[-2:], ["genshin", "zzz"])
+        self.assertEqual(self.ids(cfg)[-3:], ["genshin", "zzz", "starrail"])
         move(cfg, "endfield", -1)  # already first: stays
         self.assertEqual(self.ids(cfg)[0], "endfield")
 
@@ -166,4 +168,4 @@ class OrderTest(unittest.TestCase):
                 mock.patch("gachashift.games.GAMES", list(fakes.values())):
             runner.run_games(cfg, None, "en", {"mute": False}, lambda m: None)
         self.assertEqual(ran[:2], ["genshin", "zzz"])
-        self.assertEqual(len(ran), 6)
+        self.assertEqual(len(ran), 7)

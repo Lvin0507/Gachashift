@@ -14,7 +14,7 @@
 
 </div>
 
-Gachashift doesn't play the games itself. Each morning it opens the automation tools you already use (MaaEnd, MAA, ok-ww, BAAS, OneDragon, BetterGI, or any other program you add) one after another, waits for them, cleans up after them, steps in where they get stuck, and sends one short report to your phone.
+Gachashift doesn't play the games itself. Each morning it opens the automation tools you already use (MaaEnd, MAA, ok-ww, BAAS, OneDragon, March7th Assistant, BetterGI, or any other program you add) one after another, waits for them, cleans up after them, steps in where they get stuck, and sends one short report to your phone.
 
 <p align="center"><img src="docs/images/home.png" width="720" alt="Gachashift's Home page"></p>
 
@@ -43,6 +43,7 @@ You also need the automation tool for each game you play, set up and working on 
 | Wuthering Waves (official or Steam) | [ok-ww](https://github.com/ok-oldking/ok-wuthering-waves) | Weekly garden task, Mondays by default |
 | Blue Archive (JP PC client) | [BAAS](https://github.com/pur1fying/blue_archive_auto_script) | Cafe, lessons, arena, sweeps, crafting, rewards |
 | Zenless Zone Zero (official or Steam) | [OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) | Redeem codes, check-in, mail, video store, coffee, rewards |
+| Honkai: Star Rail | [March7th Assistant](https://github.com/moesnow/March7thAssistant) | The full run you set up in it: Trailblaze Power, Divergent Universe, Memory of Chaos and the rest, daily training, rewards |
 | Genshin Impact | [BetterGI](https://github.com/babalae/better-genshin-impact) | Mail, daily commissions, commission reward, expeditions, domains (resin) |
 | Anything else | Any program or script | **＋ Add another program** on Home: Gachashift starts it, waits until it closes, a line shows up in its log, or a set time passes, and reports done or failed |
 
@@ -105,6 +106,7 @@ Gachashift only orchestrates these tools and reads their logs — all the actual
 - [ok-wuthering-waves](https://github.com/ok-oldking/ok-wuthering-waves) — Wuthering Waves
 - [BAAS](https://github.com/pur1fying/blue_archive_auto_script) — Blue Archive
 - [ZenlessZoneZero-OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) — Zenless Zone Zero
+- [March7th Assistant](https://github.com/moesnow/March7thAssistant) — Honkai: Star Rail
 - [BetterGI](https://github.com/babalae/better-genshin-impact) — Genshin Impact
 
 This repo doesn't include or redistribute any of their code. Each project has its own license; please check them before use.
