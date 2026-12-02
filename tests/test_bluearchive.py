@@ -24,7 +24,7 @@ RUNNING = [P("BlueArchiveAutoScript.exe"), P("pythonw.exe")]
 
 class Runs:
     def play(self, sightings, frozen_from=None, events=None, tap_unfreezes=False, stop_at=None,
-             notice=None, notice_stays=False, popup="close"):
+             notice=None, notice_stays=False, popup="close", can_skip=True):
         """sightings: what is running in the BAAS folder at each look; the last one stays.
         frozen_from: seconds after the start from which nothing on the screen moves.
         events: seconds since the start -> event.json contents; None means no event.json.
@@ -33,12 +33,23 @@ class Runs:
         notice: (from, to) seconds after the start during which the game shows a notice
         BAAS doesn't know; while it shows, nothing else moves. Tapping its × closes it,
         unless notice_stays. popup: "close" (a pop-up with a ×, found once the screen has been
-        still) or "reward" (the 報酬獲得！ screen, checked on every look)."""
+        still) or "reward" (the 報酬獲得！ screen, checked on every look). can_skip: whether
+        turning a daily off in event.json works (self.skipped: the dailies turned off, with
+        the time; self.restored: how often they were turned back on)."""
         clock = [1000.0]
         looks = iter(sightings)
         last = [sightings[-1]]
         frame = [0]
         self.taps, self.starts, self.closed = [], [], []
+        self.skipped, self.restored = [], 0
+
+        def skip_daily(found, name):
+            if can_skip:
+                self.skipped.append((name, elapsed()))
+            return can_skip
+
+        def restore_skipped():
+            self.restored += 1
 
         def notice_up():
             return (notice is not None and notice[0] <= elapsed() < notice[1]
@@ -85,7 +96,8 @@ class Runs:
                                  set_windowed=lambda: None, processes_in=processes_in, pause=pause,
                                  kill=lambda names: None, kill_processes=lambda procs: None,
                                  screen_fingerprint=fingerprint, event_paths=lambda folder: ["event.json"],
-                                 read_events=read_events), \
+                                 read_events=read_events, skip_daily=skip_daily,
+                                 restore_skipped=restore_skipped), \
                 mock.patch.object(bluearchive.BlueArchive, "tap_popup", tap), \
                 mock.patch.object(bluearchive.BlueArchive, "close_reward", close("reward")), \
                 mock.patch.object(bluearchive.BlueArchive, "tap_close", close("close")), \
@@ -316,16 +328,44 @@ class DailyRecordTest(Runs, unittest.TestCase):
         self.assertEqual(R.outcome(rep), "ok")
 
     def test_stuck_twice_on_the_same_daily(self):
-        # the tap doesn't help, BAAS is started again, and stops at the same place
+        # the tap doesn't help, BAAS is started again, and stops at the same place: that
+        # daily is left for today (here the last one, so nothing is left after it)
         rep = self.play([BAAS] + [RUNNING] * 1000, frozen_from=9 * MIN,
                         events=schedule(every(1, NAMES[:-1])))
         self.assertEqual(self.tasks(rep), [(n, R.OK) for n in NAMES[:-1]] + [("收集奖励", R.FAIL)])
-        self.assertEqual(rep.notes, [("note.baas_stuck_twice", {"task": "收集奖励"})])
+        self.assertEqual(rep.notes[0], ("note.baas_passed", {"task": "收集奖励"}))
         self.assertEqual(self.game.stalled, 0)   # the note above says it all
-        self.assertEqual((len(self.taps), len(self.starts)), (2, 2))
-        self.assertTrue(runner.end_shot_wanted(rep))
+        self.assertEqual([name for name, _ in self.skipped], ["收集奖励"])
+        self.assertEqual(self.restored, 2)        # at the start, and once the run is over
         self.assertFalse(runner.needs_retry(rep))   # the same again later wouldn't help
         self.assertEqual(R.actions(rep, "zh"), ["蔚蓝档案：收集奖励失败"])
+
+    def test_stuck_twice_and_it_cannot_be_turned_off(self):
+        rep = self.play([BAAS] + [RUNNING] * 1000, frozen_from=9 * MIN,
+                        events=schedule(every(1, NAMES[:-1])), can_skip=False)
+        self.assertEqual(rep.notes, [("note.baas_stuck_twice", {"task": "收集奖励"})])
+        self.assertEqual((len(self.taps), len(self.starts)), (2, 2))
+        self.assertTrue(runner.end_shot_wanted(rep))
+        self.assertFalse(runner.needs_retry(rep))
+
+    def test_daily_stuck_twice_is_left_and_the_rest_done(self):
+        # 2 Dec: BAAS stuck at a daily, so 收集奖励 after it was never reached. Now the
+        # daily is turned off for the run, and the ones after it still get done
+        def events(elapsed):
+            done = every(2, NAMES[:2])
+            if self.skipped:   # BAAS started again without 日程: the rest follow
+                done.update(every(2, NAMES[3:], offset=self.skipped[0][1] / MIN))
+            return schedule(done)(elapsed)
+        rep = self.play([BAAS] + [RUNNING] * 400 + [[]], events=events)
+        self.assertEqual(self.tasks(rep), [("竞技场", R.OK), ("咖啡厅", R.OK), ("日程", R.FAIL)] +
+                         [(n, R.OK) for n in NAMES[3:]])
+        self.assertEqual(rep.notes, [("note.baas_passed", {"task": "日程"}),
+                                     ("note.finished", {"minutes": rep.notes[1][1]["minutes"]})])
+        self.assertEqual(len(self.starts), 3)
+        self.assertEqual(self.restored, 2)
+        self.assertEqual(R.actions(rep, "zh"), ["蔚蓝档案：日程失败"])
+        self.assertIn("跳过", R.render_game(rep, "zh"))
+        self.assertFalse(runner.needs_retry(rep))
 
     def test_going_round_in_circles_is_restarted(self):
         # the screen keeps moving, but no daily gets finished: BAAS is looking for something
@@ -365,17 +405,23 @@ class DailyRecordTest(Runs, unittest.TestCase):
         # 28 Nov: after an account transfer, BAAS kept moving in 竞技场 without finishing it,
         # before and after being started again
         rep = self.play([BAAS] + [RUNNING] * 1000, events=schedule({}))
-        self.assertEqual(self.tasks(rep)[0], ("竞技场", R.FAIL))
-        self.assertEqual(rep.notes, [("note.baas_stuck_twice", {"task": "竞技场"})])
-        self.assertEqual((len(self.starts), self.taps), (2, []))
+        self.assertEqual(self.tasks(rep)[:2], [("竞技场", R.FAIL), ("咖啡厅", R.FAIL)])
+        # 竞技场 left for the day; BAAS then went round in circles at 咖啡厅 until the hour was up
+        self.assertEqual(rep.notes, [("note.baas_passed", {"task": "竞技场"}),
+                                     ("note.baas_stuck_at", {"task": "咖啡厅"})])
+        self.assertEqual((len(self.starts), self.taps), (4, []))
         self.assertEqual(self.game.stalled, 0)
 
     def test_stuck_early_leaves_the_rest_not_run(self):
         rep = self.play([BAAS] + [RUNNING] * 1000, frozen_from=5 * MIN,
                         events=schedule(every(2, NAMES[:2])))
-        self.assertEqual(self.tasks(rep)[:4], [("竞技场", R.OK), ("咖啡厅", R.OK), ("日程", R.FAIL),
-                                               ("查收邮箱", R.SKIPPED)])
-        self.assertEqual(rep.notes, [("note.baas_stuck_twice", {"task": "日程"})])
+        # 日程 is left after the second time; BAAS then stops at 查收邮箱 twice as well, and
+        # with two of them on one morning the run gives up
+        self.assertEqual(self.tasks(rep)[:5], [("竞技场", R.OK), ("咖啡厅", R.OK), ("日程", R.FAIL),
+                                               ("查收邮箱", R.FAIL), ("悬赏通缉", R.SKIPPED)])
+        self.assertEqual(rep.notes, [("note.baas_passed", {"task": "日程"}),
+                                     ("note.baas_stuck_twice", {"task": "查收邮箱"})])
+        self.assertEqual(len(self.starts), 4)
 
     def test_baas_gave_up_on_a_daily(self):
         # BAAS stops by itself when a daily fails three times
@@ -438,6 +484,7 @@ class DailyRecordTest(Runs, unittest.TestCase):
         from gachashift.i18n import STRINGS
         for lang in ("en", "zh"):
             for key in ("note.baas_stuck_at", "note.baas_stopped_at", "note.baas_closed_with_dailies",
+                        "note.baas_passed",
                         "note.baas_restarted", "note.baas_stuck_twice", "compact.restarted"):
                 self.assertIn(key, STRINGS[lang], (lang, key))
 
@@ -456,6 +503,35 @@ class EventFilesTest(unittest.TestCase):
             self.assertEqual(paths, [os.path.join(baas, "config", "jp", "event.json")])
             self.assertEqual(len(bluearchive.read_events(paths + ["missing.json"])[paths[0]]),
                              len(NAMES) + 2)
+
+    def test_daily_turned_off_for_the_run_and_back_on(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "event.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(dailies({}), f, ensure_ascii=False, indent=2)
+            with mock.patch.object(bluearchive, "app_dir", lambda: root):
+                found = bluearchive.read_events([path])
+                self.assertTrue(bluearchive.skip_daily(found, "日程"))
+                self.assertFalse(bluearchive.skip_daily(found, "no such daily"))
+                events = {e["event_name"]: e for e in bluearchive.read_events([path])[path]}
+                self.assertFalse(events["日程"]["enabled"])
+                self.assertTrue(events["咖啡厅"]["enabled"])
+                self.assertFalse(events["总力战"]["enabled"])        # the player's own choice
+                self.assertTrue(os.path.exists(os.path.join(root, bluearchive.SKIPPED_FILE)))
+                # BAAS moves the dailies on meanwhile; turning it back on keeps that
+                data = json.load(open(path, encoding="utf-8"))
+                data[-1]["next_tick"] = 123
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(data, f, ensure_ascii=False, indent=2)
+                bluearchive.restore_skipped()
+                events = {e["event_name"]: e for e in bluearchive.read_events([path])[path]}
+                self.assertTrue(events["日程"]["enabled"])
+                self.assertFalse(events["总力战"]["enabled"])
+                self.assertEqual(events[NAMES[-1]]["next_tick"], 123)
+                self.assertFalse(os.path.exists(os.path.join(root, bluearchive.SKIPPED_FILE)))
+                with open(path, encoding="utf-8") as f:
+                    self.assertIn('\n  {\n    "', f.read())    # written the way BAAS writes it
+                bluearchive.restore_skipped()   # nothing left to do
 
 
 class AfterStopTest(unittest.TestCase):

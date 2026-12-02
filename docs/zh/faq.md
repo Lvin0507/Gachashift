@@ -85,7 +85,7 @@ Gachashift 自己出错时，也会发一条「Gachashift 出错停下了」的�
 
 BAAS 遇到不认识的弹窗会一直停着。Gachashift 会在画面停住 1 分钟后，找弹窗的 × 来点；BAAS 停在「報酬獲得！」超过 10 秒，就点 TOUCH。战报会写「🧹 … 点掉了」。
 
-如果战报写「BAAS 两次都卡在某个任务」，多半是 BAAS 里那个任务的设置和游戏画面对不上，请打开 BAAS 检查。也请确认 BAAS 的启动时自动更新是开着的（`setup.toml` 里 `no_update` 是 false）。
+如果战报写「BAAS 两次都卡在某个任务」，多半是 BAAS 里那个任务的设置和游戏画面对不上，请打开 BAAS 检查。它后面的任务还是会做完：卡住的那个在这次运行里先关掉，跑完再打开。也请确认 BAAS 的启动时自动更新是开着的（`setup.toml` 里 `no_update` 是 false）。
 
 ### 绝区零的体力没刷，OneDragon 说「已完成一轮计划」
 

@@ -9,11 +9,13 @@ config/<name>/event.json: each daily with the time it is next due ("next_tick"),
 next reset as soon as the daily is finished. Reading that file before and after the run tells
 which dailies got done, and where BAAS stopped."""
 
+import json
 import os
 import subprocess
 import time
 
 from .. import report as R
+from ..config import app_dir
 from ..buttonfind import grab_client
 from ..system import (StallWatch, StopRequested, click_in_window, kill, kill_processes,
                       launch_and_click, main_window_of, pause, processes_in, screen_fingerprint, ts)
@@ -27,7 +29,8 @@ WORKED_MINUTES = 3   # a runner that worked this long before being stopped did p
 STILL_MINUTES = 3          # the screen this long unchanged: tap where BAAS closes pop-ups
 AFTER_TAP_MINUTES = 2      # still unchanged this long after the tap: BAAS is stuck
 NO_PROGRESS_MINUTES = 20   # no daily finished for this long, even with the screen moving
-MAX_RESTARTS = 2           # times BAAS is started again in one run after getting stuck
+MAX_RESTARTS = 3           # times BAAS is started again in one run after getting stuck
+MAX_SKIPS = 2              # dailies turned off for the rest of the run after getting stuck twice
 POPUP_GAP = 20             # seconds between two taps on a pop-up (it takes a moment to go)
 MAX_POPUP_TAPS = 8         # in one run; a pop-up still there after this isn't one a tap closes
 REWARD_WAIT = 10           # seconds a reward screen must stay before it counts as BAAS stuck
@@ -49,6 +52,9 @@ WINDOWED = {
     "Screenmanager Window Position Y": 0,
 }
 SKIP_EVENTS = ("restart",)  # BAAS's own restart at the daily reset, not a daily
+# The dailies turned off in BAAS for one run, written down first so that they are turned
+# back on even if the run never got to (the PC lost power, Gachashift crashed)
+SKIPPED_FILE = "ba_skipped.json"
 
 
 def event_paths(baas_dir):
@@ -80,15 +86,19 @@ def _ticks(found):
     return {(path, e.get("func_name")): _tick(e) for path, events in found.items() for e in events}
 
 
-def stuck_at(before, now, since):
-    """The daily BAAS is working on: the first one due that it hasn't finished."""
-    return next((name for name, status in daily_results(before, now, since) if status == R.FAIL), None)
+def stuck_at(before, now, since, passed=()):
+    """The daily BAAS is working on: the first one due that it hasn't finished (leaving out
+    the ones turned off for this run)."""
+    return next((name for name, status in daily_results(before, now, since, passed)
+                 if status == R.FAIL and name not in passed), None)
 
 
-def daily_results(before, after, since):
+def daily_results(before, after, since, passed=()):
     """[(name, status)] for each daily switched on in BAAS, in the order BAAS runs them:
     ALREADY when it wasn't due, OK when BAAS finished it during the run, FAIL for the first
-    due one it didn't finish (where it stopped), SKIPPED for those it never got to."""
+    due one it didn't finish (where it stopped), SKIPPED for those it never got to. A daily
+    in `passed` (turned off for this run after BAAS got stuck at it twice) is FAIL without
+    being where BAAS stopped: BAAS went on to the ones after it."""
     later = _ticks(after)
     results, stopped = [], False
     for path, events in before.items():
@@ -101,12 +111,78 @@ def daily_results(before, after, since):
                 status = R.ALREADY
             elif later.get((path, func), 0) > since:
                 status = R.OK
+            elif name in passed:
+                status = R.FAIL
             elif not stopped:
                 status, stopped = R.FAIL, True
             else:
                 status = R.SKIPPED
             results.append((name, status))
     return results
+
+
+def find_daily(found, name):
+    """(event.json path, func_name) of a daily by the name the report uses."""
+    for path, events in found.items():
+        for event in events:
+            if (event.get("event_name") or event.get("func_name")) == name:
+                return path, event.get("func_name")
+    return None
+
+
+def _set_enabled(path, func, enabled):
+    """Turn one daily on or off in event.json, written the way BAAS writes it."""
+    with open(path, encoding="utf-8") as f:
+        events = json.load(f)
+    changed = False
+    for event in events:
+        if isinstance(event, dict) and event.get("func_name") == func and event.get("enabled") != enabled:
+            event["enabled"] = enabled
+            changed = True
+    if changed:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(events, f, ensure_ascii=False, indent=2)
+    return changed
+
+
+def _skipped_file():
+    return os.path.join(app_dir(), SKIPPED_FILE)
+
+
+def skip_daily(found, name):
+    """Turn a daily off in BAAS until the end of this run (BAAS must not be running: it
+    writes event.json back from what it read). True when it was turned off."""
+    where = find_daily(found, name)
+    if not where:
+        return False
+    try:
+        pending = read_json(_skipped_file()) or []
+        pending = pending if isinstance(pending, list) else []
+        pending.append({"path": where[0], "func": where[1]})
+        with open(_skipped_file(), "w", encoding="utf-8") as f:
+            json.dump(pending, f, ensure_ascii=False)
+        return _set_enabled(where[0], where[1], False)
+    except (OSError, ValueError) as e:
+        print(f"[{ts()}] could not turn {name} off in BAAS: {e}")
+        return False
+
+
+def restore_skipped():
+    """Turn back on every daily a run turned off (BAAS must not be running)."""
+    pending = read_json(_skipped_file())
+    if not isinstance(pending, list):
+        return
+    for item in pending:
+        try:
+            if _set_enabled(item["path"], item["func"], True):
+                print(f"[{ts()}] turned {item['func']} back on in BAAS")
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"[{ts()}] could not turn a daily back on in BAAS: {e}")
+            return   # keep the list, to try again next time
+    try:
+        os.remove(_skipped_file())
+    except OSError:
+        pass
 
 
 def set_windowed():
@@ -221,11 +297,13 @@ class BlueArchive(Game):
         reason, saw_baas, before = "timeout", False, {}
         ran_since = gone_since = None  # BAAS's task runner first seen; BAAS last seen gone
         restarts = []      # the daily BAAS was stuck at, each time it was started again
+        passed = []        # dailies turned off for the rest of the run after two times stuck
         still_for = 0      # minutes BAAS had made no progress when it was last found stuck
         gave_up_at = None  # the daily BAAS got stuck at a second time
         popups = []        # (time, kind) of each pop-up Gachashift tapped away
         searched_at = None  # the still screen a × was last looked for on
         start = time.time()
+        restore_skipped()   # a run that ended before turning them back on
         try:
             ok = launch_and_click(self.open_launcher(), launcher_exe, self.cfg["start_button"],
                                   GAME_EXE, remember=self.launcher_key(),
@@ -280,17 +358,26 @@ class BlueArchive(Game):
                 if why:
                     still_for = (STILL_MINUTES + AFTER_TAP_MINUTES if why == "stalled"
                                  else NO_PROGRESS_MINUTES)
-                    at = stuck_at(before, read_events(list(before)), start) if before else None
+                    at = stuck_at(before, read_events(list(before)), start, passed) if before else None
                     print(f"[{ts()}] BAAS is stuck ({why}) at {at or 'an unknown daily'}")
-                    if at is None or at in restarts or len(restarts) >= MAX_RESTARTS:
+                    again = at in restarts
+                    if at is None or len(restarts) >= MAX_RESTARTS or (again and len(passed) >= MAX_SKIPS):
                         reason = "stalled"
-                        gave_up_at = at if at in restarts else None
+                        gave_up_at = at if again else None
                         break
                     # what the player does by hand: stop BAAS and start it again; it skips
-                    # the dailies it already finished
+                    # the dailies it already finished. Stuck at the same one twice: leave
+                    # that one for today (turned off in BAAS until the run ends), so the
+                    # dailies after it, such as collecting the rewards, still get done
                     restarts.append(at)
                     kill_processes(processes_in(baas_dir))
                     time.sleep(5)
+                    if again:
+                        if not skip_daily(before, at):
+                            reason, gave_up_at = "stalled", at
+                            break
+                        passed.append(at)
+                        print(f"[{ts()}] stuck at {at} twice: turned it off in BAAS for this run")
                     self.start_baas(baas_exe, baas_dir)
                     launched = progress_at = time.time()
                     runner_up, gone_since = False, None
@@ -324,9 +411,9 @@ class BlueArchive(Game):
                     break
         except StopRequested as stop:
             # what BAAS finished before the stop, from its record; the rest wasn't run
-            dailies = daily_results(before, read_events(list(before)), start) if before else []
+            dailies = daily_results(before, read_events(list(before)), start, passed) if before else []
             for name, status in dailies:
-                rep.add(name, status if status in (R.OK, R.ALREADY) else R.SKIPPED)
+                rep.add(name, status if status in (R.OK, R.ALREADY) or name in passed else R.SKIPPED)
             if not dailies:
                 rep.add("baas", R.SKIPPED)
             stop.report = rep
@@ -336,6 +423,8 @@ class BlueArchive(Game):
             kill_processes(processes_in(baas_dir))
             kill([GAME_EXE, launcher_exe])
             time.sleep(3)
+            if passed:
+                restore_skipped()
 
         for kind, key in POPUP_NOTES.items():
             count = sum(1 for _, tapped in popups if tapped == kind)
@@ -347,12 +436,12 @@ class BlueArchive(Game):
         worked = (time.time() - ran_since - stalled) / 60 if ran_since else 0
         print(f"[{ts()}] Blue Archive ended: {reason}, BAAS runner seen={saw_baas}, "
               f"worked about {worked:.0f} min, started again for {restarts}")
-        dailies = daily_results(before, read_events(list(before)), start) if before else []
+        dailies = daily_results(before, read_events(list(before)), start, passed) if before else []
         if dailies and reason != "not_started":
             print(f"[{ts()}] BAAS dailies: " + ", ".join(f"{name}={status}" for name, status in dailies))
             # the notes say where BAAS got stuck; the generic "nothing moved" note would be
             # wrong when it went round in circles, or when starting it again got it past
-            self.judge_dailies(rep, dailies, reason, minutes, restarts, gave_up_at)
+            self.judge_dailies(rep, dailies, reason, minutes, restarts, gave_up_at, passed)
             return rep
         # no record to read (event.json not found): how long BAAS worked is the best sign
         if reason == "stalled":
@@ -378,7 +467,7 @@ class BlueArchive(Game):
         return rep
 
     @staticmethod
-    def judge_dailies(rep, dailies, reason, minutes, restarts=(), gave_up_at=None):
+    def judge_dailies(rep, dailies, reason, minutes, restarts=(), gave_up_at=None, passed=()):
         """Report each daily from BAAS's own record of what it finished."""
         due = [(name, status) for name, status in dailies if status != R.ALREADY]
         done = [name for name, status in due if status == R.OK]
@@ -389,9 +478,11 @@ class BlueArchive(Game):
             return
         for name, status in dailies:
             rep.add(name, status)
-        stopped_at = next((name for name, status in due if status == R.FAIL), None)
-        for name in restarts:
-            if name != stopped_at:   # started again, and it got past this daily
+        stopped_at = next((name for name, status in due if status == R.FAIL and name not in passed), None)
+        for name in dict.fromkeys(restarts):
+            if name in passed:
+                rep.note("note.baas_passed", task=name)
+            elif name != stopped_at:   # started again, and it got past this daily
                 rep.note("note.baas_restarted", task=name)
         if stopped_at is None:
             if due:

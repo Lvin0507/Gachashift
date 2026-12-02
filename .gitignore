@@ -31,3 +31,4 @@ Gachashift.spec
 # Real log excerpts the tests read
 !tests/logs/
 !tests/logs/*.log
+ba_skipped.json
