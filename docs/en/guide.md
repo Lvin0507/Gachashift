@@ -32,7 +32,7 @@ If someone is using the PC when the scheduled time comes, it asks first, or wait
 Follow each tool's own documentation first, then check these settings Gachashift relies on. Home checks most of them for you and offers **Fix it** where it can.
 
 - **MaaEnd**: "Launch Game (PC)" as the first task and "kill process" as the last. If it opens the Steam version, tick "MaaEnd opens the game through Steam" in Gachashift so Steam is restarted with admin rights first
-- **MAA**: connection set to PC client, "start game" path set, "run on startup" enabled, and "check for updates on startup" and "download the update package automatically" left on
+- **MAA**: connection set to PC client, "start game" path set, "run on startup" enabled, and "check for updates on startup" and "download the update package automatically" left on. Gachashift opens the game itself before MAA and waits while it downloads an update (MAA on its own waits a fixed 60 seconds), and if the game's window isn't 16:9 it is set to 1280x720, which MAA needs
 - **ok-ww**: game path set; GardenTask configured; its launcher's update method left on automatic
 - **BAAS**: "run on startup" enabled, "start emulator on startup" **disabled** (Gachashift opens the JP launcher and clicks スタート itself), "exit BAAS when done" selected, and its update at launch left on (`no_update` and `launch` false in `setup.toml`): a new event's pop-up is something only a newer BAAS knows how to close
 - **OneDragon**: game path and account instance set; the apps you want enabled in the one-dragon list; automatic code updates left on

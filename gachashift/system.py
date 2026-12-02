@@ -389,6 +389,46 @@ def main_window_of(exe_name=None, pids=None):
     return windows[0][0] if windows else None
 
 
+def client_size(hwnd):
+    """(width, height) of a window's inside, in real pixels."""
+    rect = wintypes.RECT()
+    _user32().GetClientRect(hwnd, ctypes.byref(rect))
+    return rect.right, rect.bottom
+
+
+def set_client_size(hwnd, width, height):
+    """Resize a window so its inside is width x height (the border and title bar come on top),
+    keeping it on the screen. Returns the size it then has."""
+    make_dpi_aware()
+    user32 = _user32()
+    style = user32.GetWindowLongW(hwnd, -16)      # GWL_STYLE
+    ex_style = user32.GetWindowLongW(hwnd, -20)   # GWL_EXSTYLE
+    rect = wintypes.RECT(0, 0, width, height)
+    user32.AdjustWindowRectEx(ctypes.byref(rect), style, False, ex_style)
+    outer_w, outer_h = rect.right - rect.left, rect.bottom - rect.top
+    where = wintypes.RECT()
+    user32.GetWindowRect(hwnd, ctypes.byref(where))
+    screen_w, screen_h = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
+    x = max(0, min(where.left, screen_w - outer_w))
+    y = max(0, min(where.top, screen_h - outer_h))
+    # SWP_NOZORDER | SWP_NOACTIVATE
+    user32.SetWindowPos(hwnd, None, x, y, outer_w, outer_h, 0x0004 | 0x0010)
+    return client_size(hwnd)
+
+
+def written_by(pids):
+    """Bytes written so far by these processes and their children (an update being saved)."""
+    total = 0
+    for pid in set(pids):
+        try:
+            proc = psutil.Process(pid)
+            for one in [proc] + proc.children(recursive=True):
+                total += one.io_counters().write_bytes
+        except (psutil.Error, AttributeError):
+            continue
+    return total
+
+
 def minimize(hwnd):
     _user32().ShowWindow(hwnd, 6)  # SW_MINIMIZE; a launcher keeps downloading while minimized
 
