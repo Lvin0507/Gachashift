@@ -16,6 +16,14 @@ from .base import FailureShots, Game, remove_file
 # ja-JP and ko-KR, from MAA's Res/Localizations (tools/check_upstream.py watches them).
 DONE_MARKERS = ["任务已全部完成", "任務已全部完成", "All task(s) completed", "すべてのタスクが完了しました",
                 "모든 작업을 완료했습니다"]
+# The end of a run in which some tasks failed (Asst.TaskQueue.CompletedWithErrors): MAA is
+# done just the same, and stays open
+ENDED_WITH_ERRORS = ["任务已结束，以下任务出现错误", "任務已結束，以下任務出現錯誤",
+                     "The task has finished, but errors occurred", "タスクが終了しました。以下のタスクでエラーが発生しました",
+                     "작업이 완료되었으나, 다음 작업들에서 오류가 발생했습니다"]
+# The task that gets into the game (TaskQueue.Task.WakeUp): when it fails, every task after
+# it fails too
+LOGIN_TASK = ["开始唤醒", "開始喚醒", "Login", "ウェイクアップ", "로그인"]
 START_WORDS = ["开始任务:", "開始任務:", "Start task:", "タスク開始:", "작업 시작:"]
 COMPLETE_WORDS = ["完成任务:", "完成任務:", "Complete task:", "タスク完了:", "작업 완료:"]
 RECRUIT_CONFIRM = ["已确认招募", "已確認招募", "Recruit confirm", "募集を行いました", "모집 확정"]
@@ -42,14 +50,19 @@ def _names(words, text):
 def parse_maa_log(text, reason, rep):
     started = _names(START_WORDS, text)
     finished = set(_names(COMPLETE_WORDS, text))
+    errored = set(_names(TASK_ERROR, text))
     recruits = sum(text.count(word) for word in RECRUIT_CONFIRM)
     if not started:
         rep.note("note.no_records")
     for name in dict.fromkeys(started):  # keep order, drop repeats
         detail = f"x{recruits}" if name in RECRUIT_TASK and name in finished else ""
         # a task cut short by a stop didn't fail; it just didn't get to finish
-        unfinished = R.SKIPPED if reason == "stopped" else R.FAIL
+        unfinished = R.SKIPPED if reason == "stopped" and name not in errored else R.FAIL
         rep.add(name, R.OK if name in finished else unfinished, detail)
+    if errored & set(LOGIN_TASK) and not finished:
+        # 3 Dec: the game was still updating at its title screen, MAA's login gave up and
+        # every task after it failed; the second attempt after the other games is the fix
+        rep.note("note.maa_login_failed")
     if reason not in ("done", "stopped"):
         rep.note("note.no_done_marker", reason=reason)
     return rep
@@ -101,7 +114,7 @@ class Arknights(Game):
                 if self.stuck(watch):
                     reason = "stalled"
                     break
-                if any(m in read_since(log, offset) for m in DONE_MARKERS):
+                if any(m in read_since(log, offset) for m in DONE_MARKERS + ENDED_WITH_ERRORS):
                     reason = "done"
                     break
                 if alive.gone():

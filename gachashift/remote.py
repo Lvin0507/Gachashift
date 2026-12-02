@@ -560,6 +560,22 @@ class DiscordBot:
             return False
 
 
+def find_chat_id(token, get=requests.get):
+    """(chat id, name) of the newest message sent to the bot, for setting up; (None, "")
+    when there is none. Raises on a wrong token or no connection."""
+    r = get(f"https://api.telegram.org/bot{token}/getUpdates", params={"timeout": 0}, timeout=15)
+    body = r.json()
+    if not body.get("ok"):
+        raise ValueError(body.get("description") or "Telegram refused the token")
+    for update in reversed(body.get("result") or []):
+        message = update.get("message") or update.get("channel_post") or {}
+        chat = message.get("chat") or {}
+        if chat.get("id") is not None:
+            name = chat.get("title") or chat.get("username") or chat.get("first_name") or ""
+            return str(chat["id"]), name
+    return None, ""
+
+
 def telegram_remote(cfg):
     tg = cfg.get("telegram", {})
     return bool(tg.get("enabled") and tg.get("remote"))

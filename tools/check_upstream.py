@@ -57,6 +57,11 @@ WATCH = [
             "タスクエラー:",
             # ko-KR
             "모든 작업을 완료했습니다", "작업 시작:", "작업 완료:", "모집 확정", "공개모집", "작업 오류:",
+            # a run that ended with failed tasks, and the login task, in the same five languages
+            "任务已结束，以下任务出现错误", "任務已結束，以下任務出現錯誤",
+            "The task has finished, but errors occurred", "タスクが終了しました。以下のタスクでエラーが発生しました",
+            "작업이 완료되었으나, 다음 작업들에서 오류가 발생했습니다",
+            "开始唤醒", "開始喚醒", "Login", "ウェイクアップ", "로그인",
         ],
     },
     {

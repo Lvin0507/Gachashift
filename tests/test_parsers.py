@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from gachashift import report as R
+from gachashift.games import arknights
 from gachashift.games.arknights import parse_maa_log
 from gachashift.games.endfield import parse_endfield_log
 from gachashift.games.genshin import count_commissions, parse_bgi_log
@@ -318,6 +319,24 @@ class ArknightsTest(unittest.TestCase):
         text = "タスク開始: 公開求人\n募集を行いました\nタスク完了: 公開求人\nすべてのタスクが完了しました！\n"
         rep = parse_maa_log(text, "done", R.GameReport("arknights"))
         self.assertEqual(tasks(rep), {"公開求人": (R.OK, "x1")})
+
+    def test_login_failed_and_ended_with_errors(self):
+        # 3 Dec: the game was still updating at its title screen; MAA's login gave up, every
+        # task after it failed, and MAA ended with "以下任务出现错误" instead of its done line
+        names = ["开始唤醒", "自动公招", "基建换班", "信用收支", "理智作战", "领取奖励"]
+        text = "".join(f"开始任务: {n}\n任务出错: {n}\n" for n in names)
+        text += "任务已结束，以下任务出现错误:\n" + ", ".join(names) + "\n(用时 0h 3m 29s)\n"
+        self.assertTrue(any(m in text for m in arknights.ENDED_WITH_ERRORS))   # the run ends here
+        rep = parse_maa_log(text, "done", R.GameReport("arknights"))
+        self.assertEqual(set(tasks(rep).values()), {(R.FAIL, "")})
+        self.assertEqual(notes(rep), ["note.maa_login_failed"])
+        self.assertIn("进不了游戏", R.render_game(rep, "zh"))
+        from gachashift import runner
+        self.assertTrue(runner.needs_retry(rep))   # tried again after the other games
+        # stopped by the player afterwards: what MAA itself said failed stays failed
+        rep = parse_maa_log(text + "开始任务: 刷理智\n", "stopped", R.GameReport("arknights"))
+        self.assertEqual(tasks(rep)["自动公招"], (R.FAIL, ""))
+        self.assertEqual(tasks(rep)["刷理智"], (R.SKIPPED, ""))
 
     def test_nothing_logged(self):
         # 16 Nov: the client needed an update, so MAA never got to a task

@@ -19,8 +19,36 @@ The PC stays on all night, but its screen doesn't have to light up the room:
 - **Screen facing the bed?** Turn the brightness all the way down as well, so a screen that wakes doesn't wake you.
 - **After the run: off, or on and dark?** "Shut the PC down when finished" under General (on by default) turns the PC off once the report is sent. With it off, the PC stays on until you come back: with the screen darkened it is turned off at the end, otherwise it stays lit until Windows' own "Turn off my screen after" time, so set that short. Turn shutting down off for a night when something has to keep going, such as a game downloading in its launcher.
 - **Don't lock the PC or sign out** (no Win+L on the way to bed). On the lock screen no tool can see or click anything.
+- **Close the games and their tools.** A game left open, full screen or playing its music, counts as someone using the PC, so the run waits for it (2 Dec: Star Rail left open held the run back for hours). A tool left open can also get in the way of its own morning run. Launchers can stay open: Gachashift leaves a launcher that was already open alone.
 - **Stop music and videos.** Sound playing counts as someone using the PC, so the run waits for it, up to the latest start time under General. Or turn off "Another program is playing sound" there.
 - **Close windows with anything private.** When a game goes badly, the screenshot sent to your phone shows the whole screen.
+
+## Your phone: Telegram or Discord
+
+The report can go to Telegram, to Discord, or both (General page). Either can also take commands such as `/status`, `/skip` and `/run`.
+
+**Telegram: the report and the commands**
+
+1. In Telegram, open a chat with **@BotFather**, send `/newbot`, and give it a name and a username ending in `bot`.
+2. BotFather answers with a token like `123456789:AAF…`: paste it into **Bot token** on the General page.
+3. Open a chat with your new bot (BotFather's message links to it) and send it anything, such as `hi`.
+4. Back on the General page, press **Find my chat ID**: it fills in the chat ID from that message.
+5. Press **Send a test message**. For commands, turn on **Control from Telegram**.
+
+**Discord: the report**
+
+1. In your server: Server Settings → Integrations → Webhooks → New Webhook, pick the channel, then **Copy Webhook URL**.
+2. Paste it into **Webhook URL** on the General page and press **Send a test message**.
+
+**Discord: the commands** (needs a bot of your own; the webhook can only post)
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications), press **New Application** and give it a name.
+2. On its **Bot** page: **Reset Token** and copy the token (it is shown once), then turn on **Message Content Intent** and save.
+3. On **OAuth2 → URL Generator**: tick **bot**, then **View Channels**, **Send Messages**, **Attach Files** and **Read Message History**. Open the link it makes and add the bot to your server.
+4. In Discord: User Settings → Advanced → turn on **Developer Mode**. Right-click the channel → **Copy Channel ID**.
+5. Paste the token and the channel ID under **Control from Discord** on the General page and turn it on. Type `!status` in that channel to try it.
+
+Keep the tokens and the webhook URL to yourself: anyone with them can post as your bot. Gachashift leaves them out of bug reports.
 
 ## During a run
 

@@ -390,6 +390,24 @@ class DiscordTest(Folder):
         self.assertNotIn("MTIzNDU2.abc.def", bugreport.redactor(cfg)("token MTIzNDU2.abc.def here"))
 
 
+class FindChatTest(unittest.TestCase):
+    def answer(self, body):
+        return lambda url, params=None, timeout=None: mock.Mock(json=lambda: body)
+
+    def test_newest_message(self):
+        body = {"ok": True, "result": [
+            {"update_id": 1, "message": {"chat": {"id": 111, "first_name": "Old"}, "text": "a"}},
+            {"update_id": 2, "message": {"chat": {"id": 222, "first_name": "Lvin"}, "text": "hi"}}]}
+        self.assertEqual(RM.find_chat_id("T", get=self.answer(body)), ("222", "Lvin"))
+
+    def test_nothing_sent_yet(self):
+        self.assertEqual(RM.find_chat_id("T", get=self.answer({"ok": True, "result": []})), (None, ""))
+
+    def test_wrong_token(self):
+        with self.assertRaises(ValueError):
+            RM.find_chat_id("T", get=self.answer({"ok": False, "description": "Unauthorized"}))
+
+
 class TextsTest(unittest.TestCase):
     def test_both_languages(self):
         from gachashift.i18n import REMOTE_STRINGS

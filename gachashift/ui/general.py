@@ -248,6 +248,7 @@ def build(app):
     head = switch_row(app.tr("general.telegram"), bool(tg.get("enabled")), set_enabled)
     head.itemAt(0).widget().setObjectName("h2")
     inner.addLayout(head)
+    inner.addWidget(label(app.tr("general.telegram_hint"), "hint", wrap=True))
 
     grid = QGridLayout()
     grid.setHorizontalSpacing(12)
@@ -306,7 +307,27 @@ def build(app):
         result.style().unpolish(result)
         result.style().polish(result)
 
+    def find_chat():
+        from ..remote import find_chat_id
+        if not tg.get("bot_token"):
+            result.setText(app.tr("telegram.incomplete"))
+            return
+        try:
+            found, name = find_chat_id(tg["bot_token"])
+        except (requests.exceptions.RequestException, ValueError) as e:
+            found, name = None, ""
+            result.setText(app.tr("telegram.bad_token", error=str(e)[:80]))
+        else:
+            result.setText(app.tr("telegram.found_chat", name=name or found) if found
+                           else app.tr("telegram.no_chat"))
+        if found:
+            chat.setText(found)   # saved through the field's own textChanged
+        result.setObjectName("ok" if found else "error")
+        result.style().unpolish(result)
+        result.style().polish(result)
+
     row = QHBoxLayout()
+    row.addWidget(button(app.tr("general.find_chat"), None, find_chat))
     row.addWidget(button(app.tr("general.test_telegram"), None, send_test))
     row.addWidget(result, 1)
     inner.addLayout(row)
