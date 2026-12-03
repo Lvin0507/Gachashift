@@ -42,7 +42,22 @@ class DailyLogTest(unittest.TestCase):
     def test_real_run_with_points_already(self):
         text = (LOGS / "okww_daily_2026-12-04.log").read_text(encoding="utf-8")
         self.assertTrue(W.ended(text, "DailyTask"))
-        self.assertEqual(rows(text), [("daily", R.ALREADY, ""), ("mail", R.OK, ""), ("podcast", R.OK, "")])
+        self.assertEqual(rows(text), [("daily", R.ALREADY, "points 140"), ("mail", R.OK, ""),
+                                      ("podcast", R.OK, "")])
+        rep = W.parse_daily_log(text, R.GameReport("wuthering"))
+        self.assertIn("✅之前已完成 (活跃度 140)", R.render_game(rep, "zh"))
+        self.assertIn("(140 activity points)", R.render_game(rep, "en"))
+
+    def test_points_read_again_after_claiming(self):
+        # with ok-ww's "Use Echo Box for Daily Echo" the points are read again at the end
+        base = (info("total daily points", 20) + info("current task", "claim daily")
+                + info("current task", "claim mail"))
+        self.assertEqual(rows(base + info("total daily points", 120) + line("每日任务已完成"))[1],
+                         ("daily", R.OK, "points 120"))
+        self.assertEqual(rows(base + info("total daily points", 60) + line("每日任务已完成"))[1],
+                         ("daily", R.WARN, "points 60"))
+        # read only before the Waveplates were spent: that number isn't the day's
+        self.assertEqual(rows(base + line("每日任务已完成"))[1], ("daily", R.OK, ""))
 
     def test_farmed_morning(self):
         self.assertEqual(rows(FARMED), [("stamina", R.OK, ""), ("daily", R.OK, ""), ("mail", R.OK, ""),

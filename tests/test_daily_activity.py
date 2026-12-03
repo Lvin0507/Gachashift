@@ -1,0 +1,91 @@
+"""The day's activity where a tool says it: ZZZ's 活跃度奖励 row (OneDragon) and Endfield's
+daily rewards row (MaaEnd, from maafw.log). Wuthering Waves' points are in test_wuthering_daily."""
+
+import pathlib
+import unittest
+
+from gachashift import report as R
+
+LOGS = pathlib.Path(__file__).parent / "logs"
+
+
+class ZZZActivityTest(unittest.TestCase):
+    """OneDragon's 活跃度奖励 checks the day's activity after claiming."""
+
+    def od(self, check):
+        from gachashift.games.zzz import parse_od_log
+        text = ("[06:00:00.000] [operation.py 451] [INFO]: 指令[ 执行应用组 一条龙 ] 节点 运行应用 返回状态 Success\n"
+                "[06:00:01.000] [operation.py 451] [INFO]: 指令[ 活跃度奖励 ] 节点 检测游戏窗口 返回状态 Success\n"
+                f"[06:00:02.000] [operation.py 451] [INFO]: 指令[ 活跃度奖励 ] 节点 查看奖励结果 -> 识别活跃度 返回状态 {check}\n"
+                "[06:00:03.000] [operation.py 700] [INFO]: 指令[ 活跃度奖励 ] 执行成功 返回状态 Success\n")
+        rep = parse_od_log(text, R.GameReport("zzz"), 5)
+        return [(t.key, t.status, t.detail) for t in rep.tasks]
+
+    def test_full_and_not_full(self):
+        self.assertEqual(self.od("活跃度已满"), [("活跃度奖励", R.OK, "activity full")])
+        self.assertEqual(self.od("活跃度未满"), [("活跃度奖励", R.WARN, "activity not full")])
+
+    def test_real_log(self):
+        from gachashift.games.zzz import parse_od_log
+        rep = parse_od_log((LOGS / "onedragon_2026-11-15.log").read_text(encoding="utf-8"),
+                           R.GameReport("zzz"), 5)
+        row = next(t for t in rep.tasks if t.key == "活跃度奖励")
+        self.assertEqual((row.status, row.detail), (R.OK, "activity full"))
+        self.assertIn("活跃度已满", R.render_game(rep, "zh"))
+
+
+class EndfieldActivityTest(unittest.TestCase):
+    """MaaEnd checks the day's activity after its daily rewards; only maafw.log names the node."""
+
+    HIT = ("[{when}][INF][Px31256][Tx1901][PipelineTask.cpp][L386][MaaNS::TaskNS::PipelineTask::recognize_list] "
+           "reco hit [result.name={node}] [result.box=[388,552,329,19]]\n")
+
+    def maafw(self, *hits):
+        import tempfile
+        folder = tempfile.mkdtemp()
+        path = pathlib.Path(folder) / "maafw.log"
+        filler = "[2026-12-03 06:42:13.199][DBG][Px31256][Tx1901][Context.cpp][L375] found in override\n"
+        path.write_text(filler + "".join(self.HIT.format(when=w, node=n) for w, n in hits) + filler,
+                        encoding="utf-8")
+        return str(path)
+
+    def since(self, text):
+        import datetime
+        return datetime.datetime.strptime(text, "%Y-%m-%d %H:%M:%S").timestamp()
+
+    def test_full(self):
+        from gachashift.games import endfield as E
+        # 3 Dec, the redo run: the limit reached after claiming (the line from that maafw.log)
+        path = self.maafw(("2026-12-03 06:42:13.400", "DailyTaskActivityLimitNotReached"),
+                          ("2026-12-03 06:42:13.643", "DailyTaskActivityLimitReached"))
+        self.assertEqual(E.activity_from_maafw(path, self.since("2026-12-03 06:37:00")), "activity full")
+
+    def test_not_full_and_old_lines(self):
+        from gachashift.games import endfield as E
+        path = self.maafw(("2026-12-02 06:42:00.000", "DailyTaskActivityLimitReached"),
+                          ("2026-12-03 06:42:14.000", "DailyTaskActivityFullCheck"))
+        self.assertEqual(E.activity_from_maafw(path, self.since("2026-12-03 06:37:00")), "activity not full")
+        self.assertEqual(E.activity_from_maafw(path, self.since("2026-12-03 07:00:00")), "")
+        self.assertEqual(E.activity_from_maafw(path + ".gone", 0), "")
+
+    def test_on_the_daily_rewards_row(self):
+        from gachashift.games import endfield as E
+        rep = R.GameReport("endfield")
+        rep.add("DailyRewardStart", R.OK)
+        rep.add("GiftOperatorMain", R.OK)
+        E.note_activity(rep, "activity not full")
+        self.assertEqual([(t.key, t.status, t.detail) for t in rep.tasks],
+                         [("DailyRewardStart", R.WARN, "activity not full"), ("GiftOperatorMain", R.OK, "")])
+        rep = R.GameReport("endfield")
+        rep.add("DailyRewardStart", R.FAIL, "x")
+        E.note_activity(rep, "activity full")
+        self.assertEqual((rep.tasks[0].status, rep.tasks[0].detail), (R.FAIL, "x"))
+        rep = R.GameReport("endfield")
+        rep.add("DailyRewardStart", R.OK)
+        E.note_activity(rep, "activity full")
+        self.assertIn("日常奖励领取：✅", R.render_game(rep, "zh").replace(" ", ""))
+        self.assertIn("活跃度已满", R.render_game(rep, "zh"))
+
+
+if __name__ == "__main__":
+    unittest.main()

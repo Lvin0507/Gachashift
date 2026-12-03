@@ -165,6 +165,48 @@ def kept_shots(first, merged, new_shots, limit=3):
     return (list(new_shots) + older)[:limit]
 
 
+# MaaEnd's daily rewards check the day's activity after claiming, with nodes only MaaFramework's
+# own log (maafw.log, next to go-service.log) names: "reco hit [result.name=<node>]".
+# DailyTaskActivityLimitReached: 今日活跃度已达上限. DailyTaskActivityFullCheck (an inverse OCR, on
+# with the daily tasks' option): hit when that line is missing, so the day isn't full.
+ACTIVITY_NODES = {b"DailyTaskActivityLimitReached": "activity full",
+                  b"DailyTaskActivityFullCheck": "activity not full"}
+ACTIVITY_HIT = b"reco hit [result.name=DailyTaskActivity"
+DAILY_REWARDS = "DailyRewardStart"
+
+
+def activity_from_maafw(path, since):
+    """The day's activity as MaaEnd last found it in this run ("activity full" / "activity not
+    full"), or "" when it didn't check. maafw.log is large, so it is read line by line."""
+    found = ""
+    try:
+        with open(path, "rb") as f:
+            for raw in f:
+                if ACTIVITY_HIT not in raw:
+                    continue
+                try:
+                    when = datetime.datetime.strptime(raw[1:20].decode("ascii"), "%Y-%m-%d %H:%M:%S")
+                except ValueError:
+                    continue
+                if when.timestamp() < since:
+                    continue   # an earlier run's line
+                rest = raw.split(b"result.name=", 1)[1]
+                node = rest.split(b"]", 1)[0]
+                found = ACTIVITY_NODES.get(node, found)
+    except OSError:
+        return ""
+    return found
+
+
+def note_activity(rep, activity):
+    """Put the day's activity on the daily rewards row: a warning when it isn't full."""
+    for task in rep.tasks:
+        if task.key == DAILY_REWARDS and activity and task.status in (R.OK, R.ALREADY):
+            task.detail = activity
+            if activity == "activity not full":
+                task.status = R.WARN
+
+
 def archive_log(log_dir, keep_days=14):
     """MaaEnd overwrites go-service.log on every launch, so keep a dated copy."""
     try:
@@ -234,6 +276,7 @@ class Endfield(Game):
                 return rep
             print(f"[{ts()}] redoing in MaaEnd: {', '.join(entries)}")
             args += ["--autostart", "-i", name, "--quit-after-run"]
+        launched = time.time()
         try:
             if self.cfg.get("via_steam"):
                 # MaaEnd starts the game through Steam; a Steam without admin rights would make
@@ -288,6 +331,7 @@ class Endfield(Game):
         if first is not None:
             rep = maaend_tasks.merge_redo(first, rep, entries)
             self.failure_shots = kept_shots(first, rep, self.failure_shots)
+        note_activity(rep, activity_from_maafw(os.path.join(self.cfg["log_dir"], "maafw.log"), launched))
         if stop:
             stop.report = rep  # show what was finished before the stop
             raise stop

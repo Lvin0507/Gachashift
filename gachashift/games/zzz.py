@@ -18,6 +18,8 @@ from .base import FailureShots, Game, minutes_since, remove_file
 
 GAME_EXE = "ZenlessZoneZero.exe"
 SERVER_UTC = {"asia": 8, "america": -5, "europe": 1}
+# 活跃度奖励 checks the day's activity after claiming (its 识别活跃度 node)
+ACTIVITY = {"活跃度已满": "activity full", "活跃度未满": "activity not full"}
 LINE = re.compile(r"指令\[ (.+?) \] (?:节点 .*?返回状态 (.*)|执行成功 返回状态 (.*)|执行失败 返回状态 (.*))$")
 
 
@@ -60,6 +62,7 @@ def parse_od_log(text, rep, minutes, stopped=False):
     right after a line from 指令[ 执行应用组 ... ]; anything inside an app (Return to World,
     Teleport, ...) is a sub-step and is ignored. Disabled apps are not reported."""
     results, expect_app, current, overall = {}, False, None, None
+    activity = {}   # app: "activity full" / "activity not full", from 活跃度奖励's last check
     for line in text.splitlines():
         m = LINE.search(line.strip())
         if not m:
@@ -76,6 +79,8 @@ def parse_od_log(text, rep, minutes, stopped=False):
         if expect_app and node is not None:
             current, expect_app = name, False
             results.setdefault(current, (R.WARN, ""))
+        elif name == current and node is not None and node.strip() in ACTIVITY:
+            activity[current] = ACTIVITY[node.strip()]
         elif name == current and ok is not None:
             results[current] = (R.OK, "")
         elif name == current and fail is not None:
@@ -85,6 +90,9 @@ def parse_od_log(text, rep, minutes, stopped=False):
         rep.note("note.no_records")
         return rep
     for app, (status, detail) in results.items():
+        if app in activity and status == R.OK:
+            detail = activity[app]
+            status = R.OK if detail == "activity full" else R.WARN
         if stopped and status == R.WARN:
             status = R.SKIPPED  # the app that was running when the user stopped
         rep.add(app, status, detail)

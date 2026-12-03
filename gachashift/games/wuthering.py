@@ -128,9 +128,16 @@ def parse_daily_log(text, rep):
         rep.add("daily", R.WARN)
         rep.note("note.no_records")
         return rep
-    points = POINTS.findall(text)
-    first_points = int(points[0]) if points else None
+    readings = list(POINTS.finditer(text))
+    first_points = int(readings[0].group(1)) if readings else None
     already = first_points is not None and first_points >= DAILY_POINTS
+    # The points are read when the guidebook opens, before the Waveplates are spent, and read
+    # again at the end only with ok-ww's "Use Echo Box for Daily Echo" on. A reading is the
+    # day's total if nothing was farmed after it.
+    claimed = STEP["daily"].search(text)
+    final_points = None
+    if readings and (already or (claimed and readings[-1].start() > claimed.start())):
+        final_points = int(readings[-1].group(1))
     starts = []   # (where in the log, step)
     m = POINTS.search(text)
     if m and not already:
@@ -152,7 +159,10 @@ def parse_daily_log(text, rep):
     for _, key in starts:
         status, detail = R.OK, ""
         if key == "daily" and already:
-            status = R.ALREADY
+            status, detail = R.ALREADY, f"points {final_points}"
+        elif key == "daily" and final_points is not None:
+            status = R.OK if final_points >= DAILY_POINTS else R.WARN
+            detail = f"points {final_points}"
         elif key == "stamina" and FARM_FAILED.search(text):
             status = R.FAIL
         elif key == "nest":

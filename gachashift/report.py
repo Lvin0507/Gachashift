@@ -64,10 +64,18 @@ class GameReport:
 FAILED_RUNS = re.compile(r"^(\d+)/(\d+) runs$")
 
 
+POINTS_DETAIL = re.compile(r"^points (\d+)$")
+
+
 def detail_text(detail, lang):
     m = FAILED_RUNS.match(detail or "")
     if m:
         return t(lang, "detail.failed_runs", failed=int(m.group(1)), ran=int(m.group(2)))
+    m = POINTS_DETAIL.match(detail or "")
+    if m:
+        return t(lang, "detail.points", points=int(m.group(1)))
+    if f"detail.{detail}" in STRINGS.get(lang, STRINGS["en"]):
+        return t(lang, f"detail.{detail}")
     return detail
 
 

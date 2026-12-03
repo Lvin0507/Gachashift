@@ -40,6 +40,22 @@ WATCH = [
         ],
     },
     {
+        # the day's activity, checked after the daily rewards are claimed (read from maafw.log)
+        "repo": "MaaEnd/MaaEnd",
+        "game": "Endfield",
+        "used_in": "gachashift/games/endfield.py",
+        "paths": ["assets/resource/pipeline/DailyRewards"],
+        "strings": ['"DailyTaskActivityLimitReached"', '"DailyTaskActivityFullCheck"', '"inverse": true',
+                    '"DailyRewardStart"'],
+    },
+    {
+        "repo": "MaaXYZ/MaaFramework",
+        "game": "Endfield",
+        "used_in": "gachashift/games/endfield.py",
+        "paths": ["source/MaaFramework/Task"],
+        "strings": ['"reco hit"', "VAR(result.name)"],
+    },
+    {
         "repo": "MaaAssistantArknights/MaaAssistantArknights",
         "game": "Arknights",
         "used_in": "gachashift/games/arknights.py",
@@ -154,6 +170,13 @@ WATCH = [
             "应用已完成 ",
             '"一条龙"',
         ],
+    },
+    {
+        "repo": "OneDragon-Anything/ZenlessZoneZero-OneDragon",
+        "game": "Zenless Zone Zero",
+        "used_in": "gachashift/games/zzz.py",
+        "paths": ["src/zzz_od/application/engagement_reward"],
+        "strings": ["'活跃度已满'", "'活跃度未满'", "'识别活跃度'"],
     },
     {
         "repo": "babalae/better-genshin-impact",
