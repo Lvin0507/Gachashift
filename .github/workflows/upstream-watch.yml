@@ -57,3 +57,8 @@ jobs:
             gh issue edit "$open" --body-file report.md
             gh issue comment "$open" --body "The list changed; see the updated description. 列表有变化，请看更新后的内容。"
           fi
+          # The run itself stays green (no daily failure e-mails while the issue is open), but
+          # says on its page that something is missing, so a green tick isn't read as "all found"
+          open=$(gh issue list --label upstream-change --state open --json number --jq '.[0].number // empty')
+          echo "::warning title=Upstream change::Some watched text is missing; see issue #${open}"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"

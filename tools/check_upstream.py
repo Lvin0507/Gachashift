@@ -251,7 +251,7 @@ WATCH = [
         "used_in": "gachashift/games/starrail.py",
         "paths": ["utils", "tasks", "module/overview"],
         "strings": [
-            '"--non-interactive"', '"--after-finish"',          # how the run is started
+            '"--non-interactive"', "'--after-finish'",          # how the run is started (main.py)
             "EXIT_FIRST_RUN_REQUIRED = 3", "EXIT_BUSY = 4", "EXIT_STOPPED = 6",
             'f"{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"',   # run ids sort by time
             '"plan": [],',
