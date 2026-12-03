@@ -70,6 +70,14 @@ class CheckTest(unittest.TestCase):
         self.assertIn("- [ ] `gone`", text)
         self.assertIn("repository not found", text)
 
+    def test_why_is_in_the_issue(self):
+        # the BAAS entries watch for the legacy window going, not for a log line
+        entry = {"repo": "a/a", "game": "A", "used_in": "x", "paths": ["p"], "strings": ["s"],
+                 "why": "The legacy window may be gone."}
+        self.assertIn("The legacy window may be gone.", check_upstream.report([(entry, ["s"], None)]))
+        baas = [e for e in check_upstream.WATCH if "why" in e]
+        self.assertEqual({e["repo"] for e in baas}, {"pur1fying/blue_archive_auto_script", "Kiramei/baas-tauri"})
+
     def test_found_across_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             os.makedirs(os.path.join(tmp, "sub"))

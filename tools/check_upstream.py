@@ -101,6 +101,37 @@ WATCH = [
         ],
     },
     {
+        # Not a log line: Gachashift opens the legacy BAAS window and relies on it starting the
+        # dailies by itself ("启动Baas后直接运行"). BAAS now has a new desktop app, BAAS Tauri,
+        # that doesn't do that (see the next entry), so the day the legacy UI goes, players
+        # would have to move and Gachashift with them.
+        "repo": "pur1fying/blue_archive_auto_script",
+        "game": "Blue Archive (legacy BAAS window)",
+        "used_in": "gachashift/games/bluearchive.py",
+        "paths": ["gui/fragments"],
+        "strings": [
+            "from gui.fragments.process import ProcessFragment",   # window.py, the legacy UI
+            "if self.config.get('autostart'):",                    # gui/fragments/home.py
+        ],
+        "why": ("The legacy BAAS window, or its start-on-launch, may be gone. Gachashift needs one "
+                "of them to run Blue Archive: check whether BAAS Tauri can now run on launch.\n\n"
+                "旧版 BAAS 的窗口，或它“启动后直接运行”的功能，可能被移除了。Gachashift 需要靠它"
+                "才能跑蔚蓝档案：请检查 BAAS Tauri 现在能不能打开就自动运行。"),
+    },
+    {
+        # BAAS Tauri's own docs say it doesn't run on launch. When that sentence goes, it may
+        # have learnt to, and Gachashift could open it the way it opens the legacy window.
+        "repo": "Kiramei/baas-tauri",
+        "game": "Blue Archive (BAAS Tauri)",
+        "used_in": "gachashift/games/bluearchive.py",
+        "paths": ["docs/content/docs/zh/features"],
+        "strings": ["未找到读取 `autostart` 并在启动时执行的逻辑"],
+        "why": ("Probably good news: BAAS Tauri's docs no longer say it ignores \"run on launch\". "
+                "Check whether it now starts the dailies by itself; if so, Gachashift can support it.\n\n"
+                "大概是好消息：BAAS Tauri 的文档不再写“启动时不会自动运行”。请确认它现在是否打开就"
+                "会自己跑日常；是的话，Gachashift 就可以支持它。"),
+    },
+    {
         "repo": "OneDragon-Anything/ZenlessZoneZero-OneDragon",
         "game": "Zenless Zone Zero",
         "used_in": "gachashift/games/zzz.py",
@@ -312,6 +343,8 @@ def report(problems):
         lines.append(f"### {entry['game']}: [{entry['repo']}](https://github.com/{entry['repo']})")
         lines.append(f"Used in `{entry['used_in']}`. Looked in: "
                      + ", ".join(f"`{p}`" for p in entry["paths"]))
+        if entry.get("why"):
+            lines.append(entry["why"])
         if error:
             lines.append(f"- Could not download the source: `{error}`")
         for s in missing:

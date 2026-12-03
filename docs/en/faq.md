@@ -109,6 +109,10 @@ Send `/skip <game>` from Telegram or Discord (`/skip zzz`, `/skip 星铁`, `/ski
 
 March7th Assistant fights with the team you set, and a difficulty or floor it can't clear fails every morning. Lower the Divergent Universe difficulty in March7th Assistant until it clears. For Memory of Chaos, Pure Fiction and Apocalyptic Shadow, set a team for each in March7th Assistant ("配置队伍失败" in the report means none was set), or, if you'd rather play them yourself after each update, turn them off there. A fight it loses can leave it standing still; Gachashift ends it after 15 minutes without movement, so the rest of the morning isn't held up.
 
+### BAAS asks to move to its new window (BAAS Tauri)
+
+Not yet: keep the legacy BAAS. Gachashift opens it and relies on it starting the dailies by itself ("run on launch"), and BAAS Tauri's own docs say it doesn't do that, so it would sit at its home page until someone presses Start. The legacy window is still offered and still gets the script's updates. Gachashift watches both every day: when the legacy window goes, or BAAS Tauri learns to run on launch, an issue opens on GitHub and Gachashift will follow.
+
 ## Other
 
 ### Is my account safe?
