@@ -131,8 +131,32 @@ def fullscreen_running(foreground=None):
     return exe or True
 
 
-def sound_playing(samples=5, gap=0.2, sleep=time.sleep):
-    """True when something is coming out of the speakers, by their peak meter over a second."""
+LOUD = 0.01   # a peak meter reading above this is sound
+
+
+def session_peaks():
+    """[(exe name, peak)] for each program with an audio session; "" for Windows' own sounds."""
+    from pycaw.pycaw import AudioUtilities, IAudioMeterInformation
+    found = []
+    for session in AudioUtilities.GetAllSessions():
+        try:
+            peak = session._ctl.QueryInterface(IAudioMeterInformation).GetPeakValue()
+            exe = session.Process.name() if session.Process else ""
+        except Exception:
+            continue
+        found.append((exe, peak))
+    return found
+
+
+def loudest(peaks):
+    """The exe name of the loudest program making sound, or "" when none can be named."""
+    playing = sorted(((peak, exe) for exe, peak in peaks if exe and peak > LOUD), reverse=True)
+    return playing[0][1] if playing else ""
+
+
+def sound_playing(samples=5, gap=0.2, sleep=time.sleep, peaks=None):
+    """What is coming out of the speakers, by their peak meter over a second: the program's exe
+    name when it can be told (True when it can't), else False."""
     try:
         from ctypes import POINTER, cast
         from comtypes import CLSCTX_ALL
@@ -142,8 +166,11 @@ def sound_playing(samples=5, gap=0.2, sleep=time.sleep):
         meter = cast(device.Activate(IAudioMeterInformation._iid_, CLSCTX_ALL, None),
                      POINTER(IAudioMeterInformation))
         for _ in range(samples):
-            if meter.GetPeakValue() > 0.01:
-                return True
+            if meter.GetPeakValue() > LOUD:
+                try:
+                    return loudest((peaks or session_peaks)()) or True
+                except Exception:
+                    return True
             sleep(gap)
     except Exception:
         pass
@@ -151,8 +178,8 @@ def sound_playing(samples=5, gap=0.2, sleep=time.sleep):
 
 
 def someone_here(o, idle=None, full=None, sound=None):
-    """Why someone seems to be at the PC: a list of "input", "fullscreen" (or
-    "fullscreen:<exe>" when the program is known), "sound"."""
+    """Why someone seems to be at the PC: a list of "input", "fullscreen", "sound" (the last
+    two as "fullscreen:<exe>" / "sound:<exe>" when the program is known)."""
     idle, full, sound = idle or seconds_since_input, full or fullscreen_running, sound or sound_playing
     reasons = []
     try:
@@ -164,15 +191,18 @@ def someone_here(o, idle=None, full=None, sound=None):
         program = full()
         if program:
             reasons.append(f"fullscreen:{program}" if isinstance(program, str) else "fullscreen")
-    if o["busy_sound"] and sound():
-        reasons.append("sound")
+    if o["busy_sound"]:
+        program = sound()
+        if program:
+            reasons.append(f"sound:{program}" if isinstance(program, str) else "sound")
     return reasons
 
 
 def why_text(lang, reasons):
     def one(reason):
-        if reason.startswith("fullscreen:"):
-            return t(lang, "busy.why.fullscreen_app", app=reason.split(":", 1)[1])
+        kind, _, app = reason.partition(":")
+        if app:
+            return t(lang, f"busy.why.{kind}_app", app=app)
         return t(lang, f"busy.why.{reason}")
     return t(lang, "busy.sep").join(one(r) for r in reasons)
 

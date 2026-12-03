@@ -191,6 +191,16 @@ class SignalsTest(unittest.TestCase):
         self.assertEqual(self.windows_says(2, ("Chrome_WidgetWin_1", "chrome.exe", True)), "chrome.exe")
         self.assertTrue(self.windows_says(2, ("SDL_app", "", True)))
 
+    def test_sound_named(self):
+        self.assertEqual(busy.loudest([("", 0.5), ("chrome.exe", 0.02), ("Spotify.exe", 0.3),
+                                       ("Discord.exe", 0.0)]), "Spotify.exe")
+        self.assertEqual(busy.loudest([("", 0.5)]), "")   # only Windows' own sounds
+        reasons = busy.someone_here(self.options(), idle=lambda: 600, full=lambda: False,
+                                    sound=lambda: "Spotify.exe")
+        self.assertEqual(reasons, ["sound:Spotify.exe"])
+        self.assertEqual(busy.why_text("zh", reasons), "Spotify.exe 在发出声音")
+        self.assertEqual(busy.why_text("en", ["input", "sound"]), "keyboard or mouse in use, sound is playing")
+
     def test_program_named_in_the_message(self):
         o = self.options()
         reasons = busy.someone_here(o, idle=lambda: 600, full=lambda: "StarRail.exe", sound=lambda: False)
