@@ -88,12 +88,18 @@
     "wuthering": {
       "enabled": false,
       "days": [
-        0
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "steam_client": false,
       "okww_path": "",
       "log_path": "",
-      "task": "GardenTask",
+      "task": "DailyTask",
       "game_path": "",
       "steam_appid": "3513350",
       "launcher_exe": "launcher_main.exe",

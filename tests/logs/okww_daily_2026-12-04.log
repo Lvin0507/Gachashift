@@ -1,0 +1,46 @@
+2026-12-04 02:32:45,230 INFO ok.core.start_controller start_controller:queue task while another task is running <src.task.DailyTask.DailyTask object at 0x0000020EC510A2A0>
+2026-12-04 02:32:45,230 INFO ok.core.start_controller TaskExecutor:queued onetime_task 📅 Daily Task
+2026-12-04 02:32:45,230 INFO ok.core.start_controller start_controller:enabled task <src.task.DailyTask.DailyTask object at 0x0000020EC510A2A0>
+2026-12-04 02:32:45,243 INFO TaskExecutor TaskExecutor:get queued onetime_task 📅 Daily Task
+2026-12-04 02:32:45,770 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-04 02:32:47,388 INFO update_window_size hwnd_window:hwnd changed,connected:1
+2026-12-04 02:32:47,388 INFO update_window_size hwnd_window:do_update_window_size changed,visible:True,exists:1 x:0 y:0 window:1920x1080 self.window:1920x1080 real:1920x1080
+2026-12-04 02:32:48,739 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-04 02:32:48,739 INFO TaskExecutor DailyTask:打开每日任务
+2026-12-04 02:32:48,739 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-04 02:32:48,807 INFO update_window_size hwnd_window:hwnd changed,connected:1
+2026-12-04 02:32:48,807 INFO update_window_size hwnd_window:do_update_window_size changed,visible:False,exists:1 x:0 y:0 window:1920x1080 self.window:1920x1080 real:1920x1080
+2026-12-04 02:32:49,253 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-04 02:32:49,254 INFO TaskExecutor DailyTask:按 f2 打开终端
+2026-12-04 02:32:49,300 INFO ok.task.task MouseResetTask:move mouse back (1741, 779)
+2026-12-04 02:32:53,264 INFO update_window_size hwnd_window:hwnd changed,connected:1
+2026-12-04 02:32:53,264 INFO update_window_size hwnd_window:do_update_window_size changed,visible:True,exists:1 x:0 y:0 window:1920x1080 self.window:1920x1080 real:1920x1080
+2026-12-04 02:32:53,308 INFO TaskExecutor DailyTask:按 f2 打开
+2026-12-04 02:32:54,356 INFO TaskExecutor BaseWWTask:found gray_book_boss Box(name='gray_book_quest', x=48, y=156, width=57, height=67, confidence=71)
+2026-12-04 02:32:56,767 INFO TaskExecutor DailyTask:left_click gray_book_quest (77, 190) after_sleep 1.5
+2026-12-04 02:33:01,258 INFO TaskExecutor DailyTask:info_set current daily progress 0
+2026-12-04 02:33:01,295 INFO TaskExecutor DailyTask:info_set total daily points 140
+2026-12-04 02:33:01,296 INFO TaskExecutor DailyTask:info_set current task claim daily
+2026-12-04 02:33:01,296 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-04 02:33:03,872 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-04 02:33:03,872 INFO TaskExecutor DailyTask:按 f2 打开终端
+2026-12-04 02:33:07,915 INFO TaskExecutor DailyTask:按 f2 打开
+2026-12-04 02:33:08,627 INFO update_window_size hwnd_window:hwnd changed,connected:1
+2026-12-04 02:33:08,627 INFO update_window_size hwnd_window:do_update_window_size changed,visible:False,exists:1 x:0 y:0 window:1920x1080 self.window:1920x1080 real:1920x1080
+2026-12-04 02:33:08,948 INFO TaskExecutor BaseWWTask:found gray_book_boss Box(name='gray_book_quest', x=48, y=156, width=57, height=67, confidence=71)
+2026-12-04 02:33:11,359 INFO TaskExecutor DailyTask:left_click gray_book_quest (77, 190) after_sleep 1.5
+2026-12-04 02:33:12,886 INFO TaskExecutor DailyTask:通过坐标领取每日奖励
+2026-12-04 02:33:14,091 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-04 02:33:18,687 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-04 02:33:18,687 INFO TaskExecutor DailyTask:info_set current task claim mail
+2026-12-04 02:33:22,633 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-04 02:33:27,211 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-04 02:33:28,214 INFO TaskExecutor DailyTask:领取先约电台奖励
+2026-12-04 02:33:41,385 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-04 02:33:43,926 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-04 02:33:43,926 INFO TaskExecutor DailyTask:每日任务已完成
+2026-12-04 02:33:43,958 WARNING notifications providers:Telegram notification is enabled but token or chat ID is empty
+2026-12-04 02:33:44,035 INFO TaskExecutor AutoCombatTask:info_set Chars 椿, 洛可可, 维里奈
+2026-12-04 02:33:44,035 INFO TaskExecutor AutoCombatTask:角色加载成功：Camellya，置信度：0.969619631767273
+2026-12-04 02:33:44,035 INFO TaskExecutor AutoCombatTask:角色加载成功：Roccia，置信度：0.9397096633911133
+2026-12-04 02:33:44,035 INFO TaskExecutor AutoCombatTask:角色加载成功：Verina，置信度：0.9412888288497925

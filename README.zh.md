@@ -40,7 +40,7 @@ Gachashift 本身不玩游戏。每天早上，它按顺序打开你已经在用
 |---|---|---|
 | 终末地 | [MaaEnd](https://github.com/MaaEnd/MaaEnd) | 启动游戏，执行所有日常任务 |
 | 明日方舟（PC 客户端） | [MAA](https://github.com/MaaAssistantArknights/MaaAssistantArknights) | 公招、基建换班、信用商店、领取奖励 |
-| 鸣潮（官方或 Steam） | [ok-ww](https://github.com/ok-oldking/ok-wuthering-waves) | 每周乐园，默认每周一 |
+| 鸣潮（官方或 Steam） | [ok-ww](https://github.com/ok-oldking/ok-wuthering-waves) | 每日任务（体力、每日奖励、邮件、先约电台、每周乐园），或只跑每周乐园 |
 | 蔚蓝档案（日服 PC 客户端） | [BAAS](https://github.com/pur1fying/blue_archive_auto_script) | 咖啡厅、课程表、竞技场、扫荡、制造、领取奖励 |
 | 绝区零（官方或 Steam） | [OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) | 兑换码、签到、邮件、录像店、咖啡店、领取奖励 |
 | 崩坏：星穹铁道 | [三月七小助手](https://github.com/moesnow/March7thAssistant) | 你在它里面设好的完整运行：清体力、差分宇宙、混沌回忆等、每日实训、领奖 |

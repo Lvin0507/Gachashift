@@ -1,4 +1,12 @@
-"""Wuthering Waves via ok-ww (-t GardenTask -e).
+"""Wuthering Waves via ok-ww: -t DailyTask -e (its daily one-dragon run) or -t GardenTask -e
+(the weekly garden only).
+
+DailyTask spends the day's 180 Waveplates on what its own page in ok-ww says (Tacet
+Suppression, Forgery, Simulation or the cultivation target), claims the daily activity rewards,
+the mail and the Pioneer Podcast, checks the weekly garden and runs it if it isn't done, and
+can farm Nightmare Nests and 4C echoes after; those choices stay in ok-ww. Its steps are read
+from the log: "info_set ..." lines are the same in every UI language, the others are listed in
+each of ok-ww's languages.
 
 ok-ww exits by itself after a successful run but stays open after a task exception, so we also
 watch its log for the end of the task and always close it ourselves. The Steam build opens
@@ -29,8 +37,54 @@ PROGRESS = re.compile(r"本周游历值_[\d.]+, (\d+/\d+|已达到上限)|(?:%s)
                       % "|".join(map(re.escape, CURRENT)))
 EXCEPTION = re.compile(r"^Exception: (.+)$", re.M)
 
+DAILY = "DailyTask"
 
-def ended(text):
+
+def _line_end(words):
+    """One of these as the whole end of a log line ("DailyTask:每日任务已完成")."""
+    return re.compile(r"(?:%s)[ \t\r]*$" % "|".join(map(re.escape, words)), re.M)
+
+
+def _any(words):
+    return re.compile("|".join(map(re.escape, words)))
+
+
+# DailyTask's lines, from ok-ww's i18n: zh-CN, zh-TW, English (the msgid), Japanese, Korean, Spanish
+DAILY_DONE = _line_end(["每日任务已完成", "每日任務已完成", "Daily Task Completed", "デイリータスク完了",
+                        "일일 작업 완료", "Tarea diaria completada"])
+PODCAST = _line_end(["领取先约电台奖励", "領取先約電臺獎勵", "battle pass", "先駆ラジオの報酬を受け取ります",
+                     "선약 방송 보상을 수령합니다", "Se recogen las recompensas del pase de batalla"])
+PODCAST_FAILED = _any(["无法领取先约电台奖励", "無法領取先約電臺獎勵", "can not battle pass",
+                       "先駆ラジオの報酬を受け取れません", "선약 방송 보상을 수령할 수 없습니다",
+                       "No se pueden recoger las recompensas del pase"])
+GARDEN_ALREADY = _any(["每周乐园任务已完成", "每週樂園任務已完成", "weekly garden already completed",
+                       "週間の楽園タスクは完了済みです", "주간 낙원 임무가 이미 완료되었습니다",
+                       "La tarea semanal del jardín ya está completada"])
+GARDEN_FAILED = _any(["乐园任务失败", "樂園任務失敗", "GardenTask Failed", "楽園タスクに失敗しました",
+                      "낙원 임무 실패", "Error en la tarea del jardín"])
+NEST_FAILED = _any(["梦魇巢穴任务失败", "夢魘巢穴任務失敗", "NightmareNestTask Failed",
+                    "ナイトメアの巣タスクに失敗しました", "악몽의 둥지 임무 실패",
+                    "Error en la tarea de nidos de pesadilla"])
+FARM_FAILED = _any(["刷共鸣者材料失败", "刷共鳴者材料失敗", "CultivationTask Failed", "育成素材周回に失敗しました",
+                    "육성 재료 파밍 실패", "Falló el farmeo de recursos de mejora"])
+ECHO_4C = _any(["开始传送并刷取4C声骸", "開始傳送並刷取4C聲骸", "start teleport to farm 4C echo",
+                "テレポートしてコスト4音骸の収集を開始します", "순간이동 후 코스트 4 에코 파밍을 시작합니다",
+                "iniciando teletransporte para farmear ecos de coste 4"])
+# from ok-script's info_set, not translated
+POINTS = re.compile(r"info_set total daily points (\d+)")
+STEP = {"daily": re.compile(r"info_set current task claim daily\b"),
+        "mail": re.compile(r"info_set current task claim mail\b"),
+        "garden": re.compile(r"info_set current task check weekly garden\b")}
+DAILY_POINTS = 100   # activity points the day's rewards need
+
+
+def is_daily(task):
+    return (task or "") == DAILY
+
+
+def ended(text, task="GardenTask"):
+    if is_daily(task):
+        return bool(DAILY_DONE.search(text)) or FAILED in text
     return any(word in text for word in DONE) or FAILED in text
 
 
@@ -54,6 +108,72 @@ def parse_ww_log(text, rep):
     else:
         rep.add("garden", R.WARN, detail)
     return rep
+
+
+def _garden_status(text):
+    """The weekly garden inside a DailyTask run: already done, run now, or failed."""
+    if GARDEN_ALREADY.search(text):
+        return R.ALREADY, ""
+    if GARDEN_FAILED.search(text):
+        return R.FAIL, ""
+    garden = parse_ww_log(text, R.GameReport("wuthering")).tasks[0]
+    return (garden.status, garden.detail) if garden.status == R.OK else (R.WARN, garden.detail)
+
+
+def parse_daily_log(text, rep):
+    """A DailyTask run: one row per step it reached, in order. Each step's start is found in
+    the log; a step counts as done once a later one has started or the run says it finished.
+    A run that stopped on an error marks the step it was in."""
+    if not text.strip():
+        rep.add("daily", R.WARN)
+        rep.note("note.no_records")
+        return rep
+    points = POINTS.findall(text)
+    first_points = int(points[0]) if points else None
+    already = first_points is not None and first_points >= DAILY_POINTS
+    starts = []   # (where in the log, step)
+    m = POINTS.search(text)
+    if m and not already:
+        starts.append((m.start(), "stamina"))   # Waveplates are spent right after this reading
+    for key, pattern in STEP.items():
+        m = pattern.search(text)
+        if m:
+            starts.append((m.start(), key))
+    for key, pattern in (("podcast", PODCAST), ("echo4c", ECHO_4C), ("nest", NEST_FAILED)):
+        m = pattern.search(text)
+        if m:
+            starts.append((m.start(), key))
+    starts.sort()
+    finished = bool(DAILY_DONE.search(text))
+    if not starts:
+        starts = [(0, "daily")]
+    last = starts[-1][1]
+    reasons = EXCEPTION.findall(text)
+    for _, key in starts:
+        status, detail = R.OK, ""
+        if key == "daily" and already:
+            status = R.ALREADY
+        elif key == "stamina" and FARM_FAILED.search(text):
+            status = R.FAIL
+        elif key == "nest":
+            status = R.FAIL   # only seen when it failed; the run goes on without it
+        elif key == "podcast" and PODCAST_FAILED.search(text):
+            status, detail = R.WARN, "not claimed"
+        elif key == "garden":
+            status, detail = _garden_status(text[text.find("check weekly garden"):])
+        if key == last and not finished:
+            if FAILED in text:
+                status, detail = R.FAIL, reasons[-1].strip() if reasons else ""
+            elif "game exited" in text:
+                status, detail = R.FAIL, "game closed"
+            elif status in R.CLEAN:
+                status = R.WARN   # cut off: stuck, or over the time limit
+        rep.add(key, status, detail)
+    return rep
+
+
+def parse_log(text, rep, task="GardenTask"):
+    return parse_daily_log(text, rep) if is_daily(task) else parse_ww_log(text, rep)
 
 
 class WutheringWaves(Game):
@@ -90,29 +210,31 @@ class WutheringWaves(Game):
 
     def run(self, timeout=5400):
         path, log = self.cfg["okww_path"], self.cfg["log_path"]
+        task = self.cfg.get("task") or "GardenTask"
+        first = "daily" if is_daily(task) else "garden"
         folder = os.path.dirname(path)
         offset = log_size(log)
         start, stop = time.time(), None
         try:
             if self.cfg.get("steam_client") and not self._open_through_steam():
                 rep = self.new_report()
-                rep.add("garden", R.FAIL)
+                rep.add(first, R.FAIL)
                 rep.note("note.not_started", hint="hint.steam")
                 return rep
             print(f"[{ts()}] starting {path}")
-            subprocess.Popen([path, "-t", self.cfg.get("task") or "GardenTask", "-e"], cwd=folder)
+            subprocess.Popen([path, "-t", task, "-e"], cwd=folder)
             pause(15)
             ended_at, watch = None, self.watch(log)
             # ok-ww's launcher brings ok-ww up to date before starting it and may start itself
             # again to do so; once the task's end is in the log, ok-ww closing is the real end
             alive = ToolAlive(lambda: bool(processes_in(folder)),
-                              settled=lambda: ended(read_since(log, offset)), name="ok-ww")
+                              settled=lambda: ended(read_since(log, offset), task), name="ok-ww")
             while not alive.gone() and time.time() - start < timeout:
                 pause(10)
                 if self.stuck(watch):
                     break
                 text = read_since(log, offset)
-                if ended_at is None and ended(text):
+                if ended_at is None and ended(text, task):
                     ended_at = time.time()
                 # give ok-ww a minute to exit on its own after the task ends, then close it
                 if ended_at and time.time() - ended_at > 60:
@@ -128,11 +250,11 @@ class WutheringWaves(Game):
             kill(leftovers)
             time.sleep(5)
         text = read_since(log, offset)
-        rep = parse_ww_log(text, self.new_report())
+        rep = parse_log(text, self.new_report(), task)
         if stop:
-            if not ended(text):
+            if not ended(text, task):
                 rep = self.new_report()
-                rep.add("garden", R.SKIPPED)
+                rep.add(first, R.SKIPPED)
             stop.report = rep
             raise stop
         return rep

@@ -76,14 +76,23 @@ WATCH = [
             "楽園タスク完了", "現在の楽園進捗: ",
             "낙원 임무 완료", "현재 낙원 진행도: ",
             "Tarea del jardín completada", "Progreso actual del jardín: ",
+            # DailyTask: its run line, the steps' info_set names, and the lines read in zh-CN
+            # (the English ones are the msgids in src/task)
+            "'claim daily'", "'claim mail'", "'check weekly garden'",
+            "'total daily points'",
+            "Daily Task Completed", "每日任务已完成",
+            "领取先约电台奖励", "无法领取先约电台奖励",
+            "每周乐园任务已完成", "乐园任务失败", "梦魇巢穴任务失败", "刷共鸣者材料失败",
+            "开始传送并刷取4C声骸",
         ],
     },
     {
         "repo": "ok-oldking/ok-script",
         "game": "Wuthering Waves",
         "used_in": "gachashift/games/wuthering.py",
-        "paths": ["ok/task", "ok/device"],
-        "strings": ["exception stopped", "game exited"],
+        "paths": ["ok/task", "ok/device", "ok/util"],
+        # -t takes a task's class name (DailyTask, GardenTask); info_set lines name DailyTask's steps
+        "strings": ["exception stopped", "game exited", "f'info_set {key} {value}'", '"-t", "--task"'],
     },
     {
         # BAAS keeps no log file; its scheduler file says which dailies got done

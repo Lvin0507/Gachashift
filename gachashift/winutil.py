@@ -48,7 +48,7 @@ FIELDS = {
     "wuthering": [("okww_path", "exe", None), ("game_path", "exe", None), ("log_path", "file", None),
                   ("steam_client", "bool", None), ("steam_appid", "text", None),
                   ("launcher_exe", "text", None), ("start_button", "point", None),
-                  ("task", "text", None)],
+                  ("task", "choice", ["DailyTask", "GardenTask"])],
     "bluearchive": [("launcher_path", "exe", None), ("baas_dir", "dir", None),
                     ("baas_exe", "exe", None), ("game_path", "exe", None), ("start_button", "point", None),
                     ("wait_for_reset", "bool", None)],

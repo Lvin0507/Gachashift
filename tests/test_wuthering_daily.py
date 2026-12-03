@@ -1,0 +1,128 @@
+"""Wuthering Waves: ok-ww's DailyTask (-t DailyTask -e) and what the report says about it."""
+
+import copy
+import pathlib
+import unittest
+
+from gachashift import report as R
+from gachashift.config import DEFAULT_CONFIG
+from gachashift.games import wuthering as W
+from gachashift.i18n import STRINGS, task_label
+from gachashift.winutil import FIELDS
+
+LOGS = pathlib.Path(__file__).parent / "logs"
+
+
+def line(text, task="DailyTask"):
+    return f"2026-12-05 06:10:00,000 INFO TaskExecutor {task}:{text}\n"
+
+
+def info(key, value):
+    return line(f"info_set {key} {value}")
+
+
+def rows(text):
+    rep = W.parse_daily_log(text, R.GameReport("wuthering"))
+    return [(t.key, t.status, t.detail) for t in rep.tasks]
+
+
+# a morning with Waveplates to spend, the garden checked and 4C echoes after (zh-CN UI)
+FARMED = (line("打开每日任务") + info("current daily progress", 0) + info("total daily points", 20)
+          + line("当前体力大于等于双倍, 240 >= 120", "TacetTask") + info("current_stamina", 120)
+          + info("current task", "claim daily") + line("通过坐标领取每日奖励")
+          + info("current task", "claim mail") + line("领取先约电台奖励")
+          + info("current task", "check weekly garden") + line("检查每周乐园任务")
+          + line("每周乐园任务已完成")
+          + line("每日任务已完成，开始传送并刷取4C声骸")
+          + line("in_realm: True", "FarmEchoTask")
+          + line("每日任务已完成"))
+
+
+class DailyLogTest(unittest.TestCase):
+    def test_real_run_with_points_already(self):
+        text = (LOGS / "okww_daily_2026-12-04.log").read_text(encoding="utf-8")
+        self.assertTrue(W.ended(text, "DailyTask"))
+        self.assertEqual(rows(text), [("daily", R.ALREADY, ""), ("mail", R.OK, ""), ("podcast", R.OK, "")])
+
+    def test_farmed_morning(self):
+        self.assertEqual(rows(FARMED), [("stamina", R.OK, ""), ("daily", R.OK, ""), ("mail", R.OK, ""),
+                                        ("podcast", R.OK, ""), ("garden", R.ALREADY, ""),
+                                        ("echo4c", R.OK, "")])
+
+    def test_garden_run_inside_the_daily_task(self):
+        text = (info("total daily points", 100) + info("current task", "claim daily")
+                + info("current task", "claim mail") + line("battle pass")
+                + info("current task", "check weekly garden") + line("check weekly garden")
+                + line("weekly garden not completed, run GardenTask")
+                + line("Garden current: [6000_1.00]", "GardenTask")
+                + line("Garden task completed; limit reached", "GardenTask")
+                + line("Daily Task Completed"))
+        self.assertEqual(rows(text)[-1], ("garden", R.OK, "max"))
+        # the garden's end isn't the daily task's end
+        self.assertFalse(W.ended(text.replace(line("Daily Task Completed"), ""), "DailyTask"))
+        self.assertTrue(W.ended(text.replace(line("Daily Task Completed"), ""), "GardenTask"))
+
+    def test_4c_line_is_not_the_end(self):
+        cut = FARMED[:FARMED.index("in_realm")]
+        self.assertFalse(W.ended(cut, "DailyTask"))
+        self.assertTrue(W.ended(FARMED, "DailyTask"))
+        # stopped by the time limit while farming echoes: that step is the one left unfinished
+        self.assertEqual(rows(cut)[-1], ("echo4c", R.WARN, ""))
+
+    def test_error_marks_the_step_it_was_in(self):
+        text = (info("total daily points", 20) + line("当前体力大于等于双倍, 240 >= 120", "TacetTask")
+                + line("exception stopped", "TaskExecutor") + "Exception: 请在大世界并在队伍中开始!\n")
+        self.assertTrue(W.ended(text, "DailyTask"))
+        self.assertEqual(rows(text), [("stamina", R.FAIL, "请在大世界并在队伍中开始!")])
+
+    def test_error_before_any_step(self):
+        text = (line("exception stopped", "TaskExecutor")
+                + "Exception: Teleport and Farm 4C Echo requires \"Teleport to Boss\" to be enabled in Farm Echo Task.\n")
+        self.assertEqual(rows(text), [("daily", R.FAIL, "Teleport and Farm 4C Echo requires \"Teleport to Boss\" "
+                                                        "to be enabled in Farm Echo Task.")])
+
+    def test_steps_that_failed_but_the_run_went_on(self):
+        text = (info("total daily points", 30) + line("刷共鳴者材料失敗")
+                + line("夢魘巢穴任務失敗") + info("current task", "claim daily")
+                + info("current task", "claim mail") + line("領取先約電臺獎勵")
+                + line("無法領取先約電臺獎勵，可能已結束") + line("每日任務已完成"))
+        self.assertEqual(rows(text), [("stamina", R.FAIL, ""), ("nest", R.FAIL, ""), ("daily", R.OK, ""),
+                                      ("mail", R.OK, ""), ("podcast", R.WARN, "not claimed")])
+
+    def test_game_closed_and_no_log(self):
+        text = info("total daily points", 120) + info("current task", "claim daily") + "game exited\n"
+        self.assertEqual(rows(text), [("daily", R.FAIL, "game closed")])
+        rep = W.parse_daily_log("", R.GameReport("wuthering"))
+        self.assertEqual([(t.key, t.status) for t in rep.tasks], [("daily", R.WARN)])
+
+    def test_garden_mode_unchanged(self):
+        text = line("Garden task completed; limit reached", "GardenTask")
+        rep = W.parse_log(text, R.GameReport("wuthering"), "GardenTask")
+        self.assertEqual([(t.key, t.status) for t in rep.tasks], [("garden", R.OK)])
+
+
+class SettingsTest(unittest.TestCase):
+    def test_new_installs_run_the_daily_task_every_day(self):
+        ww = copy.deepcopy(DEFAULT_CONFIG)["games"]["wuthering"]
+        self.assertEqual(ww["task"], "DailyTask")
+        self.assertEqual(sorted(ww["days"]), list(range(7)))
+        field = dict((k, (kind, extra)) for k, kind, extra in FIELDS["wuthering"])["task"]
+        self.assertEqual(field, ("choice", ["DailyTask", "GardenTask"]))
+
+    def test_texts(self):
+        for lang in ("en", "zh"):
+            for key in ("choice.DailyTask", "choice.GardenTask", "f.task", "h.task"):
+                self.assertIn(key, STRINGS[lang])
+            for key in ("daily", "stamina", "mail", "podcast", "nest", "echo4c", "garden"):
+                self.assertNotEqual(task_label("wuthering", key, lang), key)
+
+    def test_rendered(self):
+        rep = W.parse_daily_log(FARMED, R.GameReport("wuthering"))
+        text = R.render_game(rep, "zh")
+        for word in ("体力", "每日活跃奖励", "先约电台", "4C 声骸"):
+            self.assertIn(word, text)
+        self.assertEqual(R.outcome(rep), "ok")
+
+
+if __name__ == "__main__":
+    unittest.main()

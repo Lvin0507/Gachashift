@@ -40,7 +40,7 @@ You also need the automation tool for each game you play, set up and working on 
 |---|---|---|
 | Arknights: Endfield | [MaaEnd](https://github.com/MaaEnd/MaaEnd) | Launches the game and runs all daily tasks |
 | Arknights (PC client) | [MAA](https://github.com/MaaAssistantArknights/MaaAssistantArknights) | Recruitment, base shifts, credit store, rewards |
-| Wuthering Waves (official or Steam) | [ok-ww](https://github.com/ok-oldking/ok-wuthering-waves) | Weekly garden task, Mondays by default |
+| Wuthering Waves (official or Steam) | [ok-ww](https://github.com/ok-oldking/ok-wuthering-waves) | Daily task (Waveplates, daily rewards, mail, Pioneer Podcast, weekly garden), or the weekly garden only |
 | Blue Archive (JP PC client) | [BAAS](https://github.com/pur1fying/blue_archive_auto_script) | Cafe, lessons, arena, sweeps, crafting, rewards |
 | Zenless Zone Zero (official or Steam) | [OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon) | Redeem codes, check-in, mail, video store, coffee, rewards |
 | Honkai: Star Rail | [March7th Assistant](https://github.com/moesnow/March7thAssistant) | The full run you set up in it: Trailblaze Power, Divergent Universe, Memory of Chaos and the rest, daily training, rewards |

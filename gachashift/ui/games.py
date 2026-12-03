@@ -129,6 +129,14 @@ def make_field(app, gid, key, kind, extra):
 
         def picked(value):
             app.set_game_value(gid, key, value)
+            if gid == "wuthering" and key == "task":
+                days = sorted(game_cfg.get("days") or [])
+                if value == "DailyTask" and len(days) < 7:
+                    app.set_game_value(gid, "days", list(range(7)))   # a daily run is every day
+                    app.show_page("games")
+                elif value == "GardenTask" and len(days) == 7:
+                    app.set_game_value(gid, "days", [0])               # the garden is weekly
+                    app.show_page("games")
             if key in ("client", "done_when"):
                 app.show_page("games")  # settings that only count for one choice come and go
 

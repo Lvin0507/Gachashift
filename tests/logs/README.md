@@ -18,4 +18,5 @@ a test for what the report should have said, then fix the parser until the test 
 | `onedragon_2026-11-15.log` | OneDragon | 8 apps done; the log file was new that morning |
 | `onedragon_2026-11-27.log` | OneDragon | 7 apps done, 活跃度奖励 failed; the log file was new that morning and the stall check hid it |
 | `okww_2026-11-13.log` | ok-ww | Weekly garden already at the cap |
+| `okww_daily_2026-12-04.log` | ok-ww 3.8.19 | DailyTask started by hand with 140 activity points already: daily rewards, mail and the Pioneer Podcast claimed, garden check turned off |
 | `m7_2026-12-02.log` | March7th Assistant | 3 rounds of Calyx, Divergent Universe on difficulty 4 to 18000/18000, Memory of Chaos floor 10 failed (no team set), daily training 500/500 |
