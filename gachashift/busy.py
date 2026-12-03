@@ -62,16 +62,73 @@ def settings(cfg):
 QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE = 2, 3, 4
 
 
-def fullscreen_running():
-    """True when a program is full screen (Windows' own "don't show notifications now")."""
+# Windows can say "busy" with nothing full screen (4 Dec 2026, 04:00: an empty desktop), so
+# the window in front is looked at too. The desktop, the taskbar, the lock screen and live
+# wallpapers are not someone using a program.
+DESKTOP_CLASSES = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"}
+NOT_PROGRAMS = {"lockapp.exe", "explorer.exe", "wallpaper32.exe", "wallpaper64.exe", "lively.exe",
+                "livelywpf.exe", "gachashift.exe"}
+
+
+def foreground_window():
+    """(class name, exe name, covers its whole screen) of the window in front, or None."""
+    import ctypes
+    from ctypes import wintypes
+
+    import psutil
+
+    from .system import _MonitorInfo
+    user32 = ctypes.windll.user32
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    hwnd = user32.GetForegroundWindow()
+    if not hwnd:
+        return None
+    name = ctypes.create_unicode_buffer(256)
+    user32.GetClassNameW(hwnd, name, 256)
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    try:
+        exe = psutil.Process(pid.value).name()
+    except psutil.Error:
+        exe = ""
+    rect = wintypes.RECT()
+    user32.GetWindowRect(hwnd, ctypes.byref(rect))
+    user32.MonitorFromWindow.restype = wintypes.HANDLE
+    info = _MonitorInfo()
+    info.cbSize = ctypes.sizeof(_MonitorInfo)
+    if not user32.GetMonitorInfoW(user32.MonitorFromWindow(hwnd, 2), ctypes.byref(info)):
+        return name.value, exe, False
+    screen = info.rcMonitor
+    covers = (rect.left <= screen.left and rect.top <= screen.top
+              and rect.right >= screen.right and rect.bottom >= screen.bottom)
+    return name.value, exe, covers
+
+
+def fullscreen_running(foreground=None):
+    """The full-screen program's exe name (True when it can't be named), else False. Windows'
+    own "don't show notifications now" first, then the window in front must really cover its
+    screen and be a program, not the desktop."""
     try:
         import ctypes
         state = ctypes.c_int()
         if ctypes.windll.shell32.SHQueryUserNotificationState(ctypes.byref(state)) != 0:
             return False
-        return state.value in (QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE)
+        if state.value not in (QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE):
+            return False
     except Exception:
         return False
+    if state.value == QUNS_PRESENTATION_MODE:
+        return True   # presentation settings: no window to look at
+    try:
+        window = (foreground or foreground_window)()
+    except Exception:
+        return True   # can't look: go by Windows
+    if not window:
+        return False
+    cls, exe, covers = window
+    if cls in DESKTOP_CLASSES or (exe or "").lower() in NOT_PROGRAMS or not covers:
+        return False
+    return exe or True
 
 
 def sound_playing(samples=5, gap=0.2, sleep=time.sleep):
@@ -94,7 +151,8 @@ def sound_playing(samples=5, gap=0.2, sleep=time.sleep):
 
 
 def someone_here(o, idle=None, full=None, sound=None):
-    """Why someone seems to be at the PC: a list of "input", "fullscreen", "sound"."""
+    """Why someone seems to be at the PC: a list of "input", "fullscreen" (or
+    "fullscreen:<exe>" when the program is known), "sound"."""
     idle, full, sound = idle or seconds_since_input, full or fullscreen_running, sound or sound_playing
     reasons = []
     try:
@@ -102,15 +160,25 @@ def someone_here(o, idle=None, full=None, sound=None):
             reasons.append("input")
     except Exception:
         pass
-    if o["busy_fullscreen"] and full():
-        reasons.append("fullscreen")
+    if o["busy_fullscreen"]:
+        program = full()
+        if program:
+            reasons.append(f"fullscreen:{program}" if isinstance(program, str) else "fullscreen")
     if o["busy_sound"] and sound():
         reasons.append("sound")
     return reasons
 
 
 def why_text(lang, reasons):
-    return t(lang, "busy.sep").join(t(lang, f"busy.why.{r}") for r in reasons)
+    def one(reason):
+        if reason.startswith("fullscreen:"):
+            return t(lang, "busy.why.fullscreen_app", app=reason.split(":", 1)[1])
+        return t(lang, f"busy.why.{reason}")
+    return t(lang, "busy.sep").join(one(r) for r in reasons)
+
+
+def is_fullscreen(reason):
+    return reason == "fullscreen" or reason.startswith("fullscreen:")
 
 
 def clock_text(when):
@@ -251,7 +319,7 @@ def wait_for_free_pc(cfg, lang, log=print, clock=time.time, wait=pause, look=Non
             at_latest = clock() >= latest
             if at_latest and o["busy_at_latest"] in (START, SKIP):
                 choice = o["busy_at_latest"]
-            elif "fullscreen" in reasons:
+            elif any(is_fullscreen(r) for r in reasons):
                 # asking would pull them out of their game or video: tell them instead
                 choice = START if at_latest else o["busy_no_answer"]
             else:

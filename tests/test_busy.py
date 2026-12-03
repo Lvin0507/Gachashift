@@ -166,16 +166,38 @@ class SignalsTest(unittest.TestCase):
             self.assertFalse(busy.fullscreen_running())
         self.assertFalse(busy.sound_playing(sleep=lambda s: None))
 
-    def test_full_screen_states(self):
-        for state, expected in ((1, False), (2, True), (3, True), (4, True), (5, False)):
-            shell32 = mock.Mock()
+    def windows_says(self, state, window):
+        shell32 = mock.Mock()
 
-            def query(ref, state=state):
-                ref._obj.value = state
-                return 0
-            shell32.SHQueryUserNotificationState.side_effect = query
-            with mock.patch("ctypes.windll", mock.Mock(shell32=shell32), create=True):
-                self.assertEqual(busy.fullscreen_running(), expected, state)
+        def query(ref):
+            ref._obj.value = state
+            return 0
+        shell32.SHQueryUserNotificationState.side_effect = query
+        with mock.patch("ctypes.windll", mock.Mock(shell32=shell32), create=True):
+            return busy.fullscreen_running(foreground=lambda: window)
+
+    def test_full_screen_states(self):
+        game = ("UnityWndClass", "Endfield.exe", True)
+        for state, expected in ((1, False), (2, "Endfield.exe"), (3, "Endfield.exe"), (4, True), (5, False)):
+            self.assertEqual(self.windows_says(state, game), expected, state)
+
+    def test_busy_but_nothing_full_screen(self):
+        # 4 Dec 2026, 04:00: Windows said busy with an empty desktop
+        for window in (None, ("WorkerW", "explorer.exe", True), ("Progman", "explorer.exe", True),
+                       ("Windows.UI.Core.CoreWindow", "LockApp.exe", True),
+                       ("UnityWndClass", "wallpaper64.exe", True),
+                       ("Chrome_WidgetWin_1", "chrome.exe", False)):
+            self.assertFalse(self.windows_says(2, window), window)
+        self.assertEqual(self.windows_says(2, ("Chrome_WidgetWin_1", "chrome.exe", True)), "chrome.exe")
+        self.assertTrue(self.windows_says(2, ("SDL_app", "", True)))
+
+    def test_program_named_in_the_message(self):
+        o = self.options()
+        reasons = busy.someone_here(o, idle=lambda: 600, full=lambda: "StarRail.exe", sound=lambda: False)
+        self.assertEqual(reasons, ["fullscreen:StarRail.exe"])
+        self.assertEqual(busy.why_text("en", reasons), "StarRail.exe is full screen")
+        self.assertEqual(busy.why_text("zh", reasons + ["sound"]), "StarRail.exe 全屏中、在播放声音")
+        self.assertTrue(busy.is_fullscreen("fullscreen") and busy.is_fullscreen(reasons[0]))
 
 
 class TextsTest(unittest.TestCase):
