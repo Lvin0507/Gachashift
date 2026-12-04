@@ -636,7 +636,12 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
     global LIVE_TASKS
     from . import system
     from .live import LiveTasks
-    LIVE_TASKS = LiveTasks(lambda shown: save_running(tasks=shown))
+
+    def show_tasks(shown):
+        save_running(tasks=shown)        # the App's Run page
+        if overlay:
+            overlay.tasks(shown, lang)   # and the small window over the game
+    LIVE_TASKS = LiveTasks(show_tasks)
     watchers = [LIVE_TASKS.pump] + ([icon.pump] if icon else []) + ([overlay.refresh] if overlay else [])
     system.set_pump(lambda: [look() for look in watchers])
 

@@ -118,5 +118,19 @@ class WindowTest(unittest.TestCase):
         win.refresh()
 
 
+class TasksLineTest(unittest.TestCase):
+    def test_one_line_for_the_running_game(self):
+        row = lambda state, en, zh: {"state": state, "names": {"en": en, "zh": zh}, "detail": None}   # noqa: E731
+        shown = {"game": "genshin", "rows": [row("done", "Mail", "邮件"), row("warn", "Resin", "树脂"),
+                                             row("running", "Daily commissions", "每日委托"),
+                                             row("waiting", "Expeditions", "探索派遣")]}
+        self.assertEqual(overlay.tasks_line(shown, "zh"), "✓ 1/4 · ⚠ 1 · ● 每日委托")
+        self.assertEqual(overlay.tasks_line(shown, "en"), "✓ 1/4 · ⚠ 1 · ● Daily commissions")
+        ended = {"game": "genshin", "rows": [row("done", "Mail", "邮件"), row("done", "Resin", "树脂")]}
+        self.assertEqual(overlay.tasks_line(ended, "en"), "✓ 2/2")
+        for nothing in (None, {}, {"game": "x", "rows": []}):
+            self.assertEqual(overlay.tasks_line(nothing, "en"), "")
+
+
 if __name__ == "__main__":
     unittest.main()

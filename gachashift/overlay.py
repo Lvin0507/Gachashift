@@ -20,7 +20,7 @@ import time
 
 from .config import app_dir
 
-WIDTH, HEIGHT = 440, 180
+WIDTH, HEIGHT = 440, 200
 MARGIN = 12          # from the right edge of the screen
 LINES = 6            # log lines shown
 READ_EVERY = 0.5     # seconds between two reads of the log
@@ -93,6 +93,23 @@ def short(line, limit=160):
     return line if len(line) <= limit else line[:limit - 1] + "…"
 
 
+def tasks_line(shown, lang):
+    """The running game's tasks in one line: "✓ 3/6 · ● Daily commissions", with "⚠ 1" when
+    some went wrong. shown is what live.LiveTasks saves; "" when there is nothing to say."""
+    rows = (shown or {}).get("rows") or []
+    if not rows:
+        return ""
+    count = lambda state: sum(1 for row in rows if row.get("state") == state)   # noqa: E731
+    parts = [f"✓ {count('done')}/{len(rows)}"]
+    if count("warn"):
+        parts.append(f"⚠ {count('warn')}")
+    now = next((row for row in rows if row.get("state") == "running"), None)
+    if now:
+        names = now.get("names") or {}
+        parts.append("● " + (names.get(lang) or names.get("en") or ""))
+    return " · ".join(parts)
+
+
 def exclude_from_capture(hwnd):
     """Hide the window from every screenshot; True if Windows agreed."""
     try:
@@ -125,6 +142,7 @@ class RunOverlay:
         self.clock, self.started = clock, clock()
         self.window = None
         self.text, self.hint = text, hint
+        self.task_text = ""
         self.tail = LogTail(log_path or run_log_path())
         self.read_at = self.topmost_at = 0.0
         try:
@@ -149,6 +167,7 @@ class RunOverlay:
             "QWidget#panel { background: rgba(18, 20, 28, 230); border-radius: 10px; }"
             "QLabel { color: #e8e8ee; background: transparent; }"
             "QLabel#title { color: #F4B860; font-weight: 600; }"
+            "QLabel#tasks { color: #9fe0b0; }"
             "QLabel#hint { color: #9aa0b4; font-size: 8pt; }")
         panel = QWidget(window)
         panel.setObjectName("panel")
@@ -167,7 +186,12 @@ class RunOverlay:
         mono.setStyleHint(QFont.Monospace)
         mono.setPointSize(8)
         self.log.setFont(mono)
+        self.tasks_label = QLabel(panel)   # the running game's tasks, once its tool has logged one
+        self.tasks_label.setObjectName("tasks")
+        self.tasks_label.setTextFormat(Qt.PlainText)
+        self.tasks_label.hide()
         layout.addWidget(self.title)
+        layout.addWidget(self.tasks_label)
         layout.addWidget(self.log, 1)
         if self.hint:
             footer = QLabel(self.hint, panel)
@@ -193,6 +217,11 @@ class RunOverlay:
         self.text = text
         self.refresh(force=True)
 
+    def tasks(self, shown, lang):
+        """How far the running game's tool has got (see tasks_line)."""
+        self.task_text = tasks_line(shown, lang)
+        self.refresh(force=True)
+
     def refresh(self, force=False):
         """Called from the run's pause: redraw now and then."""
         if self.window is None:
@@ -202,6 +231,8 @@ class RunOverlay:
             if force or now - self.read_at >= READ_EVERY:
                 self.read_at = now
                 self.title.setText(f"Gachashift · {self.text} · {elapsed_text(now - self.started)}")
+                self.tasks_label.setText(self.task_text)
+                self.tasks_label.setVisible(bool(self.task_text))
                 self.log.setText("\n".join(short(line) for line in self.tail.read()))
             if now - self.topmost_at >= TOPMOST_EVERY:
                 self.topmost_at = now
