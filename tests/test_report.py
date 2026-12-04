@@ -56,6 +56,12 @@ class CompactReportTest(unittest.TestCase):
         self.assertEqual(lines[:4], ["『✨ 原神』", "每日委托：⚠️部分完成 (3/4)",
                                      "每日委托奖励：❌失败 (未领取)", "✅ 其余 2 项完成"])
 
+    def test_general_page_texts(self):
+        from gachashift.i18n import STRINGS
+        for lang in ("en", "zh"):
+            for key in ("general.progress", "general.progress_hint", "general.needs_phone", "compact.progress"):
+                self.assertIn(key, STRINGS[lang])
+
     def test_progress_listed_with_the_problems(self):
         ef = R.GameReport("endfield")
         ef.add("SeizeDeliveryJobsCheckOngoingJob", R.FAIL, "2/3 runs")

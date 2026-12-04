@@ -1262,6 +1262,7 @@ REPORT_STRINGS = {
     "en": {
         "general.every_task": "List every task in the report on the phone",
         "general.progress": "Keep each game's daily progress",
+        "general.needs_phone": "📱 The switches below are for the report on your phone: turn on Telegram or Discord further down first.",
         "general.progress_hint": "With the short report: activity, commissions and daily training stay on the game's line (\"Activity rewards: activity full\") instead of folding into \"all done\".",
         "general.every_task_hint": "Off: a game that went well takes one line, and one with a problem lists only what needs a look (\"the other 14 done\"). On: every task of every game is listed, as in History. Handy for the first weeks, to see what each tool really does.",
         "detail.failed_runs": "failed {failed} of the {ran} times it ran",
@@ -1277,6 +1278,7 @@ REPORT_STRINGS = {
     "zh": {
         "general.every_task": "手机上的战报列出每一个任务",
         "general.progress": "保留每款游戏的每日进度",
+        "general.needs_phone": "📱 下面这几个是手机战报的设定：要先在下方打开 Telegram 或 Discord。",
         "general.progress_hint": "精简版战报时：活跃度、委托、每日实训这些留在游戏那一行（「活跃度奖励：活跃度已满」），不收进「全部完成」。",
         "general.every_task_hint": "关闭：没问题的游戏只占一行，有问题的只列出要看的任务（「其余 14 项完成」）。打开：每款游戏的每个任务都列出来，跟「历史」页一样。适合刚开始用的几周，看清楚每个工具实际做了什么。",
         "detail.failed_runs": "跑了 {ran} 次，失败 {failed} 次",

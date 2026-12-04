@@ -211,21 +211,46 @@ def build(app):
     card, inner = panel(spacing=12)
     inner.addWidget(label(app.tr("general.while_running"), "h2"))
     options = app.cfg["options"]
+    phone_only = []   # widgets that do nothing without Telegram or Discord
+
+    def follow_switch(toggle, widgets, also=lambda: True):
+        """Grey these out while the switch above them is off (or `also` says no)."""
+        def follow(*_):
+            for widget in widgets:
+                widget.setEnabled(toggle.isChecked() and also())
+        toggle.toggled.connect(follow)
+        follow()
+        return follow
+
     for key, text in (("mute", "general.mute"), ("dim_screen", "general.dim"),
                       ("shutdown", "general.shutdown"), ("screenshots", "general.screenshots"),
-                      ("report_every_task", "general.every_task"),
-                      ("game_news", "general.game_news"),
-                      ("overlay", "general.overlay"), ("live_message", "general.live")):
-        row = switch_row(app.tr(text), bool(options.get(key, key != "report_every_task")),
+                      ("overlay", "general.overlay")):
+        row = switch_row(app.tr(text), bool(options.get(key, True)),
                          lambda on, key=key: app.set_option(key, on))
         inner.addLayout(row)
         if key == "dim_screen":
             inner.addWidget(label(app.tr("general.dim_hint"), "hint", wrap=True))
-            inner.addWidget(dim_controls(app, options))
+            dim = dim_controls(app, options)
+            inner.addWidget(dim)
+            follow_switch(row.toggle, [dim])   # the brightness only matters while dimming
         if key == "screenshots":
             inner.addWidget(label(app.tr("general.screenshots_hint"), "hint", wrap=True))
+        if key == "overlay":
+            inner.addWidget(label(app.tr("general.overlay_hint"), "hint", wrap=True))
+
+    # what is sent to the phone: nothing to send it to without Telegram or Discord
+    needs_phone = label(app.tr("general.needs_phone"), "hint", wrap=True)
+    inner.addWidget(needs_phone)
+    for key, text, hint in (("report_every_task", "general.every_task", "general.every_task_hint"),
+                            ("game_news", "general.game_news", "general.game_news_hint"),
+                            ("live_message", "general.live", "general.live_hint")):
+        row = switch_row(app.tr(text), bool(options.get(key, key != "report_every_task")),
+                         lambda on, key=key: app.set_option(key, on))
+        inner.addLayout(row)
+        hint_label = label(app.tr(hint), "hint", wrap=True)
+        inner.addWidget(hint_label)
+        phone_only += [row.toggle, row.text, hint_label]
         if key == "report_every_task":
-            inner.addWidget(label(app.tr("general.every_task_hint"), "hint", wrap=True))
             # only the short report folds tasks away; with every task listed it has no effect
             sub_row = switch_row(app.tr("general.progress"), bool(options.get("report_progress", True)),
                                  lambda on: app.set_option("report_progress", on), indent=SUB_INDENT)
@@ -233,18 +258,22 @@ def build(app):
             sub_hint = label(app.tr("general.progress_hint"), "hint", wrap=True)
             sub_hint.setContentsMargins(SUB_INDENT, 0, 0, 0)
             inner.addWidget(sub_hint)
+            every = row.toggle
+            progress_widgets = [sub_row.toggle, sub_row.text, sub_hint]
 
-            def follow(every, sub_row=sub_row, sub_hint=sub_hint):
-                for widget in (sub_row.toggle, sub_row.text, sub_hint):
-                    widget.setEnabled(not every)
-            row.toggle.toggled.connect(follow)
-            follow(bool(options.get(key, False)))
-        if key == "game_news":
-            inner.addWidget(label(app.tr("general.game_news_hint"), "hint", wrap=True))
-        if key == "overlay":
-            inner.addWidget(label(app.tr("general.overlay_hint"), "hint", wrap=True))
-        if key == "live_message":
-            inner.addWidget(label(app.tr("general.live_hint"), "hint", wrap=True))
+    def phone_set():
+        return bool(app.cfg["telegram"].get("enabled") or app.cfg.get("discord", {}).get("enabled"))
+
+    def refresh_phone():
+        on = phone_set()
+        needs_phone.setVisible(not on)
+        for widget in phone_only:
+            widget.setEnabled(on)
+        for widget in progress_widgets:
+            widget.setEnabled(on and not every.isChecked())
+
+    every.toggled.connect(lambda *_: refresh_phone())
+    refresh_phone()
     inner.addLayout(switch_row(app.tr("general.update_games"), bool(options.get("update_games", False)),
                                lambda on: app.set_option("update_games", on)))
     inner.addWidget(label(app.tr("general.update_games_hint"), "hint", wrap=True))
@@ -265,6 +294,7 @@ def build(app):
     def set_enabled(on):
         tg["enabled"] = on
         app.changed()
+        refresh_phone()
 
     head = switch_row(app.tr("general.telegram"), bool(tg.get("enabled")), set_enabled)
     head.itemAt(0).widget().setObjectName("h2")
@@ -303,12 +333,16 @@ def build(app):
         else:
             remote.turn_off()
 
-    inner.addLayout(switch_row(app.tr("general.remote"), bool(tg.get("remote")), set_remote))
-    inner.addWidget(label(app.tr("general.remote_hint"), "hint", wrap=True))
+    remote_row = switch_row(app.tr("general.remote"), bool(tg.get("remote")), set_remote)
+    inner.addLayout(remote_row)
+    remote_hint = label(app.tr("general.remote_hint"), "hint", wrap=True)
+    inner.addWidget(remote_hint)
     from ..remote import command_list
     commands = label(command_list(app.lang), "hint", wrap=True)
     commands.setTextInteractionFlags(Qt.TextSelectableByMouse)
     inner.addWidget(commands)
+    # the listener only answers Telegram while Telegram is on (remote.telegram_remote)
+    follow_switch(head.toggle, [remote_row.toggle, remote_row.text, remote_hint, commands])
 
     result = label("", "muted", wrap=True)
 
@@ -353,18 +387,19 @@ def build(app):
     row.addWidget(result, 1)
     inner.addLayout(row)
     box.addWidget(card)
-    box.addWidget(discord_card(app))
+    box.addWidget(discord_card(app, refresh_phone))
     box.addStretch()
     return page
 
 
-def discord_card(app):
+def discord_card(app, on_enabled=lambda: None):
     dc = app.cfg.setdefault("discord", {"enabled": False, "webhook_url": ""})
     card, inner = panel(spacing=12)
 
     def set_enabled(on):
         dc["enabled"] = on
         app.changed()
+        on_enabled()
 
     head = switch_row(app.tr("general.discord"), bool(dc.get("enabled")), set_enabled)
     head.itemAt(0).widget().setObjectName("h2")
