@@ -65,6 +65,8 @@ class MainWindow(QWidget):
         self.current_game = ordered(self.cfg)[0].id
         self.page = "home"
         self.settings_section = "general"   # the category the Settings page shows
+        self.settings_cache = None          # the Settings page, built ahead and kept
+        self.settings_seen = None           # the settings as that page shows them
         self.previous_game = None           # the Games page's last game, for its highlight to glide
         self.schedule = scheduled_time()   # "HH:MM" or None; asking Windows is slow, so cache it
         self._background = (None, None, 0)  # (path, QPixmap, veil alpha) cache
@@ -265,7 +267,20 @@ class MainWindow(QWidget):
         self.status.setProperty("kind", kind)
         restyle(self.status)
 
+    def prepare_settings(self):
+        """Build the Settings page while nothing else is going on, for an instant first visit."""
+        if self.settings_cache is None and self.page != "settings":
+            self.settings_cache = settings.build(self)
+            self.settings_cache.hide()
+            self.settings_seen = copy.deepcopy(self.cfg)
+
     def changed(self):
+        if self.page != "settings" and getattr(self, "settings_cache", None) is not None \
+                and self.cfg != self.settings_seen:
+            # a setting changed somewhere else (Home's switches, a game added): build it anew
+            self.settings_cache.deleteLater()
+            self.settings_cache = None
+            QTimer.singleShot(900, self.prepare_settings)
         if getattr(self, "stop_button", None) is not None and self.stop_button.isVisible():
             return  # the bar is showing that a run is going on
         dirty = self.cfg != self.saved_cfg
@@ -356,6 +371,9 @@ class MainWindow(QWidget):
     # ---------- layout ----------
     def build(self):
         """(Re)build the whole window, e.g. after the language changes."""
+        stale, self.settings_cache = self.settings_cache, None   # its texts are in the old language
+        if stale is not None:
+            stale.deleteLater()
         old = self.layout()
         if old:
             QWidget().setLayout(old)  # detach the old layout and its widgets
@@ -396,6 +414,7 @@ class MainWindow(QWidget):
         right.addLayout(bar)
         root.addLayout(right, 1)
         self.show_page(self.page, animate=False)
+        QTimer.singleShot(600, self.prepare_settings)
 
     def rebuild_soon(self, name, delay=None):
         """Rebuild a page once a switch on it has finished sliding, so its motion is seen."""
@@ -422,8 +441,23 @@ class MainWindow(QWidget):
         def change():
             self.run_output = self.run_status = None  # the Run page recreates these
             self.run_buttons = []
-            page = builders[name](self) if name in builders else self.placeholder(name)
+            if self.scroll.widget() is not None and self.scroll.widget() is self.settings_cache:
+                self.scroll.takeWidget().hide()   # kept for the next visit, not deleted
+                self.settings_seen = copy.deepcopy(self.cfg)   # what its switches show
+            if name == "settings":
+                # Settings is the heaviest page (every category at once), so it is built
+                # ahead of time and kept; a visit only has to show it
+                if before == name or self.settings_cache is None:
+                    stale, self.settings_cache = self.settings_cache, settings.build(self)
+                    if stale is not None:
+                        stale.deleteLater()
+                page = self.settings_cache
+                if self.settings_section != getattr(page, "section", None):
+                    page.show_section(self.settings_section, animate=False)
+            else:
+                page = builders[name](self) if name in builders else self.placeholder(name)
             self.scroll.setWidget(page)
+            page.show()
 
         if before == name and fade:
             slide_to(self.scroll, change)   # the same tab, another view: it fades in

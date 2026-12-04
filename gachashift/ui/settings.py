@@ -51,10 +51,12 @@ def build(app):
     scroll.setWidget(holders[section])
     holders[section].show()
 
-    def show(key):
-        if key == app.settings_section and scroll.widget() is holders[key]:
+    def show(key, animate=True):
+        if scroll.widget() is holders[key]:
+            app.settings_section = page.section = key
             return
-        before = CATEGORIES.index(app.settings_section) if app.settings_section in CATEGORIES else 0
+        shown = getattr(page, "section", None)
+        before = CATEGORIES.index(shown) if shown in CATEGORIES else 0
         after = CATEGORIES.index(key)
 
         def change():
@@ -66,10 +68,14 @@ def build(app):
             holders[key].show()
             title.setText(app.tr(f"settings.{key}"))
 
-        app.settings_section = key
-        slide_to(scroll, change, dy=1 if after > before else -1, then=lambda: tabs.pick(key))
+        app.settings_section = page.section = key
+        if animate:
+            slide_to(scroll, change, dy=1 if after > before else -1, then=lambda: tabs.pick(key))
+        else:
+            change()
+            tabs.pick(key, animate=False)
 
     tabs.picked.connect(show)
-    app.settings_section = section
+    app.settings_section = page.section = section
     page.show_section = show
     return page
