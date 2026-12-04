@@ -1,21 +1,31 @@
-"""What each tool will run in the morning, read from the tool's own settings file.
+"""What each tool will run in the morning, read from the tool's own settings file, and the
+on/off switch of each task.
 
-Only read here: the tool's own page is where its tasks are set, and what a task does in detail
-(which stage, which event) is only there. Every reader gives up quietly on a file or a shape it
-doesn't know, so a tool update can at worst make the list disappear, never show a wrong one
-as fact. Returns {"tasks": [(name, on), ...], "file": path} or None."""
+The tool's own page stays the reference: what a task does in detail (which stage, which event)
+is only there. Every reader gives up quietly on a file or a shape it doesn't know, so a tool
+update can at worst make the list disappear, never show a wrong one as fact. A switch is only
+written while the tool is closed (it writes its own settings back when it closes), into a file
+that still has the shape that was read, and the file is copied to <name>.gachashift-backup
+before the first change.
+
+tasks() returns {"tasks": [(name, on), ...], "keys": [key or None, ...], "file": path} or None;
+a key is what set_task() takes, None for a row that is a choice rather than a switch."""
 
 import glob
 import os
 import re
 
-from . import toolcheck
+from . import toolcheck, toolfix
 from .toolcheck import read_json
+from .toolfix import FixError
 
 
 def _result(tasks, path):
-    tasks = [(str(name), bool(on)) for name, on in tasks if name]
-    return {"tasks": tasks, "file": path} if tasks else None
+    """tasks: (name, on, key) each."""
+    tasks = [(str(name), bool(on), key) for name, on, key in tasks if name]
+    if not tasks:
+        return None
+    return {"tasks": [(name, on) for name, on, _ in tasks], "keys": [key for _, _, key in tasks], "file": path}
 
 
 def endfield(cfg, lang):
@@ -27,12 +37,12 @@ def endfield(cfg, lang):
         return None
     labels = maaend_tasks.task_labels(folder, interface)
     tasks = []
-    for task in instance.get("tasks") or []:
+    for i, task in enumerate(instance.get("tasks") or []):
         name = task.get("taskName", "") if isinstance(task, dict) else ""
         if not name or name.startswith("__MXU_"):
             continue   # MXU's own steps (closing the game), not the game's tasks
         shown = (labels.get(name) or {}).get(lang) or (labels.get(name) or {}).get("zh") or name
-        tasks.append((shown, task.get("enabled", True)))
+        tasks.append((shown, task.get("enabled", True), (i, name)))
     return _result(tasks, toolcheck.maaend_config_path(cfg))
 
 
@@ -56,8 +66,8 @@ def arknights(cfg, lang):
     queue = current.get("TaskQueue") if current else None
     if not isinstance(queue, list):
         return None
-    return _result([(maa_name(t, lang), t.get("IsEnable", True))
-                    for t in queue if isinstance(t, dict)], toolcheck.maa_config_path(cfg))
+    return _result([(maa_name(t, lang), t.get("IsEnable", True), (i, t.get("TaskType") or ""))
+                    for i, t in enumerate(queue) if isinstance(t, dict)], toolcheck.maa_config_path(cfg))
 
 
 # ok-ww's DailyTask options, as its configs/DailyTask.json names them
@@ -80,7 +90,7 @@ def wuthering(cfg, lang):
         return OKWW_ZH.get(text, text) if lang == "zh" else text
     task = cfg.get("task") or "GardenTask"
     if task != "DailyTask":
-        return _result([(word("Weekly garden"), True)], "")
+        return _result([(word("Weekly garden"), True, None)], "")
     folder = toolcheck.okww_config_dir(cfg)
     path = os.path.join(folder, "DailyTask.json") if folder else ""
     data = read_json(path) if path else None
@@ -89,9 +99,9 @@ def wuthering(cfg, lang):
     extras = data.get(OKWW_EXTRA)
     if not isinstance(extras, list):
         return None
-    tasks = [(f"{word(OKWW_FARM)}: {word(str(data[OKWW_FARM]))}", True)]
-    tasks += [(word(key), data.get(key)) for key in OKWW_SWITCHES if key in data]
-    tasks += [(word(name), name in extras) for name in OKWW_EXTRAS]
+    tasks = [(f"{word(OKWW_FARM)}: {word(str(data[OKWW_FARM]))}", True, None)]   # a choice, not a switch
+    tasks += [(word(key), data.get(key), ("switch", key)) for key in OKWW_SWITCHES if key in data]
+    tasks += [(word(name), name in extras, ("extra", name)) for name in OKWW_EXTRAS]
     return _result(tasks, path)
 
 
@@ -99,7 +109,8 @@ def bluearchive(cfg, lang):
     from .games import bluearchive as ba
     found = ba.read_events(ba.event_paths(cfg.get("baas_dir") or ""))
     for path, events in found.items():   # the config BAAS runs on startup comes first
-        tasks = [(e.get("event_name") or e.get("func_name"), e.get("enabled", True)) for e in events]
+        tasks = [(e.get("event_name") or e.get("func_name"), e.get("enabled", True), (i, e.get("func_name") or ""))
+                 for i, e in enumerate(events)]
         if tasks:
             return _result(tasks, path)
     return None
@@ -138,7 +149,7 @@ def zzz(cfg, lang):
     except OSError:
         return None
     names = od_app_names(folder)
-    return _result([(names.get(app, app), on.lower() == "true") for app, on in apps], path)
+    return _result([(names.get(app, app), on.lower() == "true", app) for app, on in apps], path)
 
 
 # March7th Assistant's task switches in config.yaml, in the order its task page lists them
@@ -161,7 +172,7 @@ def starrail(cfg, lang):
     for key, zh, en in M7_TASKS:
         m = re.search(rf"^{key}:[ \t]*(true|false)\b", text, re.M | re.I)
         if m:
-            tasks.append((zh if lang == "zh" else en, m.group(1).lower() == "true"))
+            tasks.append((zh if lang == "zh" else en, m.group(1).lower() == "true", key))
     return _result(tasks, toolcheck.m7_config_path(cfg))
 
 
@@ -174,7 +185,7 @@ def genshin(cfg, lang):
     if not isinstance(names, dict) or not isinstance(enabled, dict):
         return None
     paths = toolcheck.bgi_paths(cfg)
-    return _result([(names.get(tid, tid), on) for tid, on in enabled.items()], paths[2] if paths else "")
+    return _result([(names.get(tid, tid), on, tid) for tid, on in enabled.items()], paths[2] if paths else "")
 
 
 READERS = {"endfield": endfield, "arknights": arknights, "wuthering": wuthering, "bluearchive": bluearchive,
@@ -194,3 +205,146 @@ def tasks(gid, cfg, lang="en"):
     except Exception as e:   # an unknown shape is "can't tell", never a crash
         print(f"tool tasks ({gid}): {type(e).__name__}: {e}")
         return None
+
+
+# --- turning one task on or off -----------------------------------------------------------
+
+CHANGED = "tasks.changed"   # the file no longer looks like the list that was shown
+_backed_up = set()          # files already copied aside since the app started
+
+
+def _backup(path):
+    """True the first time a file is changed, so the copy is what it was before any switch
+    here was touched (a copy on every change would soon be a copy of our own edits)."""
+    first = path not in _backed_up
+    _backed_up.add(path)
+    return first
+
+
+def _edit_json(path, change):
+    if not path or not os.path.isfile(path):
+        raise FixError("fix.no_file")
+    data, layout = toolfix.load(path)
+    change(data)
+    toolfix.save(path, data, layout, backup=_backup(path))
+
+
+def _edit_text(path, pattern, on):
+    """Swap the one true/false that `pattern` captures between group 1 and group 3."""
+    if not path or not os.path.isfile(path):
+        raise FixError("fix.no_file")
+    with open(path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    if len(pattern.findall(text)) != 1:
+        raise FixError(CHANGED)
+    new = pattern.sub(lambda m: m.group(1) + _same_case(m.group(2), on) + m.group(3), text)
+    toolfix.save_text(path, new, backup=_backup(path))
+
+
+def _same_case(old, on):
+    word = "true" if on else "false"
+    return word.capitalize() if old[:1].isupper() else word
+
+
+def _flip(item, field, on):
+    """Set a switch that must already be a plain true/false (missing counts as on)."""
+    if not isinstance(item, dict) or not isinstance(item.get(field, True), bool):
+        raise FixError(CHANGED)
+    item[field] = on
+
+
+def _at(items, index, field, expected):
+    """The item at `index`, when it is still the one the list showed."""
+    if not isinstance(items, list) or not 0 <= index < len(items) or not isinstance(items[index], dict) \
+            or (items[index].get(field) or "") != expected:
+        raise FixError(CHANGED)
+    return items[index]
+
+
+def set_endfield(cfg, key, on):
+    from .games import maaend_tasks
+
+    def change(data):
+        instance = maaend_tasks.find_instance(data)
+        _flip(_at((instance or {}).get("tasks"), key[0], "taskName", key[1]), "enabled", on)
+    _edit_json(toolcheck.maaend_config_path(cfg), change)
+
+
+def set_arknights(cfg, key, on):
+    def change(data):
+        current = toolcheck.maa_current(data) if isinstance(data, dict) else None
+        _flip(_at((current or {}).get("TaskQueue"), key[0], "TaskType", key[1]), "IsEnable", on)
+    _edit_json(toolcheck.maa_config_path(cfg), change)
+
+
+def set_wuthering(cfg, key, on):
+    kind, name = key
+    folder = toolcheck.okww_config_dir(cfg)
+
+    def change(data):
+        if not isinstance(data, dict) or OKWW_FARM not in data:
+            raise FixError(CHANGED)
+        if kind == "switch":
+            if name not in data:
+                raise FixError(CHANGED)
+            return _flip(data, name, on)
+        extras = data.get(OKWW_EXTRA)
+        if not isinstance(extras, list) or not all(isinstance(e, str) for e in extras):
+            raise FixError(CHANGED)
+        if on and name not in extras:
+            extras.append(name)
+        elif not on:
+            extras[:] = [e for e in extras if e != name]
+    _edit_json(os.path.join(folder, "DailyTask.json") if folder else "", change)
+
+
+def set_bluearchive(cfg, key, on):
+    from .games import bluearchive as ba
+    found = ba.read_events(ba.event_paths(cfg.get("baas_dir") or ""))
+    path = next((p for p, events in found.items() if events), "")   # the file the list was read from
+    _edit_json(path, lambda data: _flip(_at(data, key[0], "func_name", key[1]), "enabled", on))
+
+
+def set_zzz(cfg, key, on):
+    path = (zzz(cfg, "zh") or {}).get("file") or ""
+    pattern = re.compile(rf"(-\s*app_id:\s*['\"]?{re.escape(key)}['\"]?[ \t]*\r?\n\s*enabled:\s*)(true|false)()", re.I)
+    _edit_text(path, pattern, on)
+
+
+def set_starrail(cfg, key, on):
+    if key not in {k for k, _, _ in M7_TASKS}:
+        raise FixError(CHANGED)
+    _edit_text(toolcheck.m7_config_path(cfg), re.compile(rf"(^{key}:[ \t]*)(true|false)(\b)", re.M | re.I), on)
+
+
+def set_genshin(cfg, key, on):
+    paths = toolcheck.bgi_paths(cfg)
+
+    def change(data):
+        enabled = data.get("TaskEnabledList") if isinstance(data, dict) else None
+        if not isinstance(enabled, dict) or key not in enabled:
+            raise FixError(CHANGED)
+        _flip(enabled, key, on)
+    _edit_json(paths[2] if paths else "", change)
+
+
+WRITERS = {"endfield": set_endfield, "arknights": set_arknights, "wuthering": set_wuthering,
+           "bluearchive": set_bluearchive, "zzz": set_zzz, "starrail": set_starrail, "genshin": set_genshin}
+
+
+def set_task(gid, cfg, key, on, running=toolfix.tool_running):
+    """Turn one task of the tool on or off. Returns None when done, or an i18n key saying
+    why not; nothing is written unless the file still has the shape the list was read from."""
+    writer = WRITERS.get(gid)
+    if writer is None or key is None:
+        return "fix.choose_in_tool"
+    if running(gid, cfg):
+        return "fix.tool_running"
+    try:
+        writer(cfg, key, bool(on))
+    except FixError as e:
+        return str(e)
+    except Exception as e:   # an unknown shape: leave the file alone
+        print(f"could not switch a task of {gid}: {type(e).__name__}: {e}")
+        return "fix.failed"
+    return None

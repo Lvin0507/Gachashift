@@ -22,8 +22,9 @@ from .widgets import (Choice, DayChips, Field, ImageBox, PillTabs, Toggle, butto
 
 
 def tool_tasks_card(app, gid, game_cfg):
-    """What the tool is set to run, read from its own settings: a look, not a place to change
-    it. The tool's own page is where tasks are set."""
+    """What the tool is set to run, read from its own settings, each task with its switch.
+    A switch changes the tool's own file (tooltasks.set_task); what a task does in detail
+    stays in the tool, whose own page is the reference."""
     tool = TOOLS[gid][0]
     card, inner = panel(spacing=8)
     head = QHBoxLayout()
@@ -37,19 +38,60 @@ def tool_tasks_card(app, gid, game_cfg):
     if found is None:
         inner.addWidget(label(app.tr("tasks.unknown", tool=tool), "muted", wrap=True))
         return card
+    tasks, keys = found["tasks"], found["keys"]
+    state = [on for _, on in tasks]
+    count = label("", "hint")
+    said = label("", "hint", wrap=True)
+    said.hide()
+
+    def show_count():
+        count.setText(app.tr("tasks.count", on=sum(state), n=len(state)))
+
+    def restyle(widget, name):
+        widget.setObjectName(name)
+        widget.style().unpolish(widget)
+        widget.style().polish(widget)
+
+    def say(text, kind):
+        restyle(said, kind)
+        said.setText(text)
+        said.show()
+
+    def switched(i, toggle, name, on):
+        if state[i] == on:   # being put back after a refusal
+            return
+        problem = tooltasks.set_task(gid, game_cfg, keys[i], on)
+        if problem:
+            toggle.setChecked(not on)
+            say(app.tr(problem, tool=tool), "error")
+            return
+        state[i] = on
+        restyle(name, "" if on else "muted")
+        show_count()
+        say(app.tr("tasks.saved", tool=tool), "hint")
+
     grid = QGridLayout()
-    grid.setHorizontalSpacing(24)
-    grid.setVerticalSpacing(4)
-    tasks = found["tasks"]
+    grid.setHorizontalSpacing(32)
+    grid.setVerticalSpacing(6)
     rows = (len(tasks) + 1) // 2
-    for i, (name, on) in enumerate(tasks):
-        line = label(("✓  " if on else "–  ") + name, None if on else "muted")
-        grid.addWidget(line, i % rows, i // rows)
+    for i, (text, on) in enumerate(tasks):
+        line = QHBoxLayout()
+        line.setSpacing(10)
+        name = label(text, None if on else "muted")
+        line.addWidget(name, 1)
+        if keys[i] is None:   # a choice made in the tool, not a switch
+            line.addWidget(label(app.tr("tasks.in_tool"), "hint"))
+        else:
+            toggle = Toggle(on)
+            toggle.toggled.connect(lambda now, i=i, toggle=toggle, name=name: switched(i, toggle, name, now))
+            line.addWidget(toggle)
+        grid.addLayout(line, i % rows, i // rows)
     grid.setColumnStretch(0, 1)
     grid.setColumnStretch(1, 1)
     inner.addLayout(grid)
-    on_count = sum(1 for _, on in tasks if on)
-    inner.addWidget(label(app.tr("tasks.count", on=on_count, n=len(tasks)), "hint"))
+    show_count()
+    inner.addWidget(count)
+    inner.addWidget(said)
     inner.addWidget(label(app.tr("tasks.note", tool=tool), "hint", wrap=True))
     return card
 

@@ -20,6 +20,7 @@ def write(path, data):
 class ToolTasksTest(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
+        tooltasks._backed_up.clear()
 
     def at(self, *parts):
         return os.path.join(self.root, *parts)
@@ -104,6 +105,131 @@ class ToolTasksTest(unittest.TestCase):
             "TaskDefinitions": {"a": "领取邮件", "b": "自动秘境"}, "TaskEnabledList": {"a": True, "b": False}})
         found = tooltasks.tasks("genshin", {"bgi_path": self.at("BGI", "BetterGI.exe")}, "zh")
         self.assertEqual(found["tasks"], [("领取邮件", True), ("自动秘境", False)])
+
+    # --- switching a task ---
+
+    def closed(self, gid, cfg):
+        return False
+
+    def switch(self, gid, cfg, name, on, lang="zh"):
+        found = tooltasks.tasks(gid, cfg, lang)
+        key = found["keys"][[n for n, _ in found["tasks"]].index(name)]
+        return tooltasks.set_task(gid, cfg, key, on, running=self.closed)
+
+    def state(self, gid, cfg, lang="zh"):
+        return dict(tooltasks.tasks(gid, cfg, lang)["tasks"])
+
+    def test_switch_maaend_and_backup(self):
+        path = write(self.at("MaaEnd", "config", "mxu-MaaEnd.json"), json.dumps({
+            "settings": {"autoStartInstanceId": "a"}, "instances": [
+                {"id": "b", "name": "other", "tasks": [{"taskName": "DailyRewards", "enabled": True}]},
+                {"id": "a", "name": "日常", "tasks": [{"taskName": "VisitFriends", "enabled": False},
+                                                     {"taskName": "DailyRewards", "enabled": True}]}]},
+            ensure_ascii=False, indent=4).replace("\n", "\r\n"))
+        write(self.at("MaaEnd", "interface.json"), {"task": [
+            {"name": "DailyRewards", "entry": "DailyRewardStart"}, {"name": "VisitFriends", "entry": "V"}]})
+        cfg = {"maaend_path": self.at("MaaEnd", "MaaEnd.exe")}
+        before = pathlib.Path(path).read_bytes()
+        self.assertIsNone(self.switch("endfield", cfg, "DailyRewards", False))
+        self.assertEqual(self.state("endfield", cfg), {"VisitFriends": False, "DailyRewards": False})
+        after = pathlib.Path(path).read_bytes()
+        self.assertIn(b"\r\n    ", after)                                   # same line ends and indent
+        data = json.loads(after)
+        self.assertTrue(data["instances"][0]["tasks"][0]["enabled"])       # the other config is untouched
+        # the copy is the file before the first change, also after a second change
+        self.assertIsNone(self.switch("endfield", cfg, "VisitFriends", True))
+        self.assertEqual(pathlib.Path(path + ".gachashift-backup").read_bytes(), before)
+
+    def test_switch_needs_the_tool_closed(self):
+        path = write(self.at("MAA", "config", "gui.new.json"), {"Current": "Default", "Configurations": {"Default": {
+            "TaskQueue": [{"Name": "", "IsEnable": True, "TaskType": "Fight"}]}}})
+        cfg = {"maa_path": self.at("MAA", "MAA.exe")}
+        before = pathlib.Path(path).read_bytes()
+        key = tooltasks.tasks("arknights", cfg, "zh")["keys"][0]
+        self.assertEqual(tooltasks.set_task("arknights", cfg, key, False, running=lambda gid, c: True),
+                         "fix.tool_running")
+        self.assertEqual(pathlib.Path(path).read_bytes(), before)
+        self.assertFalse(os.path.exists(path + ".gachashift-backup"))
+        self.assertIsNone(tooltasks.set_task("arknights", cfg, key, False, running=self.closed))
+        self.assertEqual(self.state("arknights", cfg), {"理智作战": False})
+
+    def test_switch_refuses_a_list_that_moved(self):
+        # the tool's list was reordered (or changed shape) after ours was read: nothing is written
+        path = write(self.at("MAA", "config", "gui.new.json"), {"Current": "Default", "Configurations": {"Default": {
+            "TaskQueue": [{"Name": "", "IsEnable": True, "TaskType": "Fight"},
+                          {"Name": "", "IsEnable": True, "TaskType": "Award"}]}}})
+        cfg = {"maa_path": self.at("MAA", "MAA.exe")}
+        keys = tooltasks.tasks("arknights", cfg, "zh")["keys"]
+        write(path, {"Current": "Default", "Configurations": {"Default": {
+            "TaskQueue": [{"Name": "", "IsEnable": True, "TaskType": "Award"}]}}})
+        before = pathlib.Path(path).read_bytes()
+        for key in keys:
+            self.assertEqual(tooltasks.set_task("arknights", cfg, key, False, running=self.closed), "tasks.changed")
+        self.assertEqual(pathlib.Path(path).read_bytes(), before)
+        write(path, {"Current": "Default", "Configurations": {"Default": {
+            "TaskQueue": [{"Name": "", "IsEnable": "yes", "TaskType": "Fight"}]}}})
+        self.assertEqual(tooltasks.set_task("arknights", cfg, keys[0], False, running=self.closed), "tasks.changed")
+        write(path, "not json")
+        self.assertEqual(tooltasks.set_task("arknights", cfg, keys[0], False, running=self.closed), "fix.failed")
+        self.assertEqual(tooltasks.set_task("arknights", {}, keys[0], False, running=self.closed), "fix.no_file")
+        self.assertEqual(tooltasks.set_task("arknights", cfg, None, False, running=self.closed), "fix.choose_in_tool")
+
+    def test_switch_okww(self):
+        log = self.at("ok-ww", "data", "apps", "ok-ww", "working", "logs", "ok-ww.log")
+        write(log, "")
+        path = write(self.at("ok-ww", "data", "apps", "ok-ww", "working", "configs", "DailyTask.json"), {
+            "Which to Farm": "Tacet Suppression", "Farm Nightmare Nest for Daily Echo": True,
+            "Use Echo Box for Daily Echo": False, "Additional Tasks to Run After Daily Task": ["Check Weekly Garden"]})
+        cfg = {"log_path": log, "task": "DailyTask"}
+        found = tooltasks.tasks("wuthering", cfg, "en")
+        self.assertIsNone(found["keys"][0])   # which to farm is a choice
+        self.assertIsNone(self.switch("wuthering", cfg, "Use Echo Box for Daily Echo", True, "en"))
+        self.assertIsNone(self.switch("wuthering", cfg, "Teleport and Farm 4C Echo", True, "en"))
+        self.assertIsNone(self.switch("wuthering", cfg, "Check Weekly Garden", False, "en"))
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        self.assertEqual(data, {"Which to Farm": "Tacet Suppression", "Farm Nightmare Nest for Daily Echo": True,
+                                "Use Echo Box for Daily Echo": True,
+                                "Additional Tasks to Run After Daily Task": ["Teleport and Farm 4C Echo"]})
+
+    def test_switch_baas_and_bettergi(self):
+        write(self.at("BAAS", "config", "1", "config.json"), {"autostart": True, "name": "JP"})
+        path = write(self.at("BAAS", "config", "1", "event.json"), [
+            {"event_name": "咖啡厅", "func_name": "cafe_reward", "enabled": True, "next_tick": 1},
+            {"event_name": "无限制决战", "func_name": "joint_firing_drill", "enabled": False, "next_tick": 2}])
+        cfg = {"baas_dir": self.at("BAAS")}
+        self.assertIsNone(self.switch("bluearchive", cfg, "无限制决战", True))
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        self.assertEqual([(e["enabled"], e["next_tick"]) for e in data], [(True, 1), (True, 2)])
+
+        write(self.at("BGI", "User", "config.json"), {})
+        flow = write(self.at("BGI", "User", "OneDragon", "默认配置.json"), {
+            "TaskDefinitions": {"a": "领取邮件", "b": "自动秘境"}, "TaskEnabledList": {"a": True, "b": False},
+            "Other": 1.0})
+        cfg = {"bgi_path": self.at("BGI", "BetterGI.exe")}
+        self.assertIsNone(self.switch("genshin", cfg, "领取邮件", False))
+        data = json.loads(pathlib.Path(flow).read_text(encoding="utf-8"))
+        self.assertEqual(data["TaskEnabledList"], {"a": False, "b": False})
+        self.assertEqual(data["Other"], 1.0)
+
+    def test_switch_yaml_files_keep_everything_else(self):
+        m7 = write(self.at("M7", "userdata", "config.yaml"),
+                   "check_update: true\r\npower_enable: true # 清体力\r\ndaily_enable: True\r\n"
+                   "daily_memory_one_enable: true\r\nfight_enable: false # 锄大地\r\n")
+        cfg = {"m7_path": self.at("M7", "March7th Assistant.exe")}
+        self.assertIsNone(self.switch("starrail", cfg, "清体力", False))
+        self.assertIsNone(self.switch("starrail", cfg, "每日实训", False))
+        self.assertEqual(pathlib.Path(m7).read_bytes().decode("utf-8"),
+                         "check_update: true\r\npower_enable: false # 清体力\r\ndaily_enable: False\r\n"
+                         "daily_memory_one_enable: true\r\nfight_enable: false # 锄大地\r\n")
+
+        write(self.at("OD", "config", "one_dragon.yml"), "instance_list:\n- idx: 1\n  active_in_od: true\n")
+        group = write(self.at("OD", "config", "01", "one_dragon", "_group.yml"),
+                      "app_list:\n- app_id: city_fund\n  enabled: true\n- app_id: city_fund_extra\n  enabled: true\n")
+        cfg = {"od_dir": self.at("OD")}
+        self.assertIsNone(self.switch("zzz", cfg, "city_fund", False))
+        self.assertEqual(pathlib.Path(group).read_text(encoding="utf-8"),
+                         "app_list:\n- app_id: city_fund\n  enabled: false\n- app_id: city_fund_extra\n  enabled: true\n")
+        self.assertEqual(tooltasks.set_task("zzz", cfg, "not_there", False, running=self.closed), "tasks.changed")
 
     def test_unknown_shapes_are_not_shown(self):
         # nothing set, files missing, or a shape from some later version: no list, no error

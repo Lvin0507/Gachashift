@@ -221,11 +221,29 @@ WATCH = [
     # version is read, and what tells a restart for an update from the end of a run
     # --- the task lists shown on the Games page (gachashift/tooltasks.py) ---
     {
+        "repo": "MistEO/MXU",
+        "game": "Endfield",
+        "used_in": "gachashift/tooltasks.py",
+        "why": "The Games page lists MaaEnd's tasks from the config that runs on launch and switches "
+               "each task's `enabled`.",
+        "paths": ["src"],
+        "strings": ["taskName", "enabled: boolean", "autoStartInstanceId"],
+    },
+    {
+        "repo": "MaaAssistantArknights/MaaAssistantArknights",
+        "game": "Arknights",
+        "used_in": "gachashift/tooltasks.py",
+        "why": "The Games page lists MAA's task queue from gui.new.json and switches each task's "
+               "`IsEnable`.",
+        "paths": ["src/MaaWpfGui/Configuration"],
+        "strings": ["TaskQueue", "IsEnable", "TaskType", "public string Name"],
+    },
+    {
         "repo": "OneDragon-Anything/ZenlessZoneZero-OneDragon",
         "game": "Zenless Zone Zero",
         "used_in": "gachashift/tooltasks.py",
-        "why": "The Games page lists OneDragon's apps from config/<instance>/one_dragon/_group.yml "
-               "and names them from each app's *_const.py.",
+        "why": "The Games page lists OneDragon's apps from config/<instance>/one_dragon/_group.yml, "
+               "names them from each app's *_const.py and switches each app's `enabled`.",
         "paths": ["src/one_dragon/base/operation/application", "src/zzz_od/application/city_fund"],
         "strings": ['"_group.yml"', '"app_list"', '"app_id"', '"enabled"', "APP_ID = 'city_fund'", "APP_NAME = "],
     },
