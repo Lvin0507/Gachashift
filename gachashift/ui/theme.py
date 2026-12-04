@@ -135,9 +135,11 @@ QLabel#status {{ color: {MUTED}; font-size: 13px; }}
 QLabel#status[kind="ok"] {{ color: {OK}; }}
 QLabel#status[kind="fail"] {{ color: {FAIL}; }}
 QLabel#status[kind="accent"] {{ color: {accent}; }}
-QLabel#stepdone {{ color: {OK}; font-size: 16px; }}
+QLabel#stepdone {{ color: {OK}; font-size: 14px; font-weight: 700; background: {rgba(LINE, 0.6)}; border-radius: 13px; }}
 QLabel:disabled, QLabel#hint:disabled, QLabel#muted:disabled, QLabel#h2:disabled {{ color: {rgba(MUTED, 0.45)}; }}
-QLabel#steptodo {{ color: {MUTED}; font-size: 16px; }}
+QLabel#steptodo {{ color: {MUTED}; font-size: 13px; background: {rgba(LINE, 0.6)}; border-radius: 13px; }}
+QLabel#stepnow {{ color: {ON_ACCENT}; font-size: 13px; font-weight: 700; background: {accent}; border-radius: 13px; }}
+QLabel#h1small {{ font-size: 20px; font-weight: 700; }}
 
 QPushButton {{ background: {rgba(LINE, 0.95)}; border: none; border-radius: 8px; padding: 7px 14px; }}
 QPushButton:hover {{ background: {PICKED}; }}

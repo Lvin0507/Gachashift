@@ -211,6 +211,12 @@ class MainWindow(QWidget):
             self.tools_found.emit(found)
         threading.Thread(target=work, daemon=True).start()
 
+    def find_and_show(self):
+        """Find tools from the setup guide on Home, whose button then says it is looking."""
+        self.find_tools()
+        if self.page == "home":
+            self.show_page("home")
+
     def on_tools_found(self, found):
         self.finding = False
         changed = finder.fill_missing(self.cfg["games"], found)
@@ -363,9 +369,17 @@ class MainWindow(QWidget):
             self.changed()
             self.show_page("home")
 
+        def games_picked():
+            setup["games_picked"] = True
+            self.changed()
+            self.show_page("home")
+
+        # choosing games is done when the player says so (or has plainly moved on), not at the
+        # first switch: they may want several
+        picked = setup.get("games_picked") or setup.get("test_run_done") or bool(self.schedule)
         return [
-            {"key": "step1", "done": bool(enabled), "go": lambda: None},
-            {"key": "step2", "done": bool(enabled) and not not_ready,
+            {"key": "step1", "done": bool(enabled) and bool(picked), "go": games_picked, "ready": bool(enabled)},
+            {"key": "step2", "done": bool(enabled) and not not_ready, "games": enabled,
              "go": lambda: self.open_game(not_ready[0] if not_ready else (enabled or ["endfield"])[0])},
             # one finished run from the Run page is enough, however many games are turned on
             {"key": "step3", "done": bool(setup.get("test_run_done")), "go": lambda: self.show_page("run")},

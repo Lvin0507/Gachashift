@@ -30,12 +30,12 @@ To run from source instead, see [Guide → Run from source](guide.md#run-from-so
 
 ## 3. Follow "Get set up" on Home
 
-The top of Home has a five-step checklist, each step with a **Go** button:
+The top of Home has a setup guide that shows one step at a time, five in all, with what each step needs right in the card:
 
-<p align="center"><img src="../images/home.png" width="640" alt="The Get set up checklist on Home"></p>
+<p align="center"><img src="../images/home.png" width="640" alt="The setup guide on Home"></p>
 
-1. **Turn on the games you play** with the switches in Home's list.
-2. **Tell Gachashift where each tool is**: on the Games page, press **Find tools**. It looks for the tools and the games on your PC and fills in the empty settings. Check the paths; changes are saved by themselves, there is no Save button. Use Browse for anything it didn't find.
+1. **Turn on the games you play**: click their names in the card, then **Next**.
+2. **Tell Gachashift where each tool is**: press **Find tools** in the card. It looks for the tools and the games on your PC and fills in the empty settings; the card shows each game as ready or still needing something. Changes are saved by themselves, there is no Save button. For anything it didn't find, **Open its page** and use Browse under **Paths and other settings**.
 3. **Do one test run**: see step 4 below.
 4. **Connect Telegram or Discord (optional)**: under Settings → Telegram (or Discord), fill in the bot token and chat ID, or a Discord webhook, and press **Send a test message**. [Your phone](notes.md#your-phone-telegram-or-discord) walks through getting each of them. You can skip this; the report is also on the History page.
 5. **Choose when to run**: on the Schedule page, pick a time and press **Save schedule**.

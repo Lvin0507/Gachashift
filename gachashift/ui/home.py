@@ -16,7 +16,7 @@ from ..report import detail_text, duration_text
 from ..runner import RUN_KEY, load_last_results
 from ..selfupdate import can_self_update
 from ..toolfix import can_fix
-from ..winutil import DAY_KEYS_EN, DAY_KEYS_ZH, missing_items, plain_name
+from ..winutil import DAY_KEYS_EN, DAY_KEYS_ZH, missing_items, plain_name, short_name
 from . import theme
 from .widgets import ImageBox, ProgressBar, Toggle, button, label, panel, restyle, shadowed
 
@@ -55,42 +55,74 @@ def last_result_text(app, entry):
 
 
 def setup_card(app, steps):
+    """The first-run guide: one step at a time, with what that step needs right in the card.
+    The marks at the top show how far along it is."""
     card, box = panel("setup", spacing=12)
-    done = sum(1 for s in steps if s["done"])
+    current = next(i for i, s in enumerate(steps) if not s["done"])
+    step = steps[current]
     head = QHBoxLayout()
+    head.setSpacing(8)
     head.addWidget(label(app.tr("setup.title"), "h2"))
     head.addStretch()
-    head.addWidget(label(app.tr("setup.progress", done=done, total=len(steps)), "muted"))
+    for i, other in enumerate(steps):
+        mark = label("✓" if other["done"] else str(i + 1),
+                     "stepdone" if other["done"] else ("stepnow" if i == current else "steptodo"))
+        mark.setFixedSize(26, 26)
+        mark.setAlignment(Qt.AlignCenter)
+        mark.setToolTip(app.tr(f"setup.{other['key']}"))
+        head.addWidget(mark)
     box.addLayout(head)
 
-    grid = QGridLayout()
-    grid.setHorizontalSpacing(14)
-    grid.setVerticalSpacing(10)
-    grid.setColumnStretch(1, 1)
-    first_open = next((i for i, s in enumerate(steps) if not s["done"]), None)
-    for row, step in enumerate(steps):
-        mark = label("✓" if step["done"] else str(row + 1), "stepdone" if step["done"] else "steptodo")
-        mark.setFixedWidth(22)
-        mark.setAlignment(Qt.AlignTop | Qt.AlignHCenter)
-        grid.addWidget(mark, row, 0, Qt.AlignTop)
-        text = QVBoxLayout()
-        text.setSpacing(2)
-        title = label(app.tr(f"setup.{step['key']}"), "gamename")
-        title.setProperty("off", "true" if step["done"] else "false")
-        text.addWidget(title)
-        if not step["done"]:
-            text.addWidget(label(app.tr(f"setup.{step['key']}.hint"), "hint", wrap=True))
-        grid.addLayout(text, row, 1)
-        if not step["done"]:
-            actions = QHBoxLayout()
-            actions.setSpacing(6)
-            if step.get("skip"):
-                actions.addWidget(button(app.tr("setup.skip"), None, step["skip"]))
-            # the next step to do stands out; the rest stay quiet
-            go = button(app.tr("setup.go"), "primary" if row == first_open else None, step["go"])
-            actions.addWidget(go)
-            grid.addLayout(actions, row, 2, Qt.AlignTop)
-    box.addLayout(grid)
+    box.addWidget(label(app.tr("setup.step_of", n=current + 1, total=len(steps)), "hint"))
+    box.addWidget(label(app.tr(f"setup.{step['key']}"), "h1small"))
+    box.addWidget(label(app.tr(f"setup.{step['key']}.hint"), "muted", wrap=True))
+    actions = QHBoxLayout()
+    actions.setSpacing(8)
+
+    if step["key"] == "step1":
+        chips = QHBoxLayout()
+        chips.setSpacing(6)
+        for game in ordered(app.cfg):
+            chip = button(short_name(game.id, app.lang), "chip")
+            chip.setCheckable(True)
+            chip.setChecked(bool(app.cfg["games"][game.id].get("enabled")))
+
+            def picked(on, gid=game.id):
+                app.set_game_value(gid, "enabled", on)
+                app.rebuild_soon("home", 120)   # the tiles below and "Next" follow
+            chip.toggled.connect(picked)
+            chips.addWidget(chip)
+        chips.addStretch()
+        box.addLayout(chips)
+        go = button(app.tr("setup.next"), "primary", step["go"])
+        go.setEnabled(step["ready"])
+        actions.addWidget(go)
+    elif step["key"] == "step2":
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(4)
+        grid.setColumnStretch(2, 1)
+        for row, gid in enumerate(step["games"]):
+            missing = len(missing_items(gid, app.cfg["games"][gid]))
+            grid.addWidget(label(plain_name(gid, app.lang)), row, 0)
+            grid.addWidget(label(app.tr("setup.tool_missing", n=missing) if missing else app.tr("setup.tool_ready"),
+                                 "last_warn" if missing else "last_ok"), row, 1)
+            if missing:
+                grid.addWidget(button(app.tr("setup.open_game"), "link", lambda _=False, gid=gid: app.open_game(gid)),
+                               row, 2, Qt.AlignLeft)
+        box.addLayout(grid)
+        find = button(app.tr("finder.searching_short") if app.finding else app.tr("finder.button"), "primary",
+                      app.find_and_show)
+        find.setEnabled(not app.finding)
+        actions.addWidget(find)
+    elif step["key"] == "step4":
+        actions.addWidget(button("Telegram", "primary", lambda: app.show_page("settings", "telegram")))
+        actions.addWidget(button("Discord", None, lambda: app.show_page("settings", "discord")))
+        actions.addWidget(button(app.tr("setup.skip"), None, step["skip"]))
+    else:
+        actions.addWidget(button(app.tr(f"setup.{step['key']}.go"), "primary", step["go"]))
+    actions.addStretch()
+    box.addLayout(actions)
     return card
 
 
