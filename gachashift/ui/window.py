@@ -13,7 +13,7 @@ import threading
 
 from PySide6.QtCore import QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPixmap
-from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QMessageBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QVBoxLayout, QWidget
 
 from .. import __version__, finder, health, preflight, selfupdate, toolcheck, toolfix
 from ..config import app_dir, load_config, save_config
@@ -82,6 +82,12 @@ class MainWindow(QWidget):
         self.stopping = False
         self.run_timer = QTimer(self)
         self.run_timer.timeout.connect(self.poll_run)
+        self.save_timer = QTimer(self)   # saves a moment after the last change
+        self.save_timer.setSingleShot(True)
+        self.save_timer.timeout.connect(self.save)
+        self.saved_note = QTimer(self)   # takes "Saved" off the bar again
+        self.saved_note.setSingleShot(True)
+        self.saved_note.timeout.connect(lambda: self.status.text() == self.tr("saved") and self.set_status(""))
         if gamma_marker().exists() and self.running_info() is None:
             try:
                 restore_gamma()  # an earlier run ended without putting the screen back
@@ -136,6 +142,8 @@ class MainWindow(QWidget):
         if self.preflight == "busy":
             return
         self.preflight = "busy"
+        if self.cfg != self.saved_cfg:
+            self.save()
         cfg = copy.deepcopy(self.saved_cfg)  # what the morning run will actually use
         text = self.tr("preflight.message")
 
@@ -308,8 +316,10 @@ class MainWindow(QWidget):
             QTimer.singleShot(900, self.prepare_pages)
         if getattr(self, "stop_button", None) is not None and self.stop_button.isVisible():
             return  # the bar is showing that a run is going on
-        dirty = self.cfg != self.saved_cfg
-        self.set_status(self.tr("unsaved") if dirty else "")
+        # there is no Save button: a change is saved by itself a moment after the last one,
+        # so typing a path doesn't write the file on every letter
+        if self.cfg != self.saved_cfg:
+            self.save_timer.start(500)
 
     def set_game_value(self, gid, key, value):
         self.cfg["games"][gid][key] = value
@@ -440,7 +450,6 @@ class MainWindow(QWidget):
         self.stop_button = button(self.tr("bar.stop"), "danger", self.stop_run)
         self.stop_button.hide()
         bar.addWidget(self.stop_button)
-        bar.addWidget(button(self.tr("save"), "primary", self.save))
         right.addLayout(bar)
         root.addLayout(right, 1)
         self.show_page(self.page, animate=False)
@@ -525,12 +534,7 @@ class MainWindow(QWidget):
 
     def start_run(self, *options):
         if self.cfg != self.saved_cfg:
-            answer = QMessageBox.question(self, self.tr("run.unsaved_title"), self.tr("run.unsaved_ask"),
-                                          QMessageBox.Save | QMessageBox.Cancel, QMessageBox.Save)
-            if answer != QMessageBox.Save:
-                self.run_status.setText(self.tr("test.unsaved"))
-                return
-            self.save()
+            self.save()   # a change from the last half second: the run reads the saved file
         # the run writes everything it prints to today's log; the app shows that file as it grows
         self.run_log = str(app_dir() / "logs" / f"gachashift_{datetime.date.today():%Y-%m-%d}.log")
         self.run_start_offset = self.run_offset = log_size(self.run_log)
@@ -611,6 +615,7 @@ class MainWindow(QWidget):
 
     # ---------- save and close ----------
     def save(self):
+        self.save_timer.stop()
         save_config(self.cfg)
         self.saved_cfg = copy.deepcopy(self.cfg)
         problems = []
@@ -621,12 +626,13 @@ class MainWindow(QWidget):
                 if missing:
                     names = ", ".join(self.tr(f"f.{key}") for key in missing)
                     problems.append(f"{plain_name(game_cls.id, self.lang)} ({names})")
-        if self.page == "home":
-            self.show_page("home")  # statuses may have changed
+        if getattr(self, "stop_button", None) is not None and self.stop_button.isVisible():
+            return  # the bar is showing that a run is going on
         if problems:
             self.set_status(self.tr("save.missing", items="; ".join(problems)), "fail")
         else:
             self.set_status(self.tr("saved"), "ok")
+            self.saved_note.start(2500)
 
     # ---------- where the window was ----------
     @staticmethod
@@ -667,12 +673,6 @@ class MainWindow(QWidget):
             event.ignore()
             return
         if self.cfg != self.saved_cfg:
-            answer = QMessageBox.question(self, self.tr("quit.title"), self.tr("quit.ask"),
-                                          QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel)
-            if answer == QMessageBox.Cancel:
-                event.ignore()
-                return
-            if answer == QMessageBox.Yes:
-                self.save()
+            self.save()   # a change from the last half second
         self.keep_place()
         event.accept()
