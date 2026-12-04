@@ -32,15 +32,17 @@ Gachashift 还需要每个工具的几项设置是对的，例如「完成后退
 
 首页最上面有设置向导，一次只显示一步，共五步，每一步要用的东西都直接在卡片里：
 
-<p align="center"><img src="../images/home.png" width="640" alt="首页的设置向导"></p>
-
 1. **打开你玩的游戏**：在卡片里点游戏的名字，然后按 **下一步**。
 2. **告诉 Gachashift 每个工具在哪里**：按卡片里的 **自动寻找工具**，它会在你电脑上找工具和游戏本体，填进空着的地方；卡片会显示每款游戏已就绪还是还缺东西。改动会自己保存，没有保存按钮。找不到的，按 **打开它的页面**，在「路径和其他设置」里用「浏览」自己选。
 3. **做一次测试运行**：见下面第 4 步。
 4. **连接 Telegram 或 Discord（可选）**：按卡片里的 **Telegram** 或 **Discord**，跟着那一页最上面的向导走：贴上 bot token（或 Webhook 网址），剩下的它会自己做，包括发测试消息。每一样去哪里拿，[手机：Telegram 或 Discord](notes.md#手机telegram-或-discord) 有一步一步的说明。不连也可以，战报会留在「历史」页。
 5. **设定每天几点运行**：到「排程」页选时间，按 **保存排程**。
 
-<p align="center"><img src="../images/games.png" width="640" alt="按完自动寻找工具后的游戏页"></p>
+<p align="center"><img src="../images/games.zh.png" width="640" alt="找到工具后的游戏页"></p>
+
+五步都做完后向导会收起，首页每天早上给你一个总结：
+
+<p align="center"><img src="../images/home.zh.png" width="640" alt="全部设置好后的首页"></p>
 
 ## 4. 第一次测试：一款一款来
 
@@ -52,7 +54,7 @@ Gachashift 还需要每个工具的几项设置是对的，例如「完成后退
 
 这一款没问题，再测下一款。全部都测过，再用 **立即全部运行** 跑一次完整的，确认游戏之间的衔接也正常。
 
-<p align="center"><img src="../images/run.png" width="640" alt="运行页"></p>
+<p align="center"><img src="../images/run.zh.png" width="640" alt="运行进行中的运行页"></p>
 
 ## 5. 睡前检查
 

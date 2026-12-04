@@ -30,7 +30,7 @@ Gachashift doesn't play the games itself. Each morning it opens the automation t
 
 ## Download
 
-Get `Gachashift-x.y.z.zip` from [Releases](https://github.com/Lvin0507/Gachashift/releases/latest), unzip it to a folder you can write to (not Program Files), and open `Gachashift.exe`; the app walks you through the setup. When a newer version is out, Home offers it: **Update** downloads it, checks it against the checksum published with the release and installs it in place, keeping your settings and logs. Windows may say it "protected your PC", because the exe isn't code-signed: choose **More info → Run anyway**. To run from source instead, see the [guide](docs/en/guide.md#run-from-source).
+Get `Gachashift-x.y.z.zip` from [Releases](https://github.com/Lvin0507/Gachashift/releases/latest), unzip it to a folder you can write to (not Program Files), and open `Gachashift.exe`; a guide on Home takes you through the setup one step at a time, and connecting Telegram or Discord is a matter of pasting one token or link. When a newer version is out, Home offers it: **Update** downloads it, checks it against the checksum published with the release and installs it in place, keeping your settings and logs. Windows may say it "protected your PC", because the exe isn't code-signed: choose **More info → Run anyway**. To run from source instead, see the [guide](docs/en/guide.md#run-from-source).
 
 You also need the automation tool for each game you play, set up and working on its own first.
 
@@ -47,7 +47,11 @@ You also need the automation tool for each game you play, set up and working on 
 | Genshin Impact | [BetterGI](https://github.com/babalae/better-genshin-impact) | Mail, daily commissions, commission reward, expeditions, domains (resin) |
 | Anything else | Any program or script | **＋ Add another program** on Home: Gachashift starts it, waits until it closes, a line shows up in its log, or a set time passes, and reports done or failed |
 
-Each game can be turned on or off and given its own weekdays. When everything is done, Gachashift sends a short report to Telegram or Discord (English by default, Chinese optional). Anything you need to do by hand comes first; a game where everything worked takes one line, and only the tasks that need a look are listed:
+Each game can be turned on or off and given its own weekdays, and its page lists the tasks its tool is set to run, each with a switch:
+
+<p align="center"><img src="docs/images/games.png" width="720" alt="A game's page: its switch, weekdays and the tool's tasks"></p>
+
+When everything is done, Gachashift sends a short report to Telegram or Discord (English by default, Chinese optional). Anything you need to do by hand comes first; a game where everything worked takes one line, and only the tasks that need a look are listed:
 
 ```
 🌅 Gachashift report (12-02)
@@ -78,6 +82,10 @@ The run log under History keeps the full list of every task.
 
 Going to bed with it set up? [Before bed](docs/en/notes.md#before-bed) has the few settings that keep the screen dark all night.
 
+<p align="center"><img src="docs/images/run.png" width="720" alt="The Run page while a run is going on"></p>
+
+- **Watch it work**: the Run page shows the games as a timeline and, for the game that is running, each task as its tool gets through it.
+
 - **Someone still at the PC?** At the scheduled time Gachashift looks for keyboard and mouse use, a full-screen program and sound. If someone is there, a small corner window asks to start now, later or skip today; a full-screen game is never interrupted, and the run waits instead. Your phone is told either way, and there is a latest time it starts by. All of it is adjustable under Settings → Someone at the PC.
 - **Stop at any time** by holding **Ctrl+Alt+Shift+S** for a second, from the tray icon, or with Stop in the app. The game is closed and the report lists what finished.
 - **Follow it from your phone**: one quiet Telegram / Discord message is updated as each game starts and ends; only the report at the end makes a sound.
@@ -95,7 +103,7 @@ Going to bed with it set up? [Before bed](docs/en/notes.md#before-bed) has the f
   | `/cancel` | Undoes `/skip` or `/later` |
   | `/help` | This list |
 - **Pre-download and maintenance news** for Genshin, Star Rail and ZZZ: before the morning run, the phone gets one message when HoYoPlay opens a pre-download or announces a maintenance, so you can `/skip` that game on the day.
-- **A see-through progress window** shows the game being run, the time and the last log lines. Clicks go through it and screenshots can't see it, so the tools aren't bothered.
+- **A see-through progress window** shows the game being run, how many of its tasks are done and which one it is on, the time and the last log lines. Clicks go through it and screenshots can't see it, so the tools aren't bothered.
 - **The report keeps up with your tools**: each task you turn on in a tool shows up (in Genshin, every step of your BetterGI one-dragon config, down to each script in a script group), marked "(new task)" on its first day. Each game's time and the whole run's are given, and a task that fails comes with a screenshot.
 - **Gets past the usual hiccups**: a game where nothing got done is tried again after the others, Endfield redoes only the unfinished tasks, Blue Archive pop-ups BAAS doesn't know are tapped away, and client updates can be handled first (experimental).
 

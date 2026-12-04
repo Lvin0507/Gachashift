@@ -32,15 +32,17 @@ To run from source instead, see [Guide → Run from source](guide.md#run-from-so
 
 The top of Home has a setup guide that shows one step at a time, five in all, with what each step needs right in the card:
 
-<p align="center"><img src="../images/home.png" width="640" alt="The setup guide on Home"></p>
-
 1. **Turn on the games you play**: click their names in the card, then **Next**.
 2. **Tell Gachashift where each tool is**: press **Find tools** in the card. It looks for the tools and the games on your PC and fills in the empty settings; the card shows each game as ready or still needing something. Changes are saved by themselves, there is no Save button. For anything it didn't find, **Open its page** and use Browse under **Paths and other settings**.
 3. **Do one test run**: see step 4 below.
 4. **Connect Telegram or Discord (optional)**: press **Telegram** or **Discord** in the card and follow the guide at the top of that page: paste a bot token (or a webhook URL) and it does the rest, test message included. [Your phone](notes.md#your-phone-telegram-or-discord) walks through getting each of them. You can skip this; the report is also on the History page.
 5. **Choose when to run**: on the Schedule page, pick a time and press **Save schedule**.
 
-<p align="center"><img src="../images/games.png" width="640" alt="The Games page after Find tools"></p>
+<p align="center"><img src="../images/games.png" width="640" alt="A game's page once its tool is found"></p>
+
+When all five are done the guide goes away, and Home sums up each morning:
+
+<p align="center"><img src="../images/home.png" width="640" alt="Home once everything is set up"></p>
 
 ## 4. The first test: one game at a time
 
@@ -52,7 +54,7 @@ On the Run page, use **Test one game** with the game you're most sure of:
 
 When that game works, test the next. Once all of them work, use **Run everything now** for one full run, to see the games follow each other properly.
 
-<p align="center"><img src="../images/run.png" width="640" alt="The Run page"></p>
+<p align="center"><img src="../images/run.png" width="640" alt="The Run page while a run is going on"></p>
 
 ## 5. Before bed
 
