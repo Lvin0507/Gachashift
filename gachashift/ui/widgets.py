@@ -39,6 +39,82 @@ def panel(name="panel", margins=(20, 16, 20, 16), spacing=10):
     return frame, layout
 
 
+class Fold(QFrame):
+    """A panel that shows one line (a title and where things stand) until it is clicked, then
+    its contents below. The contents are only built the first time it opens."""
+
+    OPEN_MS = 180
+    flipped = Signal(bool)
+
+    def __init__(self, title, summary="", kind="hint", fill=None, opened=False):
+        super().__init__()
+        self.setObjectName("panel")
+        self.fill, self.filled, self.opened = fill, False, False
+        col = QVBoxLayout(self)
+        col.setContentsMargins(20, 12, 20, 12)
+        col.setSpacing(0)
+        self.head = QPushButton()
+        self.head.setObjectName("fold")
+        self.head.setCursor(Qt.PointingHandCursor)
+        row = QHBoxLayout(self.head)
+        row.setContentsMargins(0, 4, 0, 4)
+        row.setSpacing(10)
+        self.arrow = label("▸", "muted")
+        self.arrow.setFixedWidth(14)
+        row.addWidget(self.arrow)
+        row.addWidget(label(title, "h2"))
+        row.addStretch()
+        self.summary = label(summary, kind)
+        row.addWidget(self.summary)
+        self.head.setMinimumHeight(self.head.layout().sizeHint().height())
+        self.head.clicked.connect(lambda: self.set_open(not self.opened))
+        col.addWidget(self.head)
+        self.holder = QWidget()
+        self.body = QVBoxLayout(self.holder)
+        self.body.setContentsMargins(0, 10, 0, 6)
+        self.body.setSpacing(10)
+        self.holder.hide()
+        col.addWidget(self.holder)
+        self._grow = QPropertyAnimation(self.holder, b"maximumHeight", self)
+        self._grow.setDuration(self.OPEN_MS)
+        self._grow.setEasingCurve(QEasingCurve.OutCubic)
+        self._grow.finished.connect(self._settled)
+        if opened:
+            self.set_open(True, animate=False)
+
+    def set_summary(self, text, kind=None):
+        self.summary.setText(text)
+        if kind:
+            self.summary.setObjectName(kind)
+            restyle(self.summary)
+
+    def set_open(self, on, animate=True):
+        if on and not self.filled and self.fill:
+            self.fill(self.body)
+            self.filled = True
+        self.opened = on
+        self.arrow.setText("▾" if on else "▸")
+        self._grow.stop()
+        if not animate:
+            self.holder.setMaximumHeight(16777215)
+            self.holder.setVisible(on)
+        else:
+            self.holder.show()
+            full = self.holder.sizeHint().height()
+            self._grow.setStartValue(self.holder.height() if not on else 0)
+            self._grow.setEndValue(full if on else 0)
+            if on:
+                self.holder.setMaximumHeight(0)
+            self._grow.start()
+        self.flipped.emit(on)
+
+    def _settled(self):
+        if self.opened:
+            self.holder.setMaximumHeight(16777215)   # free to grow with its contents again
+        else:
+            self.holder.hide()
+
+
 def shadowed(widget):
     """A soft dark shadow, for text that sits straight on the background image."""
     if theme.LIGHT and not theme.current.background:

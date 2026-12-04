@@ -153,6 +153,9 @@ QPushButton:disabled {{ color: {MUTED}; background: {rgba(LINE, 0.5)}; }}
 QPushButton#primary {{ background: {accent}; color: {ON_ACCENT}; font-weight: 700; padding: 8px 22px; }}
 QPushButton#primary:hover {{ background: {shade(accent, 0.9)}; }}
 QPushButton#danger {{ background: {FAIL}; color: {"#FFFFFF" if LIGHT else BG}; font-weight: 700; padding: 8px 22px; }}
+QPushButton#fold {{ background: transparent; padding: 0; border-radius: 8px; text-align: left; }}
+QPushButton#fold:hover {{ background: {rgba(LINE, 0.35)}; }}
+QPushButton#fold:pressed {{ background: {rgba(LINE, 0.6)}; }}
 QPushButton#link {{ background: transparent; color: {accent}; padding: 0; text-align: left; }}
 QPushButton#link:hover {{ text-decoration: underline; }}
 QPushButton#move {{ background: transparent; color: {MUTED}; padding: 0 4px; font-size: 13px; }}

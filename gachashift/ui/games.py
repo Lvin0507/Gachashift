@@ -14,86 +14,93 @@ from ..games.custom import is_custom, remove_custom
 from ..system import bring_to_front, main_window_of, move_mouse_to
 from ..toolcheck import bgi_files, bgi_flow_names, check_bgi
 from ..winutil import (DAY_KEYS_EN, DAY_KEYS_ZH, PATH_KINDS, STEAM_ONLY, TOOLS, fields_of, launcher_of,
-                       parse_point, plain_name, short_name, window_under_cursor)
+                       missing_items, parse_point, plain_name, short_name, window_under_cursor)
 from .. import tooltasks
 from . import theme
-from .widgets import (Choice, DayChips, Field, ImageBox, PillTabs, Toggle, button, label, panel, pick_file,
+from .widgets import (Choice, DayChips, Field, Fold, ImageBox, PillTabs, Toggle, button, label, panel, pick_file,
                       shadowed)
 
 
-def tool_tasks_card(app, gid, game_cfg):
+def keep_fold(app, name, fold):
+    """A fold opens the way it was last left, on whichever game's page."""
+    fold.flipped.connect(lambda on: app.folds.__setitem__(name, on))
+    return fold
+
+
+def tool_tasks_fold(app, gid, game_cfg):
     """What the tool is set to run, read from its own settings, each task with its switch.
     A switch changes the tool's own file (tooltasks.set_task); what a task does in detail
-    stays in the tool, whose own page is the reference."""
+    stays in the tool, whose own page is the reference. Folded to one line until opened."""
     tool = TOOLS[gid][0]
-    card, inner = panel(spacing=8)
-    head = QHBoxLayout()
-    head.addWidget(label(app.tr("tasks.title", tool=tool), "h2"), 1)
-    path = game_cfg.get(tooltasks.TOOL_PATHS.get(gid, "")) or ""
-    if path and os.path.exists(path):
-        head.addWidget(button(app.tr("tasks.open", tool=tool), None, lambda: open_tool(path)))
-    head.addWidget(button(app.tr("tasks.reload"), None, lambda: app.show_page("games")))
-    inner.addLayout(head)
     found = tooltasks.tasks(gid, game_cfg, app.lang)
-    if found is None:
-        inner.addWidget(label(app.tr("tasks.unknown", tool=tool), "muted", wrap=True))
-        return card
-    tasks, keys = found["tasks"], found["keys"]
+    tasks, keys = (found["tasks"], found["keys"]) if found else ([], [])
     state = [on for _, on in tasks]
-    count = label("", "hint")
-    said = label("", "hint", wrap=True)
-    said.hide()
 
-    def show_count():
-        count.setText(app.tr("tasks.count", on=sum(state), n=len(state)))
+    def count():
+        return app.tr("tasks.count", on=sum(state), n=len(state)) if found else app.tr("tasks.unread")
 
-    def restyle(widget, name):
-        widget.setObjectName(name)
-        widget.style().unpolish(widget)
-        widget.style().polish(widget)
-
-    def say(text, kind):
-        restyle(said, kind)
-        said.setText(text)
-        said.show()
-
-    def switched(i, toggle, name, on):
-        if state[i] == on:   # being put back after a refusal
+    def fill(inner):
+        head = QHBoxLayout()
+        head.addStretch()
+        path = game_cfg.get(tooltasks.TOOL_PATHS.get(gid, "")) or ""
+        if path and os.path.exists(path):
+            head.addWidget(button(app.tr("tasks.open", tool=tool), None, lambda: open_tool(path)))
+        head.addWidget(button(app.tr("tasks.reload"), None, lambda: app.show_page("games")))
+        if found is None:
+            inner.addWidget(label(app.tr("tasks.unknown", tool=tool), "muted", wrap=True))
+            inner.addLayout(head)
             return
-        problem = tooltasks.set_task(gid, game_cfg, keys[i], on)
-        if problem:
-            toggle.setChecked(not on)
-            say(app.tr(problem, tool=tool), "error")
-            return
-        state[i] = on
-        restyle(name, "" if on else "muted")
-        show_count()
-        say(app.tr("tasks.saved", tool=tool), "hint")
+        said = label("", "hint", wrap=True)
+        said.hide()
 
-    grid = QGridLayout()
-    grid.setHorizontalSpacing(32)
-    grid.setVerticalSpacing(6)
-    rows = (len(tasks) + 1) // 2
-    for i, (text, on) in enumerate(tasks):
-        line = QHBoxLayout()
-        line.setSpacing(10)
-        name = label(text, None if on else "muted")
-        line.addWidget(name, 1)
-        if keys[i] is None:   # a choice made in the tool, not a switch
-            line.addWidget(label(app.tr("tasks.in_tool"), "hint"))
-        else:
-            toggle = Toggle(on)
-            toggle.toggled.connect(lambda now, i=i, toggle=toggle, name=name: switched(i, toggle, name, now))
-            line.addWidget(toggle)
-        grid.addLayout(line, i % rows, i // rows)
-    grid.setColumnStretch(0, 1)
-    grid.setColumnStretch(1, 1)
-    inner.addLayout(grid)
-    show_count()
-    inner.addWidget(count)
-    inner.addWidget(said)
-    inner.addWidget(label(app.tr("tasks.note", tool=tool), "hint", wrap=True))
-    return card
+        def restyle(widget, name):
+            widget.setObjectName(name)
+            widget.style().unpolish(widget)
+            widget.style().polish(widget)
+
+        def say(text, kind):
+            restyle(said, kind)
+            said.setText(text)
+            said.show()
+
+        def switched(i, toggle, name, on):
+            if state[i] == on:   # being put back after a refusal
+                return
+            problem = tooltasks.set_task(gid, game_cfg, keys[i], on)
+            if problem:
+                toggle.setChecked(not on)
+                say(app.tr(problem, tool=tool), "error")
+                return
+            state[i] = on
+            restyle(name, "" if on else "muted")
+            fold.set_summary(count())
+            say(app.tr("tasks.saved", tool=tool), "hint")
+
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(32)
+        grid.setVerticalSpacing(6)
+        rows = (len(tasks) + 1) // 2
+        for i, (text, on) in enumerate(tasks):
+            line = QHBoxLayout()
+            line.setSpacing(10)
+            name = label(text, None if on else "muted")
+            line.addWidget(name, 1)
+            if keys[i] is None:   # a choice made in the tool, not a switch
+                line.addWidget(label(app.tr("tasks.in_tool"), "hint"))
+            else:
+                toggle = Toggle(on)
+                toggle.toggled.connect(lambda now, i=i, toggle=toggle, name=name: switched(i, toggle, name, now))
+                line.addWidget(toggle)
+            grid.addLayout(line, i % rows, i // rows)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+        inner.addLayout(grid)
+        inner.addWidget(said)
+        inner.addWidget(label(app.tr("tasks.note", tool=tool), "hint", wrap=True))
+        inner.addLayout(head)
+
+    fold = Fold(app.tr("tasks.title", tool=tool), count(), fill=fill, opened=app.folds.get("tasks", False))
+    return keep_fold(app, "tasks", fold)
 
 
 def open_tool(path):
@@ -157,18 +164,40 @@ def build(app):
     days.changed.connect(lambda value: app.set_game_value(gid, "days", value))
     inner.addWidget(days)
     box.addWidget(card)
-    if not custom:
-        box.addWidget(tool_tasks_card(app, gid, game_cfg))
+    def add_fields(inner):
+        inner.setSpacing(18)
+        for key, kind, extra in fields_of(gid, game_cfg):
+            steam = game_cfg.get("client") == "steam" if gid == "zzz" else game_cfg.get("steam_client")
+            if gid in ("zzz", "wuthering") and not steam and key in STEAM_ONLY:
+                continue
+            if custom and key == "done_line" and game_cfg.get("done_when") != "log":
+                continue
+            field = make_field(app, gid, key, kind, extra)
+            if not custom and hasattr(field, "edit"):
+                field.edit.textChanged.connect(lambda _: show_missing())   # a path typed or browsed
+            inner.addWidget(field)
 
-    card, inner = panel(spacing=18)
-    for key, kind, extra in fields_of(gid, game_cfg):
-        steam = game_cfg.get("client") == "steam" if gid == "zzz" else game_cfg.get("steam_client")
-        if gid in ("zzz", "wuthering") and not steam and key in STEAM_ONLY:
-            continue
-        if custom and key == "done_line" and game_cfg.get("done_when") != "log":
-            continue
-        inner.addWidget(make_field(app, gid, key, kind, extra))
-    box.addWidget(card)
+    def show_missing():
+        n = len(missing_items(gid, game_cfg))
+        fold.set_summary(app.tr("games.details_missing", n=n) if n else app.tr("games.details_ok"),
+                         "error" if n else "hint")
+
+    if custom:   # a program of the player's own is all settings: nothing to fold away
+        card, inner = panel(spacing=18)
+        add_fields(inner)
+        box.addWidget(card)
+    else:
+        # the paths are found by "Find tools" and then rarely touched: one line, unless
+        # something is still missing, which opens it
+        missing = bool(missing_items(gid, game_cfg))
+        fold = Fold(app.tr("games.details"), fill=add_fields)
+        show_missing()
+        if missing or app.folds.get("details"):
+            fold.set_open(True, animate=False)
+        if not missing:
+            keep_fold(app, "details", fold)   # one opened to fix a path isn't a wish to keep it open
+        box.addWidget(fold)
+        box.addWidget(tool_tasks_fold(app, gid, game_cfg))
     if custom:
         row = QHBoxLayout()
         row.addStretch()

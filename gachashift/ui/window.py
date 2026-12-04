@@ -67,6 +67,7 @@ class MainWindow(QWidget):
         self.settings_section = "general"   # the category the Settings page shows
         self.kept = {}        # page name -> its widget, built ahead and kept between visits
         self.kept_for = {}    # page name -> what it was built from (see page_basis)
+        self.folds = {}                     # the Games page's folded sections: name -> open
         self.previous_game = None           # the Games page's last game, for its highlight to glide
         self.schedule = scheduled_time()   # "HH:MM" or None; asking Windows is slow, so cache it
         self._background = (None, None, 0)  # (path, QPixmap, veil alpha) cache
