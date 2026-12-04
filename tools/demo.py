@@ -25,6 +25,19 @@ from gachashift import config  # noqa: E402
 PUBLIC = os.environ.get("PUBLIC") or ""
 HOME = Path(tempfile.mkdtemp(prefix="gachashift-demo-", dir=PUBLIC if os.path.isdir(PUBLIC) else None))
 config.app_dir = lambda: HOME   # before anything else is imported: every module takes it from here
+# The settings file's path was worked out when config was imported, and load_config and
+# save_config carry it as their default. Without these three lines the demo saved its made-up
+# settings over the real config.json (4 Dec).
+config.CONFIG_PATH = HOME / "config.json"
+config.load_config.__defaults__ = (config.CONFIG_PATH,)
+config.save_config.__defaults__ = (config.CONFIG_PATH,)
+REAL_CONFIG = ROOT / "config.json"
+
+
+def real_config_untouched(before):
+    """The demo's promise, checked rather than assumed: the real settings file is the same
+    bytes (or as absent) as when the demo started."""
+    return before == (REAL_CONFIG.read_bytes() if REAL_CONFIG.exists() else None)
 
 
 def write(path, data):
@@ -155,6 +168,7 @@ def main():
     args = args.parse_args()
 
     from gachashift import __version__
+    before = REAL_CONFIG.read_bytes() if REAL_CONFIG.exists() else None
     cfg = copy.deepcopy(config.DEFAULT_CONFIG)
     cfg["language"] = args.lang
     cfg["options"]["check_updates"] = False
@@ -177,6 +191,7 @@ def main():
     nothing = lambda *a, **k: None   # noqa: E731
     remote.keep_running = nothing                    # no listener for Telegram or Discord
     W.load_config = lambda: copy.deepcopy(cfg)
+    W.save_config = lambda new: config.save_config(new, HOME / "config.json")   # by name, whatever the default
     W.scheduled_time = lambda: "04:00"               # Windows' task list isn't asked
     for page in (W, games_page, home_page):          # every pretend tool counts as set up
         page.missing_items = lambda gid, game_cfg: []
@@ -198,6 +213,9 @@ def main():
         code = app.exec()
     finally:
         shutil.rmtree(HOME, ignore_errors=True)
+        if not real_config_untouched(before):
+            print("WARNING: config.json changed while the demo was open. The demo is not meant to touch it; "
+                  "look at the config.backup-<date>.json files beside it.")
     sys.exit(code)
 
 

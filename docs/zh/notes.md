@@ -73,6 +73,7 @@ token 和 Webhook 网址不要给别人：拿到的人就能用你的 bot 发消
 
 - 游戏没跑好时，Gachashift 会截图，跟在战报后面发到 Telegram 或 Discord。请用只有你自己看得到的 bot 或私人频道，挂机前把有敏感内容的视窗关掉。不想发截图的话，在「设置 → 运行时」关掉「游戏没跑好时附上截图」。
 - Telegram token 和 Discord webhook 存在 `config.json` 里。不要把这个文件传给别人，也不要上传到 GitHub。要给人看问题时，用「历史」页的 **打包问题回报**：它会先拿掉 token、webhook、游戏 UID 和 Windows 用户名。zip 里还是有截图，发出前可以先看一下。
+- 每天第一次保存前，Gachashift 会把当时的设置复制成 `config.json` 旁边的 `config.backup-<日期>.json`，保留最新五份。设置不见了或变得不对时，关掉 App，删掉 `config.json`，把想要的那份改名成 `config.json` 就行。备份里同样有 token 和 webhook，一样不要外传。
 
 ## 账号风险
 

@@ -73,6 +73,7 @@ Keep the tokens and the webhook URL to yourself: anyone with them can post as yo
 
 - When a game goes badly, Gachashift takes a screenshot and sends it after the report to Telegram or Discord. Use a bot or channel only you can see, and close windows with anything private before leaving it to run. To send none, turn off "Send a screenshot when a game doesn't go well" under Settings → While running.
 - The Telegram token and Discord webhook are kept in `config.json`. Don't give that file to anyone or upload it to GitHub. To show someone a problem, use **Pack a problem report** on the History page: it takes out the token, webhook, game UIDs and your Windows user name first. The zip still holds screenshots, so have a look before sending it.
+- Before the first save of each day, Gachashift copies your settings to `config.backup-<date>.json` beside `config.json` and keeps the newest five. If your settings are ever lost or wrong, close the app, delete `config.json` and rename the copy you want to `config.json`. The copies hold the same token and webhook, so keep them private too.
 
 ## Account risk
 

@@ -5,8 +5,10 @@ On first run, an existing .env from the old pagent.py is migrated automatically.
 """
 
 import copy
+import datetime
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -117,7 +119,30 @@ def load_config(path=CONFIG_PATH):
     return copy.deepcopy(DEFAULT_CONFIG)
 
 
+BACKUPS_KEPT = 5
+
+
+def backup_config(path, today=None):
+    """Before the first save of a day, copy the settings as they are to
+    config.backup-<date>.json beside them, and keep the newest few. Whatever goes wrong with
+    the settings later (4 Dec: a demo wrote its made-up ones over the real file), the ones
+    from before that day are still there."""
+    path = Path(path)
+    today = today or datetime.date.today()
+    copy_to = path.with_name(f"{path.stem}.backup-{today:%Y-%m-%d}{path.suffix}")
+    try:
+        if not path.exists() or copy_to.exists():
+            return
+        shutil.copy2(path, copy_to)
+        old = sorted(path.parent.glob(f"{path.stem}.backup-*{path.suffix}"))[:-BACKUPS_KEPT]
+        for stale in old:
+            stale.unlink()
+    except OSError as e:
+        print(f"Settings not backed up: {e}")
+
+
 def save_config(cfg, path=CONFIG_PATH):
+    backup_config(path)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(cfg, f, ensure_ascii=False, indent=2)
 
