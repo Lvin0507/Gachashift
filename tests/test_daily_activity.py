@@ -25,6 +25,29 @@ class ZZZActivityTest(unittest.TestCase):
         self.assertEqual(self.od("活跃度已满"), [("活跃度奖励", R.OK, "activity full")])
         self.assertEqual(self.od("活跃度未满"), [("活跃度奖励", R.WARN, "activity not full")])
 
+    def test_not_full_fails_the_app(self):
+        from gachashift.games.zzz import parse_od_log
+        text = ("[06:00:00.000] [operation.py 451] [INFO]: 指令[ 执行应用组 一条龙 ] 节点 运行应用 返回状态 Success\n"
+                "[06:00:01.000] [operation.py 451] [INFO]: 指令[ 活跃度奖励 ] 节点 检测游戏窗口 返回状态 Success\n"
+                "[06:00:02.000] [operation.py 451] [INFO]: 指令[ 活跃度奖励 ] 节点 查看奖励结果 -> 识别活跃度 返回状态 活跃度未满\n"
+                "[06:00:03.000] [operation.py 702] [ERROR]: 指令[ 活跃度奖励 ] 执行失败 返回状态 活跃度未满\n")
+        rep = parse_od_log(text, R.GameReport("zzz"), 5)
+        self.assertEqual([(t.key, t.status, t.detail) for t in rep.tasks],
+                         [("活跃度奖励", R.WARN, "activity not full")])
+
+    def test_already_done_means_full(self):
+        # 4 Dec 13:08, a second run that day: OneDragon skips the app once the activity was full
+        from gachashift.games.zzz import parse_od_log
+        text = ("[13:07:38.075] [operation.py 451] [INFO]: 指令[ 执行应用组 one_dragon ] 节点 检测游戏窗口 返回状态 Success\n"
+                "[13:08:23.239] [operation.py 451] [INFO]: 指令[ 执行应用组 one_dragon ] 节点 执行应用 -> 执行应用 "
+                "返回状态 应用已完成 活跃度奖励\n"
+                "[13:08:43.529] [operation.py 451] [INFO]: 指令[ 执行应用组 one_dragon ] 节点 执行应用 -> 执行应用 "
+                "返回状态 应用已完成 丽都周纪 (领奖励)\n")
+        rep = parse_od_log(text, R.GameReport("zzz"), 5)
+        rows = {t.key: (t.status, t.detail) for t in rep.tasks}
+        self.assertEqual(rows["活跃度奖励"], (R.ALREADY, "activity full"))
+        self.assertEqual(rows["丽都周纪 (领奖励)"], (R.ALREADY, ""))
+
     def test_real_log(self):
         from gachashift.games.zzz import parse_od_log
         rep = parse_od_log((LOGS / "onedragon_2026-11-15.log").read_text(encoding="utf-8"),

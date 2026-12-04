@@ -18,8 +18,11 @@ from .base import FailureShots, Game, minutes_since, remove_file
 
 GAME_EXE = "ZenlessZoneZero.exe"
 SERVER_UTC = {"asia": 8, "america": -5, "europe": 1}
-# 活跃度奖励 checks the day's activity after claiming (its 识别活跃度 node)
+# 活跃度奖励 checks the day's activity after claiming (its 识别活跃度 node). Not full fails the
+# app, so OneDragon runs it again next time; full ends it, and later runs that day skip it as
+# 应用已完成, which therefore also means full.
 ACTIVITY = {"活跃度已满": "activity full", "活跃度未满": "activity not full"}
+ACTIVITY_APP = "活跃度奖励"
 LINE = re.compile(r"指令\[ (.+?) \] (?:节点 .*?返回状态 (.*)|执行成功 返回状态 (.*)|执行失败 返回状态 (.*))$")
 
 
@@ -90,9 +93,12 @@ def parse_od_log(text, rep, minutes, stopped=False):
         rep.note("note.no_records")
         return rep
     for app, (status, detail) in results.items():
-        if app in activity and status == R.OK:
-            detail = activity[app]
-            status = R.OK if detail == "activity full" else R.WARN
+        if activity.get(app) == "activity full" and status == R.OK:
+            detail = "activity full"
+        elif activity.get(app) == "activity not full":
+            status, detail = R.WARN, "activity not full"   # OneDragon fails the app for it
+        elif app == ACTIVITY_APP and status == R.ALREADY and not detail:
+            detail = "activity full"
         if stopped and status == R.WARN:
             status = R.SKIPPED  # the app that was running when the user stopped
         rep.add(app, status, detail)

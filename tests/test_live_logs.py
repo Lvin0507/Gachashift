@@ -58,7 +58,9 @@ class OneDragonLogTest(unittest.TestCase):
     def test_27_nov(self):
         rep = parse_od_log(od_log(), R.GameReport("zzz"), 5)
         statuses = {t.key: t.status for t in rep.tasks}
-        self.assertEqual(statuses.pop("活跃度奖励"), R.FAIL)
+        # OneDragon failed the app because the activity wasn't full: said as that, a warning
+        self.assertEqual(statuses.pop("活跃度奖励"), R.WARN)
+        self.assertEqual(next(t.detail for t in rep.tasks if t.key == "活跃度奖励"), "activity not full")
         self.assertEqual(list(statuses), ["兑换码", "每日签到", "邮件", "录像店营业", "咖啡店", "丽都城募",
                                           "丽都周纪 (领奖励)"])
         self.assertTrue(all(s == R.OK for s in statuses.values()))
