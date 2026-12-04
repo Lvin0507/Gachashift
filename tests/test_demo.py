@@ -89,6 +89,43 @@ class DemoTest(unittest.TestCase):
         self.assertIn("FILES:assets,config.json,gachashift,tools", done.stdout)   # and nothing new beside it
         self.assertNotIn("WARNING", done.stdout)
 
+    def test_running_shows_the_run_in_any_windows_language(self):
+        # 4 Dec: with Chinese task names in running.json the Run page showed no run at all on
+        # Windows, which read the file in its own encoding. The file is plain ASCII now.
+        script = textwrap.dedent("""
+            import os, runpy, sys
+            os.environ["QT_QPA_PLATFORM"] = "offscreen"
+            from PySide6.QtCore import QTimer
+            from PySide6.QtWidgets import QApplication
+            run = QApplication.exec
+
+            def look(*args):
+                app = QApplication.instance()
+                window = next(w for w in app.topLevelWidgets() if w.isVisible())
+
+                def report():
+                    from gachashift.runner import running_file
+                    raw = running_file().read_bytes()
+                    print("ASCII:" + str(raw.isascii()))
+                    print("VIEW:" + str(getattr(window.scroll.widget(), "running_view", False)))
+                    print("TASKS:" + str(len((window.running_info() or {}).get("tasks", {}).get("rows", []))))
+                QTimer.singleShot(400, report)
+                QTimer.singleShot(700, app.quit)
+                return run()
+            QApplication.exec = staticmethod(look)
+            sys.argv = [sys.argv[1], "--running", "--lang", "zh"]
+            try:
+                runpy.run_path(sys.argv[0], run_name="__main__")
+            except SystemExit:
+                pass
+        """)
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, PUBLIC="", PYTHONDONTWRITEBYTECODE="1", TMP=tmp, TEMP=tmp, TMPDIR=tmp)
+            done = subprocess.run([sys.executable, "-c", script, str(ROOT / "tools" / "demo.py")], capture_output=True,
+                                  text=True, encoding="utf-8", timeout=120, cwd=tmp, env=env)
+        for line in ("ASCII:True", "VIEW:True", "TASKS:6"):
+            self.assertIn(line, done.stdout, done.stderr[-2000:])
+
 
 if __name__ == "__main__":
     unittest.main()

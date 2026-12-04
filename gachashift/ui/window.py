@@ -597,7 +597,7 @@ class MainWindow(QWidget):
     def running_info():
         """Details of a run in progress (from the app or the schedule), or None."""
         try:
-            info = json.loads(running_file().read_text())
+            info = json.loads(running_file().read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
         return info if psutil.pid_exists(info.get("pid", -1)) else None

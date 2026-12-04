@@ -187,7 +187,9 @@ def main():
     write(HOME / "last_run.json", last_run())
     write(HOME / "logs" / f"gachashift_{datetime.date.today():%Y-%m-%d}.log", LOG.format(version=__version__))
     if args.running:
-        write(HOME / "running.json", running_now(args.lang))
+        # plain ASCII, as the run itself writes it: the app used to read this file in Windows'
+        # own encoding, where UTF-8 Chinese doesn't decode and the run looked like no run at all
+        write(HOME / "running.json", json.dumps(running_now(args.lang)))
 
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication
