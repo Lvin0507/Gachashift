@@ -71,6 +71,8 @@ class Toggle(QAbstractButton):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(Qt.NoPen)
+        if not self.isEnabled():
+            p.setOpacity(0.35)   # a sub-option whose main switch makes it moot
         p.setBrush(QColor(theme.current.accent if self.isChecked() else theme.LINE))
         p.drawRoundedRect(QRectF(0, 3, 46, 20), 10, 10)
         p.setBrush(QColor(theme.TEXT))

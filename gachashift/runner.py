@@ -662,10 +662,12 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
     tg = cfg["telegram"]
     if send and tg.get("enabled") and tg.get("bot_token") and tg.get("chat_id") and reports:
         R.send_telegram(tg["bot_token"], tg["chat_id"], reports, lang,
-                        every_task=opts.get("report_every_task", False))
+                        every_task=opts.get("report_every_task", False),
+                        progress=opts.get("report_progress", True))
     dc = cfg.get("discord", {})
     if send and dc.get("enabled") and dc.get("webhook_url") and reports:
-        R.send_discord(dc["webhook_url"], reports, lang, every_task=opts.get("report_every_task", False))
+        R.send_discord(dc["webhook_url"], reports, lang, every_task=opts.get("report_every_task", False),
+                       progress=opts.get("report_progress", True))
     photos = screenshots_to_send(reports, stopped, lang)
     if send and photos:
         R.send_photos(cfg, photos)

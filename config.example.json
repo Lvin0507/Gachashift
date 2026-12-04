@@ -23,6 +23,7 @@
     "check_updates": true,
     "screenshots": true,
     "report_every_task": false,
+    "report_progress": true,
     "game_news": true,
     "overlay": true,
     "live_message": true,

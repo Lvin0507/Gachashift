@@ -18,13 +18,20 @@ from .widgets import Choice, Toggle, button, label, panel, shadowed
 LANGUAGES = [("en", "English"), ("zh", "中文")]
 
 
-def switch_row(text, checked, on_toggle):
+def switch_row(text, checked, on_toggle, indent=0):
     row = QHBoxLayout()
-    row.addWidget(label(text), 1)
+    if indent:
+        row.addSpacing(indent)   # a sub-option of the switch above
+    row.text = label(text)
+    row.addWidget(row.text, 1)
     toggle = Toggle(checked)
     toggle.toggled.connect(on_toggle)
     row.addWidget(toggle)
+    row.toggle = toggle
     return row
+
+
+SUB_INDENT = 28
 
 
 def dim_controls(app, options):
@@ -209,8 +216,9 @@ def build(app):
                       ("report_every_task", "general.every_task"),
                       ("game_news", "general.game_news"),
                       ("overlay", "general.overlay"), ("live_message", "general.live")):
-        inner.addLayout(switch_row(app.tr(text), bool(options.get(key, key != "report_every_task")),
-                                   lambda on, key=key: app.set_option(key, on)))
+        row = switch_row(app.tr(text), bool(options.get(key, key != "report_every_task")),
+                         lambda on, key=key: app.set_option(key, on))
+        inner.addLayout(row)
         if key == "dim_screen":
             inner.addWidget(label(app.tr("general.dim_hint"), "hint", wrap=True))
             inner.addWidget(dim_controls(app, options))
@@ -218,6 +226,19 @@ def build(app):
             inner.addWidget(label(app.tr("general.screenshots_hint"), "hint", wrap=True))
         if key == "report_every_task":
             inner.addWidget(label(app.tr("general.every_task_hint"), "hint", wrap=True))
+            # only the short report folds tasks away; with every task listed it has no effect
+            sub_row = switch_row(app.tr("general.progress"), bool(options.get("report_progress", True)),
+                                 lambda on: app.set_option("report_progress", on), indent=SUB_INDENT)
+            inner.addLayout(sub_row)
+            sub_hint = label(app.tr("general.progress_hint"), "hint", wrap=True)
+            sub_hint.setContentsMargins(SUB_INDENT, 0, 0, 0)
+            inner.addWidget(sub_hint)
+
+            def follow(every, sub_row=sub_row, sub_hint=sub_hint):
+                for widget in (sub_row.toggle, sub_row.text, sub_hint):
+                    widget.setEnabled(not every)
+            row.toggle.toggled.connect(follow)
+            follow(bool(options.get(key, False)))
         if key == "game_news":
             inner.addWidget(label(app.tr("general.game_news_hint"), "hint", wrap=True))
         if key == "overlay":

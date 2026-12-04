@@ -193,18 +193,31 @@ def actions(report, lang):
     return found
 
 
-def render_compact(report, lang):
+# The row that says how far the day got, kept in the short report even when it's fine
+PROGRESS_ROWS = {"endfield": "DailyRewardStart", "wuthering": "daily", "zzz": "活跃度奖励",
+                 "genshin": "commissions", "starrail": "daily"}
+
+
+def progress_row(report):
+    """The game's day-progress row (activity full, 110 points, 500/500, 4/4), or None."""
+    key = PROGRESS_ROWS.get(report.game)
+    return next((task for task in report.tasks if task.key == key and task.detail), None)
+
+
+def render_compact(report, lang, progress=True):
     """A game where everything is fine takes one line; otherwise only the tasks that need a
-    look are listed, with a count of the rest."""
+    look are listed, with a count of the rest. progress: the day's progress stays in either
+    way (the General page's "Keep each game's daily progress")."""
     if report.game == "system" or outcome(report) != "ok":
         if report.game == "system":
             return render_game(report, lang)
-        problems = [task for task in report.tasks if task.status not in CLEAN]
-        rest = len(report.tasks) - len(problems)
-        lines = render_game(GameReport(report.game, problems, report.notes, report.seconds), lang).split("\n")
+        shown = progress_row(report) if progress else None
+        listed = [task for task in report.tasks if task.status not in CLEAN or task is shown]
+        rest = len(report.tasks) - len(listed)
+        lines = render_game(GameReport(report.game, listed, report.notes, report.seconds), lang).split("\n")
         if rest:
             # the count goes right after the listed tasks, before the notes
-            lines.insert(1 + len(problems), t(lang, "compact.rest_done", n=rest))
+            lines.insert(1 + len(listed), t(lang, "compact.rest_done", n=rest))
         return "\n".join(lines)
     notes = dict(report.notes)
     if len(report.tasks) == 1:
@@ -214,6 +227,10 @@ def render_compact(report, lang):
         line = f"『{game_name(report.game, lang)}』" + (
             t(lang, "compact.all_done", n=len(report.tasks)) if report.tasks
             else t(lang, "compact.done"))
+        shown = progress_row(report) if progress else None
+        if shown:
+            line += t(lang, "compact.progress", task=report.label(shown.key, lang),
+                      detail=detail_text(shown.detail, lang))
     minutes = minutes_of(report)
     if minutes:
         line += t(lang, "compact.took", time=duration_text(minutes, lang))
@@ -233,7 +250,7 @@ def render_compact(report, lang):
     return line
 
 
-def render_all(reports, lang, compact=False, every_task=False):
+def render_all(reports, lang, compact=False, every_task=False, progress=True):
     """The whole report. compact: the version sent to phones, with what needs the player
     first; the full one goes to the run log (History). every_task: the phone version still
     lists every task, rather than "the other 14 done" (General: "List every task")."""
@@ -245,7 +262,7 @@ def render_all(reports, lang, compact=False, every_task=False):
             if todo else t(lang, "actions.none"))
     if total:
         head = total + "\n\n" + head
-    games = [render_game(r, lang) if every_task else render_compact(r, lang) for r in reports]
+    games = [render_game(r, lang) if every_task else render_compact(r, lang, progress) for r in reports]
     return "\n\n".join([head] + games)
 
 
@@ -264,11 +281,11 @@ def chunks_of(text, limit):
     return pieces
 
 
-def send_telegram(token, chat_id, reports, lang, every_task=False):
+def send_telegram(token, chat_id, reports, lang, every_task=False, progress=True):
     """Send the report; fall back to plain text if Telegram rejects the HTML. A message holds
     4096 characters, so a long report (every task listed) goes as several."""
     title = t(lang, "report.title", date=datetime.datetime.now().strftime("%m-%d"))
-    body = render_all(reports, lang, compact=True, every_task=every_task)
+    body = render_all(reports, lang, compact=True, every_task=every_task, progress=progress)
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     sent = True
     for i, piece in enumerate(chunks_of(body, 3800)):
@@ -332,22 +349,22 @@ def card_colour(reports):
     return CARD_OK
 
 
-def discord_cards(reports, lang, limit=4000, every_task=False):
+def discord_cards(reports, lang, limit=4000, every_task=False, progress=True):
     """The report as Discord embeds (one per message), coloured by card_colour. A card holds
     up to 4096 characters, so a long report is split between lines over several cards."""
     title = t(lang, "report.title", date=datetime.datetime.now().strftime("%m-%d"))
     colour = card_colour(reports)
-    chunks = chunks_of(render_all(reports, lang, compact=True, every_task=every_task), limit)
+    chunks = chunks_of(render_all(reports, lang, compact=True, every_task=every_task, progress=progress), limit)
     cards = [{"description": chunk, "color": colour} for chunk in chunks]
     if cards:
         cards[0]["title"] = title
     return cards
 
 
-def send_discord(webhook_url, reports, lang, every_task=False):
+def send_discord(webhook_url, reports, lang, every_task=False, progress=True):
     """Send the report to a Discord channel through a webhook, as coloured cards."""
     try:
-        for card in discord_cards(reports, lang, every_task=every_task):
+        for card in discord_cards(reports, lang, every_task=every_task, progress=progress):
             r = requests.post(webhook_url, json={"embeds": [card]}, timeout=15)
             if not r.ok:
                 print(f"Discord failed: HTTP {r.status_code}")

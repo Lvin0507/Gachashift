@@ -29,7 +29,20 @@ def zzz_15_nov():
 
 class CompactReportTest(unittest.TestCase):
     def test_all_done_is_one_line(self):
-        self.assertEqual(R.render_compact(zzz_15_nov(), "zh"), "『⚡ 绝区零』✅ 全部完成（8 项） · 6 分钟")
+        # the day's progress stays on the line (4 Dec: "others done" hid the activity)
+        self.assertEqual(R.render_compact(zzz_15_nov(), "zh"),
+                         "『⚡ 绝区零』✅ 全部完成（8 项） · 活跃度奖励：活跃度已满 · 6 分钟")
+        hsr = R.GameReport("starrail")
+        hsr.add("power", R.OK, "x3")
+        hsr.add("daily", R.OK, "500/500")
+        self.assertEqual(R.render_compact(hsr, "en"),
+                         "『🚂 Honkai: Star Rail』✅ All 2 done · Daily Training: 500/500")
+        # the General page's switch can leave it out
+        self.assertEqual(R.render_compact(hsr, "en", progress=False), "『🚂 Honkai: Star Rail』✅ All 2 done")
+        plain = R.GameReport("arknights")
+        plain.add("Mall", R.OK)
+        plain.add("Award", R.OK)
+        self.assertEqual(R.render_compact(plain, "en"), "『🎯 Arknights』✅ All 2 done")
 
     def test_single_task_keeps_its_detail(self):
         rep = R.GameReport("wuthering")
@@ -42,6 +55,20 @@ class CompactReportTest(unittest.TestCase):
         lines = R.render_compact(genshin_15_nov(), "zh").split("\n")
         self.assertEqual(lines[:4], ["『✨ 原神』", "每日委托：⚠️部分完成 (3/4)",
                                      "每日委托奖励：❌失败 (未领取)", "✅ 其余 2 项完成"])
+
+    def test_progress_listed_with_the_problems(self):
+        ef = R.GameReport("endfield")
+        ef.add("SeizeDeliveryJobsCheckOngoingJob", R.FAIL, "2/3 runs")
+        ef.add("GiftOperatorMain", R.OK)
+        ef.add("DailyRewardStart", R.OK, "activity full")
+        lines = R.render_compact(ef, "zh").split("\n")
+        self.assertEqual(len(lines), 4)
+        self.assertIn("活跃度已满", lines[2])
+        self.assertEqual(lines[3], "✅ 其余 1 项完成")
+        self.assertEqual(R.render_compact(ef, "zh", progress=False).split("\n")[2], "✅ 其余 2 项完成")
+        text = R.render_all([ef], "en", compact=True, progress=False)
+        self.assertNotIn("activity full", text)
+        self.assertIn("activity full", R.render_all([ef], "en", compact=True))
 
     def test_needs_you_comes_first(self):
         text = R.render_all([zzz_15_nov(), genshin_15_nov()], "zh", compact=True)
