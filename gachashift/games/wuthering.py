@@ -20,7 +20,7 @@ import time
 
 from .. import report as R
 from ..system import (StopRequested, kill, kill_processes, launch_and_click, log_size, pause,
-                      processes_in, read_since, restart_steam_if_running, ts)
+                      processes_in, read_since, open_steam_game, ts)
 from ..toolupdate import ToolAlive, wait_for_updaters
 from .base import Game
 
@@ -209,10 +209,8 @@ class WutheringWaves(Game):
             return None
         appid = self.cfg.get("steam_appid") or "3513350"
 
-        def open_it():
-            restart_steam_if_running()  # so the game inherits our admin rights
-            os.startfile(f"steam://rungameid/{appid}")
-        return open_it
+        launcher = self.cfg.get("launcher_exe") or "launcher_main.exe"
+        return lambda: open_steam_game(appid, (launcher, GAME_EXE))
 
     def _open_through_steam(self):
         self.game_started = launch_and_click(

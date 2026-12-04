@@ -12,7 +12,7 @@ import time
 
 from .. import report as R
 from ..system import (StopRequested, kill, kill_processes, launch_and_click, log_size, pause,
-                      process_running, processes_in, read_since, restart_steam_if_running, ts)
+                      process_running, processes_in, read_since, open_steam_game, ts)
 from ..toolupdate import ToolAlive, wait_for_updaters
 from .base import FailureShots, Game, minutes_since, remove_file
 
@@ -137,10 +137,7 @@ class ZenlessZoneZero(Game):
             return None
         appid = self.cfg.get("steam_appid")
 
-        def open_it():
-            restart_steam_if_running()
-            os.startfile(f"steam://rungameid/{appid}")
-        return open_it
+        return lambda: open_steam_game(appid, (self.cfg.get("launcher_exe"), GAME_EXE))
 
     def _open_through_steam(self):
         self.game_started = launch_and_click(

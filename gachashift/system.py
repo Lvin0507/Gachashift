@@ -993,6 +993,20 @@ def restart_steam_if_running():
     pause(3)
 
 
+def open_steam_game(appid, exes, running=None, restart=None, open_url=None):
+    """Ask Steam to start a game, unless its launcher or the game is already open: Steam then
+    only answers with an error window ("already running"), and the launcher that is open is
+    the one to click in. Returns True when Steam was asked."""
+    running = running or process_running
+    already = [exe for exe in exes if exe and running(exe)]
+    if already:
+        print(f"[{ts()}] {already[0]} is already open, so Steam isn't asked to start it again")
+        return False
+    (restart or restart_steam_if_running)()   # so the game inherits our admin rights
+    (open_url or os.startfile)(f"steam://rungameid/{appid}")
+    return True
+
+
 def start_steam_elevated(wait=45):
     """Make sure Steam is running with our admin rights and signed in before a tool
     launches a Steam game directly (Steam's DRM hands the launch back to Steam)."""
