@@ -286,8 +286,17 @@ class ImageBox(QWidget):
         else:
             self.setFixedHeight(height)
 
+    _loaded = {}   # (path, modified time) -> QPixmap: a page rebuilt doesn't read the file again
+
     def set_path(self, path):
-        self.pixmap = QPixmap(path) if path and os.path.exists(path) else QPixmap()
+        self.pixmap, self._fitted = QPixmap(), None
+        if path and os.path.exists(path):
+            key = (path, os.path.getmtime(path))
+            if key not in ImageBox._loaded:
+                if len(ImageBox._loaded) > 40:
+                    ImageBox._loaded.clear()
+                ImageBox._loaded[key] = QPixmap(path)
+            self.pixmap = ImageBox._loaded[key]
         self.update()
 
     def has_image(self):
@@ -304,7 +313,10 @@ class ImageBox(QWidget):
         if self.pixmap.isNull():
             p.fillRect(rect, QColor(theme.LINE))
             return
-        scaled = self.pixmap.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        if self._fitted is None or self._fitted[0] != self.size():
+            self._fitted = (self.size(), self.pixmap.scaled(self.size(), Qt.KeepAspectRatioByExpanding,
+                                                            Qt.SmoothTransformation))
+        scaled = self._fitted[1]
         x = (scaled.width() - self.width()) // 2
         y = (scaled.height() - self.height()) // 2
         p.drawPixmap(0, 0, scaled, x, y, self.width(), self.height())

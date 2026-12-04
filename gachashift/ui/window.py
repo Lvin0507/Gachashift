@@ -20,7 +20,7 @@ from ..config import app_dir, load_config, save_config
 from ..updates import newer_release
 from ..games import ordered
 from ..i18n import t
-from ..runner import running_file
+from ..runner import last_results_file, running_file
 from ..system import gamma_marker, log_size, read_since, restore_gamma, stop_file
 from ..winutil import (missing_items, plain_name, process_finished, scheduled_time, self_command,
                        start_elevated)
@@ -65,8 +65,8 @@ class MainWindow(QWidget):
         self.current_game = ordered(self.cfg)[0].id
         self.page = "home"
         self.settings_section = "general"   # the category the Settings page shows
-        self.settings_cache = None          # the Settings page, built ahead and kept
-        self.settings_seen = None           # the settings as that page shows them
+        self.kept = {}        # page name -> its widget, built ahead and kept between visits
+        self.kept_for = {}    # page name -> what it was built from (see page_basis)
         self.previous_game = None           # the Games page's last game, for its highlight to glide
         self.schedule = scheduled_time()   # "HH:MM" or None; asking Windows is slow, so cache it
         self._background = (None, None, 0)  # (path, QPixmap, veil alpha) cache
@@ -267,20 +267,45 @@ class MainWindow(QWidget):
         self.status.setProperty("kind", kind)
         restyle(self.status)
 
-    def prepare_settings(self):
-        """Build the Settings page while nothing else is going on, for an instant first visit."""
-        if self.settings_cache is None and self.page != "settings":
-            self.settings_cache = settings.build(self)
-            self.settings_cache.hide()
-            self.settings_seen = copy.deepcopy(self.cfg)
+    KEPT_PAGES = ("settings", "home")   # the heavy pages: built ahead, shown at once
+
+    def page_basis(self, name):
+        """Everything a kept page shows; when this differs, the page is built anew."""
+        basis = [copy.deepcopy(self.cfg)]
+        if name == "home":
+            try:
+                results = os.path.getmtime(last_results_file())
+            except OSError:
+                results = None
+            basis += [results, self.schedule, datetime.date.today(), id(self.update_info),
+                      [id(p) for p in self.health], self.lang]
+        return basis
+
+    def drop_kept(self, name):
+        page = self.kept.pop(name, None)
+        self.kept_for.pop(name, None)
+        if page is not None:
+            try:
+                page.deleteLater()
+            except RuntimeError:
+                pass   # went with the window's old layout
+
+    def prepare_pages(self):
+        """Build the kept pages while nothing else is going on, so visiting them is instant."""
+        builders = {"settings": settings.build, "home": home.build}
+        for name in self.KEPT_PAGES:
+            if name not in self.kept and self.page != name:
+                self.kept[name] = builders[name](self)
+                self.kept[name].hide()
+                self.kept_for[name] = self.page_basis(name)
 
     def changed(self):
-        if self.page != "settings" and getattr(self, "settings_cache", None) is not None \
-                and self.cfg != self.settings_seen:
-            # a setting changed somewhere else (Home's switches, a game added): build it anew
-            self.settings_cache.deleteLater()
-            self.settings_cache = None
-            QTimer.singleShot(900, self.prepare_settings)
+        stale = [name for name in list(getattr(self, "kept", {}))
+                 if self.page != name and self.kept_for.get(name) != self.page_basis(name)]
+        for name in stale:
+            self.drop_kept(name)   # something it shows changed on another page
+        if stale:
+            QTimer.singleShot(900, self.prepare_pages)
         if getattr(self, "stop_button", None) is not None and self.stop_button.isVisible():
             return  # the bar is showing that a run is going on
         dirty = self.cfg != self.saved_cfg
@@ -357,8 +382,14 @@ class MainWindow(QWidget):
                 self._background = (path, pixmap, veil_strength(pixmap))
             pixmap = self._background[1]
             if not pixmap.isNull():
-                p.setRenderHint(QPainter.SmoothPixmapTransform)
-                scaled = pixmap.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+                # scaling a large picture smoothly is slow, and a page sliding repaints the
+                # window every frame: keep the scaled copy until the window's size changes
+                key = (path, self.width(), self.height())
+                if getattr(self, "_scaled_key", None) != key:
+                    self._scaled = pixmap.scaled(self.size(), Qt.KeepAspectRatioByExpanding,
+                                                 Qt.SmoothTransformation)
+                    self._scaled_key = key
+                scaled = self._scaled
                 x = (scaled.width() - self.width()) // 2
                 y = (scaled.height() - self.height()) // 2
                 p.drawPixmap(0, 0, scaled, x, y, self.width(), self.height())
@@ -371,9 +402,8 @@ class MainWindow(QWidget):
     # ---------- layout ----------
     def build(self):
         """(Re)build the whole window, e.g. after the language changes."""
-        stale, self.settings_cache = self.settings_cache, None   # its texts are in the old language
-        if stale is not None:
-            stale.deleteLater()
+        for name in list(self.kept):
+            self.drop_kept(name)   # their texts are in the old language
         old = self.layout()
         if old:
             QWidget().setLayout(old)  # detach the old layout and its widgets
@@ -414,7 +444,7 @@ class MainWindow(QWidget):
         right.addLayout(bar)
         root.addLayout(right, 1)
         self.show_page(self.page, animate=False)
-        QTimer.singleShot(600, self.prepare_settings)
+        QTimer.singleShot(600, self.prepare_pages)
 
     def rebuild_soon(self, name, delay=None):
         """Rebuild a page once a switch on it has finished sliding, so its motion is seen."""
@@ -441,18 +471,21 @@ class MainWindow(QWidget):
         def change():
             self.run_output = self.run_status = None  # the Run page recreates these
             self.run_buttons = []
-            if self.scroll.widget() is not None and self.scroll.widget() is self.settings_cache:
+            shown = self.scroll.widget()
+            if shown is not None and before in self.kept and shown is self.kept[before] and before != name:
                 self.scroll.takeWidget().hide()   # kept for the next visit, not deleted
-                self.settings_seen = copy.deepcopy(self.cfg)   # what its switches show
-            if name == "settings":
-                # Settings is the heaviest page (every category at once), so it is built
-                # ahead of time and kept; a visit only has to show it
-                if before == name or self.settings_cache is None:
-                    stale, self.settings_cache = self.settings_cache, settings.build(self)
-                    if stale is not None:
-                        stale.deleteLater()
-                page = self.settings_cache
-                if self.settings_section != getattr(page, "section", None):
+                self.kept_for[before] = self.page_basis(before)   # as its switches show now
+            if name in self.KEPT_PAGES:
+                # built ahead of time and kept: a visit only has to show it. The same page
+                # asked for again (a switch on it) is always built anew.
+                if before == name or name not in self.kept or self.kept_for.get(name) != self.page_basis(name):
+                    if name in self.kept and self.kept[name] is shown:
+                        self.kept.pop(name)   # the scroll area deletes it when replaced
+                    self.drop_kept(name)
+                    self.kept[name] = builders[name](self)
+                    self.kept_for[name] = self.page_basis(name)
+                page = self.kept[name]
+                if name == "settings" and self.settings_section != getattr(page, "section", None):
                     page.show_section(self.settings_section, animate=False)
             else:
                 page = builders[name](self) if name in builders else self.placeholder(name)

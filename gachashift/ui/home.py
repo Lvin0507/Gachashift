@@ -4,7 +4,7 @@ import datetime
 import re
 import webbrowser
 
-from PySide6.QtCore import QMimeData, Qt
+from PySide6.QtCore import QMimeData, Qt, QTimer
 from PySide6.QtGui import QDrag
 from PySide6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
@@ -357,13 +357,22 @@ def next_card(app):
     row.setSpacing(10)
     if app.schedule:
         row.addWidget(label(app.schedule, "big"))
-        now = datetime.datetime.now()
         hour, minute = (int(x) for x in app.schedule.split(":"))
-        at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
-        if at <= now:
-            at += datetime.timedelta(days=1)
-        left = int((at - now).total_seconds() // 60)
-        row.addWidget(label(app.tr("home.in", h=left // 60, m=left % 60), "muted"), 0, Qt.AlignBottom)
+        countdown = label("", "muted")
+
+        def tick():
+            now = datetime.datetime.now()
+            at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+            if at <= now:
+                at += datetime.timedelta(days=1)
+            left = int((at - now).total_seconds() // 60)
+            countdown.setText(app.tr("home.in", h=left // 60, m=left % 60))
+
+        tick()
+        timer = QTimer(card)   # the page is kept between visits, so the time left keeps itself right
+        timer.timeout.connect(tick)
+        timer.start(30000)
+        row.addWidget(countdown, 0, Qt.AlignBottom)
     else:
         row.addWidget(button(app.tr("home.no_schedule"), "link", lambda: app.show_page("schedule")))
     row.addStretch()
