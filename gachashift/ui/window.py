@@ -60,6 +60,8 @@ class MainWindow(QWidget):
         self.update_info = None  # an updates.Release once a newer one is known
         self.health = []         # health.Problem list, filled in the background
         self.preflight = None    # None, "busy", or (problems, channels reached)
+        self.finding = False     # Find tools is looking (the pages read these two while they build)
+        self.updating = False    # an update is downloading
         self.cfg = load_config()
         self.saved_cfg = copy.deepcopy(self.cfg)
         self.current_game = ordered(self.cfg)[0].id
@@ -108,12 +110,10 @@ class MainWindow(QWidget):
         self.update_progress.connect(lambda p: self.set_status(self.tr("update.downloading", n=p), "accent"))
         self.update_ready.connect(self.on_update_ready)
         self.update_failed.connect(self.on_update_failed)
-        self.updating = False
         self.tools_found.connect(self.on_tools_found)
         self.health_checked.connect(self.on_health_checked)
         self.preflight_done.connect(self.on_preflight_done)
         self.check_health()
-        self.finding = False
         try:
             from .. import remote
             remote.keep_running(self.cfg)   # Telegram commands, when that is on
