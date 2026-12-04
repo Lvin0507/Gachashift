@@ -15,7 +15,8 @@ from ..system import bring_to_front, main_window_of, move_mouse_to
 from ..toolcheck import bgi_files, bgi_flow_names, check_bgi
 from ..winutil import (DAY_KEYS_EN, DAY_KEYS_ZH, PATH_KINDS, STEAM_ONLY, TOOLS, fields_of, launcher_of,
                        parse_point, plain_name, short_name, window_under_cursor)
-from .widgets import (Choice, DayChips, Field, ImageBox, Toggle, button, label, panel, pick_file,
+from . import theme
+from .widgets import (Choice, DayChips, Field, ImageBox, PillTabs, Toggle, button, label, panel, pick_file,
                       shadowed)
 
 
@@ -30,8 +31,13 @@ def build(app):
     box.setContentsMargins(0, 0, 8, 8)
     box.setSpacing(12)
 
-    picker = Choice([(g.id, short_name(g.id, app.lang)) for g in ordered(app.cfg)], gid)
-    picker.changed.connect(app.open_game)
+    picker = PillTabs([(g.id, short_name(g.id, app.lang)) for g in ordered(app.cfg)], gid, name="gtab")
+    picker.setObjectName("catbar")
+    picker.setAttribute(Qt.WA_StyledBackground)   # the stylesheet's panel behind the names
+    picker.picked.connect(app.open_game)
+    if app.previous_game and app.previous_game != gid:
+        picker.glide_from(app.previous_game)   # the highlight glides over from the last game
+    app.previous_game = gid
     top = QHBoxLayout()
     top.addWidget(picker)
     top.addStretch()
@@ -274,7 +280,7 @@ def calibrate(app, gid, edit):
     dialog = QDialog(app)
     dialog.setWindowTitle(app.tr("calib.title"))
     dialog.setWindowFlag(Qt.WindowStaysOnTopHint)
-    dialog.setStyleSheet("QDialog { background: #141B2D; }")
+    dialog.setStyleSheet(f"QDialog {{ background: {theme.BG}; }}")
     col = QVBoxLayout(dialog)
     col.setContentsMargins(22, 18, 22, 18)
     col.setSpacing(12)

@@ -8,13 +8,28 @@ from PySide6.QtWidgets import QButtonGroup, QColorDialog, QHBoxLayout, QSlider, 
 from ..games import ordered
 from ..winutil import plain_name
 from . import theme
-from .widgets import ImageBox, button, label, panel, pick_file
+from .widgets import Choice, ImageBox, button, label, panel, pick_file
 
 
 def cards(app):
     """The appearance settings, as cards for the Settings page."""
     look = app.cfg["appearance"]
     found = []
+
+    # colour theme
+    card, inner = panel(spacing=10)
+    inner.addWidget(label(app.tr("appearance.theme"), "h2"))
+    picker = Choice([(name, app.tr(f"appearance.theme_{name}")) for name in theme.THEMES],
+                    look.get("theme") if look.get("theme") in theme.THEMES else "navy")
+
+    def set_theme(name):
+        look["theme"] = name
+        app.apply_theme()
+        app.show_page("settings", "appearance")   # self-painted parts pick the new colours up
+
+    picker.changed.connect(set_theme)
+    inner.addWidget(picker)
+    found.append(card)
 
     # background image
     card, inner = panel(spacing=10)

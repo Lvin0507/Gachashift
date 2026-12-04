@@ -403,6 +403,10 @@ class PillTabs(QWidget):
         else:
             self._move(target)
 
+    def glide_from(self, key):
+        """Once shown, slide the highlight over from `key` (the page was rebuilt for the new one)."""
+        self._from = key
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
         if self._glide.state() != QVariantAnimation.Running:
@@ -410,7 +414,21 @@ class PillTabs(QWidget):
 
     def showEvent(self, event):
         super().showEvent(event)
-        self._move(self._target())
+        start = self.buttons.get(getattr(self, "_from", None))
+        self._from = None
+        if start is not None:
+            from PySide6.QtCore import QTimer
+            # the buttons have their places only after this event
+            QTimer.singleShot(0, lambda: self._glide_between(QRectF(start.geometry()), self._target()))
+        else:
+            self._move(self._target())
+
+    def _glide_between(self, begin, end):
+        self._pill = begin
+        self._glide.stop()
+        self._glide.setStartValue(begin)
+        self._glide.setEndValue(end)
+        self._glide.start()
 
     def paintEvent(self, _):
         if self._pill.isNull():

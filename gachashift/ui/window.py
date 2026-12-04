@@ -11,7 +11,7 @@ import psutil
 import subprocess
 import threading
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QMessageBox, QVBoxLayout, QWidget
 
@@ -65,6 +65,7 @@ class MainWindow(QWidget):
         self.current_game = ordered(self.cfg)[0].id
         self.page = "home"
         self.settings_section = "general"   # the category the Settings page shows
+        self.previous_game = None           # the Games page's last game, for its highlight to glide
         self.schedule = scheduled_time()   # "HH:MM" or None; asking Windows is slow, so cache it
         self._background = (None, None, 0)  # (path, QPixmap, veil alpha) cache
         # a run started from the Run page; it outlives page switches and language changes
@@ -87,6 +88,7 @@ class MainWindow(QWidget):
         self.setWindowTitle("Gachashift")
         self.resize(1000, 700)
         self.setMinimumSize(860, 560)
+        self.restore_place()
         self.build()
         self.watch_timer = QTimer(self)  # shows Stop whenever any run is going on
         self.watch_timer.timeout.connect(self.watch_runs)
@@ -292,7 +294,7 @@ class MainWindow(QWidget):
 
     def open_game(self, gid):
         self.current_game = gid
-        self.show_page("games")
+        self.show_page("games", keep_scroll=False)   # another game's page starts at its top
 
     def setup_steps(self):
         """The first-run checklist, worked out from the settings themselves."""
@@ -393,7 +395,7 @@ class MainWindow(QWidget):
         root.addLayout(right, 1)
         self.show_page(self.page, animate=False)
 
-    def show_page(self, name, section=None, animate=True):
+    def show_page(self, name, section=None, animate=True, keep_scroll=True):
         """Show a page. The same page again is rebuilt where it was scrolled to (a switch on
         Home rebuilds it); another page slides in from the side of its tab."""
         if name in SETTINGS_PAGES:
@@ -417,7 +419,7 @@ class MainWindow(QWidget):
             self.scroll.setWidget(page)
 
         if before == name:
-            kept = self.scroll.keep_position()
+            kept = self.scroll.keep_position() if keep_scroll else 0
             change()
             if self.scroll.widget().layout() is not None:
                 self.scroll.widget().layout().activate()
@@ -444,8 +446,12 @@ class MainWindow(QWidget):
 
     def start_run(self, *options):
         if self.cfg != self.saved_cfg:
-            self.run_status.setText(self.tr("test.unsaved"))
-            return
+            answer = QMessageBox.question(self, self.tr("run.unsaved_title"), self.tr("run.unsaved_ask"),
+                                          QMessageBox.Save | QMessageBox.Cancel, QMessageBox.Save)
+            if answer != QMessageBox.Save:
+                self.run_status.setText(self.tr("test.unsaved"))
+                return
+            self.save()
         # the run writes everything it prints to today's log; the app shows that file as it grows
         self.run_log = str(app_dir() / "logs" / f"gachashift_{datetime.date.today():%Y-%m-%d}.log")
         self.run_start_offset = self.run_offset = log_size(self.run_log)
@@ -530,6 +536,39 @@ class MainWindow(QWidget):
         else:
             self.set_status(self.tr("saved"), "ok")
 
+    # ---------- where the window was ----------
+    @staticmethod
+    def place_file():
+        return app_dir() / "window.json"
+
+    def restore_place(self):
+        """The size, position and page the window had when it was last closed."""
+        try:
+            place = json.loads(self.place_file().read_text(encoding="utf-8"))
+            x, y, w, h = (int(v) for v in place["rect"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return
+        screen = QApplication.screenAt(QPoint(x + w // 2, y + 20))
+        if screen is None:
+            return   # that screen is gone: keep the default place
+        self.resize(max(w, self.minimumWidth()), max(h, self.minimumHeight()))
+        self.move(x, y)
+        if place.get("maximized"):
+            self.setWindowState(Qt.WindowMaximized)
+        if place.get("page") in PAGES and place["page"] != "run":
+            self.page = place["page"]
+        if place.get("settings_section") in settings.CATEGORIES:
+            self.settings_section = place["settings_section"]
+
+    def keep_place(self):
+        rect = self.normalGeometry() if self.isMaximized() else self.geometry()
+        place = {"rect": [rect.x(), rect.y(), rect.width(), rect.height()], "maximized": self.isMaximized(),
+                 "page": self.page, "settings_section": self.settings_section}
+        try:
+            self.place_file().write_text(json.dumps(place), encoding="utf-8")
+        except OSError:
+            pass
+
     def closeEvent(self, event):
         if self.run_handle is not None:
             self.show_page("run")  # a run started here is still going; keep its output visible
@@ -543,4 +582,5 @@ class MainWindow(QWidget):
                 return
             if answer == QMessageBox.Yes:
                 self.save()
+        self.keep_place()
         event.accept()

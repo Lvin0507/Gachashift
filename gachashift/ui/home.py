@@ -12,7 +12,7 @@ from ..runner import load_last_results
 from ..selfupdate import can_self_update
 from ..toolfix import can_fix
 from ..winutil import DAY_KEYS_EN, DAY_KEYS_ZH, missing_items, plain_name
-from .theme import FAIL
+from . import theme
 from .widgets import ImageBox, Toggle, button, label, panel, shadowed
 
 
@@ -182,7 +182,7 @@ def game_row(app, gid, last=None, first_row=False, last_row=False):
         state = label(app.tr("home.off"), "off")
     elif missing_items(gid, game_cfg):
         state = button(app.tr("home.setup_detail"), "link", lambda: app.open_game(gid))
-        state.setStyleSheet(f"color: {FAIL}; font-weight: 600;")
+        state.setStyleSheet(f"color: {theme.FAIL}; font-weight: 600;")
     else:
         state = label(app.tr("home.ready_detail"), "ok")
     row.addWidget(state)

@@ -5,17 +5,33 @@ so the image shows through as much as the panel opacity allows."""
 
 from PySide6.QtGui import QColor
 
+# The colour sets the Appearance page offers. Navy is the original; graphite is a neutral
+# dark grey with thin borders on the panels.
+PALETTES = {
+    "navy": {"BG": "#141B2D", "PANEL": "#1C2540", "LINE": "#2D3858", "PICKED": "#46557F",
+             "TEXT": "#E9E7F2", "MUTED": "#98A1BE", "BORDER": ""},
+    "graphite": {"BG": "#0E1117", "PANEL": "#161B25", "LINE": "#262D3A", "PICKED": "#36435E",
+                 "TEXT": "#E6EAF2", "MUTED": "#8B93A7", "BORDER": "#222936"},
+}
+THEMES = list(PALETTES)
+
 BG = "#141B2D"        # window base, deep indigo
 PANEL = "#1C2540"     # panels and sidebar
 LINE = "#2D3858"      # borders, inactive controls
 PICKED = "#46557F"    # selected nav item or choice
 TEXT = "#E9E7F2"
 MUTED = "#98A1BE"
+BORDER = ""           # a thin line round the panels, or none
 OK = "#7BD3A0"
 FAIL = "#EF7D7D"
 WARN = "#E8C27C"
 
 ACCENTS = ["#F4B860", "#7AA2F7", "#9ECE6A", "#F7768E", "#BB9AF7", "#73DACA"]
+
+
+def use_palette(name):
+    """Make these module colours the palette's; widgets read them on every repaint."""
+    globals().update(PALETTES.get(name, PALETTES["navy"]))
 
 
 class Theme:
@@ -25,11 +41,14 @@ class Theme:
         self.accent = ACCENTS[0]
         self.opacity = 82
         self.background = ""
+        self.palette = "navy"
 
     def load(self, appearance):
         self.accent = appearance.get("accent") or ACCENTS[0]
         self.opacity = int(appearance.get("panel_opacity", 82))
         self.background = appearance.get("background") or ""
+        self.palette = appearance.get("theme") if appearance.get("theme") in PALETTES else "navy"
+        use_palette(self.palette)
 
 
 current = Theme()
@@ -59,8 +78,14 @@ QPushButton#nav {{ text-align: left; padding: 10px 14px; border: none; border-ra
                    background: transparent; font-size: 15px; }}
 QPushButton#nav:hover {{ background: {rgba(LINE, 0.7)}; }}
 QPushButton#nav:checked {{ background: {rgba(PICKED, 0.95)}; }}
-QFrame#topbar {{ background: {rgba(PANEL, min(1.0, a + 0.08))}; border: none; }}
-QWidget#catbar {{ background: {rgba(PANEL, a)}; border-radius: 14px; }}
+QFrame#topbar {{ background: {rgba(PANEL, min(1.0, a + 0.08))}; border: none;
+                 {f"border-bottom: 1px solid {BORDER};" if BORDER else ""} }}
+QWidget#catbar {{ background: {rgba(PANEL, a)}; border-radius: 14px;
+                 {f"border: 1px solid {BORDER};" if BORDER else ""} }}
+QPushButton#gtab {{ background: transparent; border: none; border-radius: 8px; padding: 6px 14px;
+                   color: {MUTED}; }}
+QPushButton#gtab:hover {{ background: transparent; color: {TEXT}; }}
+QPushButton#gtab:checked {{ background: transparent; color: {TEXT}; font-weight: 600; }}
 QPushButton#tab {{ background: transparent; border: none; border-radius: 10px; padding: 8px 18px;
                   color: {MUTED}; font-weight: 600; }}
 QPushButton#tab:hover, QPushButton#tab:checked {{ background: transparent; color: {TEXT}; }}
@@ -69,7 +94,8 @@ QPushButton#cat {{ background: transparent; border: none; border-radius: 9px; pa
 QPushButton#cat:hover {{ background: transparent; color: {TEXT}; }}
 QPushButton#cat:checked {{ background: transparent; color: {TEXT}; font-weight: 600; }}
 
-QFrame#panel {{ background: {rgba(PANEL, a)}; border-radius: 14px; }}
+QFrame#panel {{ background: {rgba(PANEL, a)}; border-radius: 14px;
+                {f"border: 1px solid {BORDER};" if BORDER else ""} }}
 QFrame#setup {{ background: {rgba(PANEL, a)}; border-radius: 14px; border: 1px solid {rgba(accent, 0.55)}; }}
 QFrame#bar {{ background: transparent; }}
 

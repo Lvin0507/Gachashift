@@ -684,6 +684,11 @@ for _lang, _table in UI_STRINGS.items():
 QT_STRINGS = {
     "en": {
         "nav.appearance": "Appearance",
+        "appearance.theme": "Colour theme",
+        "appearance.theme_navy": "Navy",
+        "appearance.theme_graphite": "Graphite",
+        "run.unsaved_title": "Unsaved changes",
+        "run.unsaved_ask": "Some settings aren't saved yet, and a run uses the saved ones. Save them and start?",
         "update.available": "Gachashift {version} is out.",
         "update.hint": "Download it, then unzip it over this folder. Your settings are kept.",
         "update.download": "Download",
@@ -852,6 +857,11 @@ QT_STRINGS = {
     },
     "zh": {
         "nav.appearance": "外观",
+        "appearance.theme": "配色主题",
+        "appearance.theme_navy": "深蓝",
+        "appearance.theme_graphite": "石墨灰",
+        "run.unsaved_title": "有未保存的更改",
+        "run.unsaved_ask": "有设定还没保存，运行用的是已保存的设定。要保存后开始吗？",
         "update.available": "Gachashift {version} 已发布。",
         "update.hint": "下载后解压覆盖这个文件夹即可，你的设置会保留。",
         "update.download": "下载",

@@ -41,6 +41,7 @@
   },
   "appearance": {
     "accent": "#F4B860",
+    "theme": "navy",
     "background": "",
     "panel_opacity": 82,
     "game_images": {}
