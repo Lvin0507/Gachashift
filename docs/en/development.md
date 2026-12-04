@@ -34,6 +34,7 @@ gachashift/           The program
   games/              One module per game; custom.py runs any program the player adds
 tests/                Log-parser tests, run on every push
 tools/check_upstream.py  The log text Gachashift reads, checked against each tool's latest source
+tools/demo.py            The app with made-up data, for screenshots (py -3 tools\demo.py --help)
   logs/               Real log excerpts the tests read
 Gachashift.py         Entry point of Gachashift.exe (opens the app, or "run" does a run)
 Gachashift App.bat    Opens the app from source

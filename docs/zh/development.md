@@ -34,6 +34,7 @@ gachashift/           程序本体
   games/              每款游戏一个模块；custom.py 负责玩家自己加入的程序
 tests/                读日志规则的测试，每次 push 都会跑
 tools/check_upstream.py  Gachashift 读的日志文字，对照各工具最新源码检查
+tools/demo.py            用假资料打开 App，截图用（py -3 tools\demo.py --help）
   logs/               测试用的真实日志片段
 Gachashift.py         Gachashift.exe 的入口（打开 App，或用 "run" 执行运行）
 Gachashift App.bat    从源码打开 App
