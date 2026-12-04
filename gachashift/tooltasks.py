@@ -36,13 +36,27 @@ def endfield(cfg, lang):
     return _result(tasks, toolcheck.maaend_config_path(cfg))
 
 
+# MAA's own names for its task types, for a task the user never named (its "Name" is empty)
+MAA_TYPES = {"StartUp": ("开始唤醒", "Wake up"), "Recruit": ("自动公招", "Recruit"),
+             "Infrast": ("基建换班", "Base"), "Mall": ("信用收支", "Credit store"),
+             "Fight": ("理智作战", "Sanity farming"), "Award": ("领取奖励", "Rewards"),
+             "Roguelike": ("自动肉鸽", "Integrated Strategies"), "Reclamation": ("生息演算", "Reclamation Algorithm"),
+             "Custom": ("自定义任务", "Custom task")}
+
+
+def maa_name(task, lang):
+    kind = task.get("TaskType") or ""
+    known = MAA_TYPES.get(kind)
+    return task.get("Name") or (known[0 if lang == "zh" else 1] if known else kind)
+
+
 def arknights(cfg, lang):
     data = toolcheck.maa_config(cfg)
     current = toolcheck.maa_current(data) if isinstance(data, dict) else None
     queue = current.get("TaskQueue") if current else None
     if not isinstance(queue, list):
         return None
-    return _result([(t.get("Name") or t.get("TaskType"), t.get("IsEnable", True))
+    return _result([(maa_name(t, lang), t.get("IsEnable", True))
                     for t in queue if isinstance(t, dict)], toolcheck.maa_config_path(cfg))
 
 
@@ -99,7 +113,7 @@ OD_CONST = re.compile(r"^APP_(ID|NAME)\s*=\s*['\"](.+?)['\"]", re.M)
 def od_app_names(folder):
     """{app id: name} from OneDragon's own source, which every install carries."""
     names = {}
-    for path in glob.glob(os.path.join(folder, "src", "zzz_od", "application", "*", "*_const.py")):
+    for path in glob.glob(os.path.join(folder, "src", "zzz_od", "application", "**", "*_const.py"), recursive=True):
         try:
             with open(path, encoding="utf-8") as f:
                 found = dict(OD_CONST.findall(f.read()))

@@ -62,8 +62,8 @@ def load_jsonc(path):
         return None
 
 
-def interface_tasks(folder):
-    """{task name: entry} from MaaEnd's interface.json and its imports, or None."""
+def interface_entries(folder):
+    """The task definitions of MaaEnd's interface.json and its imports, or None."""
     interface = load_jsonc(os.path.join(folder, "interface.json"))
     if not isinstance(interface, dict):
         return None
@@ -72,17 +72,34 @@ def interface_tasks(folder):
         part = load_jsonc(os.path.join(folder, path))
         if isinstance(part, dict):
             tasks += part.get("task") or []
-    found = {t["name"]: t["entry"] for t in tasks if isinstance(t, dict) and t.get("name") and t.get("entry")}
+    return [t for t in tasks if isinstance(t, dict) and t.get("name")]
+
+
+def interface_tasks(folder):
+    """{task name: entry} from MaaEnd's interface.json and its imports, or None."""
+    found = {t["name"]: t["entry"] for t in interface_entries(folder) or [] if t.get("entry")}
     return found or None
+
+
+def label_keys(folder):
+    """{task name: translation key}. A task can borrow another's label ("SellProduct" is shown
+    as "$task.OutpostTrading.label"), so the key is taken from the task itself."""
+    keys = {}
+    for task in interface_entries(folder) or []:
+        label = task.get("label")
+        if isinstance(label, str) and label.startswith("$"):
+            keys[task["name"]] = label[1:]
+    return keys
 
 
 def task_labels(folder, interface):
     """{task name: {"zh": label, "en": label}} from MaaEnd's own translations."""
-    labels = {}
+    labels, keys = {}, label_keys(folder)
     for lang, file in (("zh", "zh_cn.json"), ("en", "en_us.json")):
         texts = load_jsonc(os.path.join(folder, "locales", "interface", file)) or {}
         for name in interface:
-            text = texts.get(f"task.{name}.label") if isinstance(texts, dict) else None
+            key = keys.get(name) or f"task.{name}.label"
+            text = texts.get(key) if isinstance(texts, dict) else None
             if text:
                 labels.setdefault(name, {})[lang] = LEADING_SYMBOLS.sub("", text).strip()
     return labels

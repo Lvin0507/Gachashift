@@ -27,24 +27,29 @@ class ToolTasksTest(unittest.TestCase):
     def test_maaend(self):
         write(self.at("MaaEnd", "interface.json"), {"task": [
             {"name": "DailyRewards", "entry": "DailyRewardStart"},
-            {"name": "VisitFriends", "entry": "VisitFriendsMain"}]})
+            {"name": "VisitFriends", "entry": "VisitFriendsMain"},
+            # a task shown under another task's label, like MaaEnd's SellProduct
+            {"name": "SellProduct", "entry": "OutpostTradingSchedule", "label": "$task.OutpostTrading.label"}]})
         write(self.at("MaaEnd", "locales", "interface", "zh_cn.json"),
-              {"task.DailyRewards.label": "🎁 日常奖励领取", "task.VisitFriends.label": "拜访好友"})
+              {"task.DailyRewards.label": "🎁 日常奖励领取", "task.VisitFriends.label": "拜访好友",
+               "task.OutpostTrading.label": "🛒据点交易"})
         write(self.at("MaaEnd", "locales", "interface", "en_us.json"), {"task.DailyRewards.label": "Daily rewards"})
         write(self.at("MaaEnd", "config", "mxu-MaaEnd.json"), {
             "settings": {"autoStartInstanceId": "a"}, "instances": [{"id": "a", "name": "日常", "tasks": [
                 {"taskName": "VisitFriends", "enabled": False}, {"taskName": "DailyRewards", "enabled": True},
-                {"taskName": "__MXU_KILLPROC__", "enabled": True}]}]})
+                {"taskName": "SellProduct", "enabled": True}, {"taskName": "__MXU_KILLPROC__", "enabled": True}]}]})
         cfg = {"maaend_path": self.at("MaaEnd", "MaaEnd.exe")}
-        self.assertEqual(tooltasks.tasks("endfield", cfg, "zh")["tasks"], [("拜访好友", False), ("日常奖励领取", True)])
+        self.assertEqual(tooltasks.tasks("endfield", cfg, "zh")["tasks"], [("拜访好友", False), ("日常奖励领取", True), ("据点交易", True)])
         self.assertEqual(tooltasks.tasks("endfield", cfg, "en")["tasks"][1], ("Daily rewards", True))
 
     def test_maa(self):
         write(self.at("MAA", "config", "gui.new.json"), {"Current": "Default", "Configurations": {"Default": {
             "TaskQueue": [{"$type": "StartUpTask", "Name": "开始唤醒", "IsEnable": True, "TaskType": "StartUp"},
-                          {"$type": "RecruitTask", "Name": "自动公招", "IsEnable": False, "TaskType": "Recruit"}]}}})
+                          {"$type": "RecruitTask", "Name": "自动公招", "IsEnable": False, "TaskType": "Recruit"},
+                          # MAA leaves the name empty until the user renames the task
+                          {"$type": "FightTask", "Name": "", "IsEnable": True, "TaskType": "Fight"}]}}})
         found = tooltasks.tasks("arknights", {"maa_path": self.at("MAA", "MAA.exe")}, "zh")
-        self.assertEqual(found["tasks"], [("开始唤醒", True), ("自动公招", False)])
+        self.assertEqual(found["tasks"], [("开始唤醒", True), ("自动公招", False), ("理智作战", True)])
         self.assertTrue(found["file"].endswith("gui.new.json"))
 
     def test_okww(self):
@@ -75,11 +80,15 @@ class ToolTasksTest(unittest.TestCase):
               "instance_list:\r\n- idx: 1\r\n  name: '01'\r\n  active: true\r\n  active_in_od: false\r\n"
               "- idx: 2\r\n  name: '02'\r\n  active: false\r\n  active_in_od: true\r\n")
         write(self.at("OD", "config", "02", "one_dragon", "_group.yml"),
-              "app_list:\r\n- app_id: redemption_code\r\n  enabled: true\r\n- app_id: city_fund\r\n  enabled: false\r\n")
+              "app_list:\r\n- app_id: redemption_code\r\n  enabled: true\r\n- app_id: city_fund\r\n  enabled: false\r\n"
+              "- app_id: lost_void\r\n  enabled: true\r\n")
+        # some apps sit one folder deeper
+        write(self.at("OD", "src", "zzz_od", "application", "hollow_zero", "lost_void", "lost_void_const.py"),
+              'APP_ID = "lost_void"\nAPP_NAME = "迷失之地"\n')
         write(self.at("OD", "src", "zzz_od", "application", "city_fund", "city_fund_const.py"),
               "APP_ID = 'city_fund'\nAPP_NAME = '丽都城募'\n")
         found = tooltasks.tasks("zzz", {"od_dir": self.at("OD")}, "zh")
-        self.assertEqual(found["tasks"], [("redemption_code", True), ("丽都城募", False)])
+        self.assertEqual(found["tasks"], [("redemption_code", True), ("丽都城募", False), ("迷失之地", True)])
         self.assertIn(os.path.join("02", "one_dragon"), found["file"])
 
     def test_march7th(self):
