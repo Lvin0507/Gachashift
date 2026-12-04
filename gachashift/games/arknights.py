@@ -211,6 +211,7 @@ class Arknights(Game):
             subprocess.Popen([path], cwd=os.path.dirname(path))
             start = time.time()
             watch = self.watch(log)
+            self.live = lambda: parse_maa_log(read_since(log, offset), "running", self.new_report())
             failures = MaaFailures(log, self.snap, remove_file, offset) if self.shot_dir else None
             rounds = 0
             while time.time() - start < timeout:

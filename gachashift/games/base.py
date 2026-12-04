@@ -141,6 +141,14 @@ class Game:
         self.updater = None   # updater.Updates when "Update games first" is on
         self.update = None    # an update this run started for the game, still downloading
         self.failure_shots = []  # (task key, path) taken while the tool ran, as a task failed
+        # set by run() once the tool's log can be read: a report of the log so far, for the
+        # App's list of tasks while the game runs (see live.task_states)
+        self.live = None
+
+    def progress(self):
+        """A report parsed from what the tool has logged so far, or None when there is nothing
+        to say yet. Only ever shown, never sent: the real report is made when the tool ends."""
+        return self.live() if self.live else None
 
     def game_exes(self):
         """The game's own process names."""

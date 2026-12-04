@@ -290,6 +290,12 @@ class Endfield(Game):
             pause(15)
             start = time.time()
             watch = self.watch(log)
+            redo_name = maaend_tasks.REDO_NAME if first is not None else None
+
+            def so_far():
+                planned, names = maaend_tasks.plan(self.cfg, ALIASES, redo_name)
+                return parse_endfield_log(read_since(log, 0), self.new_report(), expected=planned, labels=names)
+            self.live = so_far
             failures = FailureWatch(log, self.snap, remove_file, log_start) if self.shot_dir else None
             # MaaEnd installs an update it downloaded last time as it opens, then starts again
             # and runs the tasks on the new version. Its tasks write go-service.log, so a

@@ -121,6 +121,17 @@ def daily_results(before, after, since, passed=()):
     return results
 
 
+def live_report(rep, dailies, passed=()):
+    """BAAS's own record while it is still working: a daily that wasn't due or is finished is
+    done, the first due one left is the one it is on, the rest are waiting."""
+    states = {R.ALREADY: "done", R.OK: "done", R.SKIPPED: "waiting"}
+    rep.live_states = []
+    for name, status in dailies:
+        rep.add(name, status)
+        rep.live_states.append(states.get(status) or ("warn" if name in passed else "running"))
+    return rep
+
+
 def find_daily(found, name):
     """(event.json path, func_name) of a daily by the name the report uses."""
     for path, events in found.items():
@@ -316,6 +327,8 @@ class BlueArchive(Game):
             start = launched = time.time()  # time BAAS itself, not the launcher
             before = read_events(event_paths(baas_dir))
             ticks = _ticks(before)
+            self.live = lambda: live_report(self.new_report(),
+                                            daily_results(before, read_events(list(before)), start, passed), passed)
             progress_at = start  # a daily last finished (or BAAS last started)
             runner_up = False    # BAAS's task runner seen since it was last started
             self.start_baas(baas_exe, baas_dir)

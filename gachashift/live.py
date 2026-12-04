@@ -197,3 +197,87 @@ class Both:
             for listener in self.listeners:
                 getattr(listener, name)(*args, **kwargs)
         return call
+
+
+# --- the tasks of the game that is running now, for the App's Run page ----------------------
+
+DONE, WARN, RUNNING, WAITING = "done", "warn", "running", "waiting"
+
+
+def task_states(report):
+    """Where each task of a game stands while its tool is still working, from a report parsed
+    from the log so far. Such a report can't tell "failed" from "not reached yet" (both are
+    simply not done), so a task counts as gone wrong only once the tool has finished a later
+    one; the first task after that is the one running, and the rest are waiting.
+    A game that knows better gives its own states as report.live_states."""
+    states = getattr(report, "live_states", None)
+    if states is None:
+        clean = [task.status in R.CLEAN for task in report.tasks]
+        last_clean = max((i for i, ok in enumerate(clean) if ok), default=-1)
+        states, running = [], False
+        for i, ok in enumerate(clean):
+            if ok:
+                states.append(DONE)
+            elif i < last_clean:
+                states.append(WARN)
+            elif not running:
+                states.append(RUNNING)
+                running = True
+            else:
+                states.append(WAITING)
+    rows = []
+    for task, state in zip(report.tasks, states):
+        shown = state in (DONE, WARN) and task.detail
+        rows.append({"state": state,
+                     "names": {lang: report.label(task.key, lang) for lang in ("en", "zh")},
+                     "detail": {lang: R.detail_text(task.detail, lang) for lang in ("en", "zh")} if shown else None})
+    return rows
+
+
+class LiveTasks:
+    """Asks the running game how far its tool has got, every few seconds, and saves the answer
+    when it changed. pump() is called many times a second from every wait of the run, so it
+    does nothing most of the time; whatever goes wrong here must never stop a run."""
+
+    def __init__(self, save, every=10, clock=None):
+        import time
+        self.save, self.every, self.clock = save, every, clock or time.time
+        self.game, self.last, self.shown = None, 0, None
+
+    def watch(self, game):
+        """The game about to run."""
+        self.game, self.last = game, self.clock()   # the first look comes after `every` seconds
+
+    def ended(self, report):
+        """The game is over: its list now says how each task really went, with nothing left
+        "running". It stays up until the next game has a list of its own."""
+        self.game = None
+        try:
+            if report is None or report.game == "system" or not report.tasks:
+                return
+            report.live_states = [DONE if task.status in R.CLEAN else WARN for task in report.tasks]
+            self.shown = {"game": report.game, "rows": task_states(report), "ended": True}
+            del report.live_states
+            self.save(self.shown)
+        except Exception as e:
+            print(f"live tasks not saved: {type(e).__name__}: {e}")
+
+    def pump(self):
+        if self.game is None or self.clock() - self.last < self.every:
+            return
+        self.last = self.clock()
+        try:
+            report = self.game.progress()
+            rows = task_states(report) if report is not None and report.tasks else None
+        except Exception as e:
+            print(f"live tasks ({getattr(self.game, 'id', '?')}): {type(e).__name__}: {e}")
+            self.game = None   # not again for this game
+            return
+        shown = {"game": self.game.id, "rows": rows} if rows else None
+        if shown is not None and shown != self.shown:
+            self.shown = shown
+            try:
+                self.save(shown)
+            except Exception as e:
+                print(f"live tasks not saved: {type(e).__name__}: {e}")
+

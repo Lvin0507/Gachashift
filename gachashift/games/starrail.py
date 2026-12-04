@@ -115,6 +115,18 @@ def last_error(text):
     return ""
 
 
+LIVE_STATES = {"success": "done", "skipped": "done", "failed": "warn", "running": "running"}
+
+
+def live_report(record, rep, log_text=""):
+    """The record while March7th Assistant is still working: it says itself which step is
+    running, so the list for the App needs no guessing."""
+    rep = parse_record(record, rep, 0, log_text)
+    steps = {s.get("id"): s.get("status") for s in (record or {}).get("steps") or [] if isinstance(s, dict)}
+    rep.live_states = [LIVE_STATES.get(steps.get(task.key), "waiting") for task in rep.tasks]
+    return rep
+
+
 def parse_record(record, rep, minutes, log_text="", stopped=False):
     """The report from a run record: one line per step the full run planned or ran."""
     if not record:
@@ -204,6 +216,7 @@ class StarRail(Game):
             rep.note("note.not_started", hint="hint.m7_path")
             return rep
         watch = self.watch(log)
+        self.live = lambda: live_report(run_record(m7_path, start), self.new_report(), read_since(log, offset))
         try:
             rounds, closed_at = 0, None
             while time.time() - start < limit:

@@ -236,6 +236,7 @@ class WutheringWaves(Game):
             subprocess.Popen([path, "-t", task, "-e"], cwd=folder)
             pause(15)
             ended_at, watch = None, self.watch(log)
+            self.live = lambda: parse_log(read_since(log, offset), self.new_report(), task)
             # ok-ww's launcher brings ok-ww up to date before starting it and may start itself
             # again to do so; once the task's end is in the log, ok-ww closing is the real end
             alive = ToolAlive(lambda: bool(processes_in(folder)),

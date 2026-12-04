@@ -452,6 +452,12 @@ class Genshin(Game):
             print(f"[{ts()}] starting {exe} startOneDragon {config}")
             subprocess.Popen([exe, "startOneDragon", config], cwd=folder)
             watch = self.watch(log)
+
+            def so_far():
+                flow, groups = one_dragon(self.cfg)
+                return parse_bgi_log(read_since(log, offset), self.new_report(), 0, "running",
+                                     flow=flow, groups=groups)
+            self.live = so_far
             failures = BetterGIFailures(log, self.snap, remove_file, offset) if self.shot_dir else None
             focus = FocusWatch(log, offset, bring_game_back)
             # BetterGI updates only its scripts by itself, in the same process; its own update

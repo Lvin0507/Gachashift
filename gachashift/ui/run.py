@@ -188,6 +188,12 @@ def running_view(app, info):
     app.run_now = label(info.get("now") or app.tr("runview.starting"), "h2")
     app.run_now.setWordWrap(True)
     inner.addWidget(app.run_now)
+    # the tasks of the game that is running, as its tool gets through them
+    app.run_tasks_box = QVBoxLayout()
+    app.run_tasks_box.setContentsMargins(0, 0, 0, 0)
+    app.run_tasks_box.addWidget(task_list(app, info.get("tasks")))
+    app.run_tasks_seen = info.get("tasks")
+    inner.addLayout(app.run_tasks_box)
     output = QPlainTextEdit()
     output.setReadOnly(True)
     output.setMinimumHeight(280)
@@ -209,6 +215,52 @@ def running_view(app, info):
 def todays_log(app):
     from ..config import app_dir
     return str(app_dir() / "logs" / f"gachashift_{datetime.date.today():%Y-%m-%d}.log")
+
+
+TASK_MARKS = {"done": ("✓", "last_ok"), "warn": ("⚠", "last_warn"), "running": ("●", "last_warn"),
+              "waiting": ("○", "hint")}
+
+
+def task_list(app, tasks):
+    """The running game's tasks in two columns: done, the one being done, and those to come.
+    Read from the tool's log every few seconds (live.LiveTasks); empty until the tool has
+    logged its first task."""
+    holder = QWidget()
+    rows = (tasks or {}).get("rows") or []
+    if not rows:
+        holder.hide()
+        return holder
+    col = QVBoxLayout(holder)
+    col.setContentsMargins(0, 0, 0, 4)
+    col.setSpacing(6)
+    done = sum(1 for row in rows if row.get("state") == "done")
+    col.addWidget(label(app.tr("runview.tasks", game=plain_name(tasks.get("game", ""), app.lang),
+                               done=done, n=len(rows)), "muted"))
+    grid = QGridLayout()
+    grid.setHorizontalSpacing(24)
+    grid.setVerticalSpacing(3)
+    half = (len(rows) + 1) // 2
+    for i, row in enumerate(rows):
+        state = row.get("state")
+        mark, kind = TASK_MARKS.get(state, TASK_MARKS["waiting"])
+        names = row.get("names") or {}
+        text = names.get(app.lang) or names.get("en") or ""
+        detail = (row.get("detail") or {}).get(app.lang)
+        if detail:
+            text += f"  ({detail})"
+        if state == "running":
+            text += "  " + app.tr("runview.task_now")
+        line = QHBoxLayout()
+        line.setSpacing(8)
+        sign = label(mark, kind)
+        sign.setFixedWidth(16)
+        line.addWidget(sign)
+        line.addWidget(label(text, "hint" if state == "waiting" else None), 1)
+        grid.addLayout(line, i % half, i // half)
+    grid.setColumnStretch(0, 1)
+    grid.setColumnStretch(1, 1)
+    col.addLayout(grid)
+    return holder
 
 
 def log_tail(app):
@@ -235,6 +287,12 @@ def refresh_running(app, info):
         app.run_board_seen = info.get("games")
     if getattr(app, "run_now", None) is not None and info.get("now"):
         app.run_now.setText(info["now"])
+    if info.get("tasks") != getattr(app, "run_tasks_seen", None) and getattr(app, "run_tasks_box", None):
+        old = app.run_tasks_box.takeAt(0)
+        if old is not None and old.widget() is not None:
+            old.widget().deleteLater()
+        app.run_tasks_box.addWidget(task_list(app, info.get("tasks")))
+        app.run_tasks_seen = info.get("tasks")
     if app.run_handle is None and app.run_output is not None:
         bar = app.run_output.verticalScrollBar()
         at_end = bar.value() >= bar.maximum() - 4

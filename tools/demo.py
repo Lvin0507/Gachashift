@@ -156,7 +156,13 @@ def running_now(lang):
     done = [("endfield", 0, 41), ("arknights", 41, 10), ("wuthering", 51, 13), ("bluearchive", 65, 14), ("zzz", 79, 7)]
     games = [{"game": g, "state": "done", "at": at(start), "outcome": "ok", "minutes": m} for g, start, m in done]
     games += [{"game": "genshin", "state": "running", "at": at(86)}, {"game": "starrail", "state": "waiting"}]
-    return {"pid": os.getpid(), "since": since.isoformat(timespec="seconds"), "games": games,
+    steps = [("Mail", "邮件", "done"), ("Craft condensed resin", "合成浓缩树脂", "done"),
+             ("Domains (resin)", "秘境（树脂）", "done"), ("Daily commissions", "每日委托", "running"),
+             ("Commission reward", "委托奖励", "waiting"), ("Expeditions", "探索派遣", "waiting")]
+    tasks = {"game": "genshin", "rows": [{"state": state, "names": {"en": en, "zh": zh}, "detail": None}
+                                         for en, zh, state in steps]}
+    tasks["rows"][2]["detail"] = {"en": "6/6", "zh": "6/6"}
+    return {"pid": os.getpid(), "since": since.isoformat(timespec="seconds"), "games": games, "tasks": tasks,
             "now": "原神：每日委托" if lang == "zh" else "Genshin Impact: daily commissions"}
 
 

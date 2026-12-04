@@ -127,6 +127,9 @@ def screenshot_folder():
     return app_dir() / "logs" / "screens"
 
 
+LIVE_TASKS = None   # live.LiveTasks while a run is going on
+
+
 def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None, redo=None):
     """Run one game, turning any unexpected error into a report instead of a crash.
     shots: folder for the screenshot taken before cleanup, or None for no screenshot.
@@ -151,9 +154,13 @@ def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None
         # the tool's version before and after: tools update themselves as they start
         before = toolupdate.read_version(game.id, game_cfg)
         started = time.time()
+        if LIVE_TASKS is not None:
+            LIVE_TASKS.watch(game)   # the App's Run page lists its tasks as the tool gets through them
         try:
             rep = game.run()
         finally:
+            if LIVE_TASKS is not None:
+                LIVE_TASKS.ended(rep)
             rep.seconds = time.time() - started
             rep.screenshot = game.shot or ""
             rep.failure_shots = list(game.failure_shots)
@@ -616,7 +623,6 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             from .overlay import RunOverlay
             overlay = RunOverlay(t(lang, "tray.starting"),
                                  hint=t(lang, "overlay.stop_hint", keys=system.STOP_KEYS_TEXT))
-            system.set_pump(lambda: (icon.pump(), overlay.refresh()))
 
     def save_running(**changes):
         running.update(changes)
@@ -624,6 +630,15 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             running_file().write_text(json.dumps(running))
         except OSError:
             pass
+
+    # every wait of the run passes through the pump: the tray icon and the small window when
+    # there are any, and a look at how far the running game's tool has got
+    global LIVE_TASKS
+    from . import system
+    from .live import LiveTasks
+    LIVE_TASKS = LiveTasks(lambda shown: save_running(tasks=shown))
+    watchers = [LIVE_TASKS.pump] + ([icon.pump] if icon else []) + ([overlay.refresh] if overlay else [])
+    system.set_pump(lambda: [look() for look in watchers])
 
     live, finished = None, False
     if send and not only and opts.get("live_message", True):
@@ -665,6 +680,8 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             overlay.close()
         if icon:
             icon.close()
+        system.set_pump(None)
+        LIVE_TASKS = None
         try:
             running_file().unlink()
         except FileNotFoundError:

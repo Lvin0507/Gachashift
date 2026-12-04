@@ -172,6 +172,7 @@ class ZenlessZoneZero(Game):
             subprocess.Popen([od_exe, "-o", "-c"], cwd=od_dir,
                              creationflags=subprocess.CREATE_NEW_CONSOLE)
             watch = self.watch(log)
+            self.live = lambda: parse_od_log(read_since(log, offset), self.new_report(), 0)
             failures = OneDragonFailures(log, self.snap, remove_file, offset) if self.shot_dir else None
             # gone before any app line: give it time in case it is restarting after an update
             alive = ToolAlive(lambda: bool(processes_in(od_dir)),
