@@ -618,10 +618,20 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
                                  hint=t(lang, "overlay.stop_hint", keys=system.STOP_KEYS_TEXT))
             system.set_pump(lambda: (icon.pump(), overlay.refresh()))
 
+    def save_running(**changes):
+        running.update(changes)
+        try:
+            running_file().write_text(json.dumps(running))
+        except OSError:
+            pass
+
     live, finished = None, False
     if send and not only and opts.get("live_message", True):
         from .live import LiveMessage
         live = LiveMessage(cfg, lang)
+    from .live import Both, RunBoard
+    # the App's Run page shows the same progress, from running.json
+    live = Both(live, RunBoard(lambda games: save_running(games=games)))
 
     def status(text):
         """What is running now, for the tray icon, the progress window and /status."""
@@ -629,10 +639,7 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             icon.status(text)
         if overlay:
             overlay.status(text)
-        try:
-            running_file().write_text(json.dumps(dict(running, now=text)))
-        except OSError:
-            pass
+        save_running(now=text)
     try:
         # On the lock screen no tool can see or click anything, so report it instead of hanging
         if not only and not wait_for_unlock():

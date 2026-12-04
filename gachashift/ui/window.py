@@ -503,7 +503,20 @@ class MainWindow(QWidget):
         return info if psutil.pid_exists(info.get("pid", -1)) else None
 
     def watch_runs(self):
-        running = self.running_info() is not None
+        info = self.running_info()
+        running = info is not None
+        if self.page == "run":
+            # the Run page follows the run: its running view while one goes on, back after
+            shows_run = getattr(self.scroll.widget(), "running_view", False)
+            if running != shows_run and not getattr(self, "_rebuilding_run", False):
+                self._rebuilding_run = True
+                try:
+                    self.show_page("run")
+                finally:
+                    self._rebuilding_run = False
+                return
+            if running:
+                run.refresh_running(self, info)
         self.stop_button.setVisible(running)
         if running:
             self.stop_button.setEnabled(not self.stopping)

@@ -101,6 +101,7 @@ QFrame#bar {{ background: transparent; }}
 
 QLabel#h1 {{ font-size: 26px; font-weight: 700; }}
 QLabel#big {{ font-size: 32px; font-weight: 700; }}
+QWidget#currentrow {{ background: {rgba(LINE, 0.75)}; border-radius: 10px; }}
 QLabel#lookwarn {{ color: {WARN}; font-weight: 600; }}
 QPushButton#addtile {{ background: transparent; border: 1px dashed {LINE}; border-radius: 14px; color: {MUTED};
                       min-height: 96px; }}

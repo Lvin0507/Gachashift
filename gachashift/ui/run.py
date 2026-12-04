@@ -1,18 +1,27 @@
 """Run: run everything now, or test one game, and watch the output as it happens.
 The run itself lives in the window (it keeps going when you switch pages)."""
 
+import datetime
+import os
+
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QPlainTextEdit, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QPlainTextEdit, QVBoxLayout, QWidget
 
 from ..games import ordered
 from ..system import read_since
 from ..toolfix import can_fix
 from ..winutil import plain_name, short_name
 from .general import switch_row
+from . import theme
 from .widgets import Choice, button, label, panel, shadowed
+
+TAIL_BYTES = 6000   # how much of the log the running view shows for a run it didn't start
 
 
 def build(app):
+    info = app.running_info()
+    if info is not None:
+        return running_view(app, info)   # while a run goes on, the page follows it
     page = QWidget()
     box = QVBoxLayout(page)
     box.setContentsMargins(0, 0, 8, 8)
@@ -75,7 +84,9 @@ def build(app):
     app.run_buttons = [run_all, one]
     box.addWidget(preflight_card(app))
 
-    app.run_status = shadowed(label(app.tr("test.running") if busy else "", "muted"))
+    finished = bool(app.run_log) and app.run_handle is None
+    app.run_status = shadowed(label(app.tr("test.running") if busy else app.tr("test.done") if finished else "",
+                                    "muted"))
     box.addWidget(app.run_status)
     output = QPlainTextEdit()
     output.setReadOnly(True)
@@ -86,6 +97,152 @@ def build(app):
     app.run_output = output
     box.addWidget(output, 1)
     return page
+
+
+def board_rows(app, games):
+    """(time, name, note, colour, current) per game, from running.json's progress list."""
+    rows = []
+    for row in games:
+        gid, state = row.get("game"), row.get("state")
+        if gid not in app.cfg["games"]:
+            continue
+        at, colour, current = row.get("at", "—"), theme.MUTED, False
+        if state == "done":
+            colour = {"ok": theme.OK, "fail": theme.FAIL}.get(row.get("outcome"), theme.WARN)
+            note = app.tr(f"runview.done_{row.get('outcome', 'warn')}", n=row.get("minutes") or 1)
+        elif state in ("running", "retrying", "updating"):
+            colour, current = theme.current.accent, True
+            note = app.tr(f"runview.{state}")
+        elif state == "not_run":
+            note = app.tr("runview.not_run")
+        else:
+            at, note = "—", app.tr("runview.waiting")
+        rows.append((at, plain_name(gid, app.lang), note, colour, current))
+    return rows
+
+
+def timeline(app, games):
+    """The games down a line: when each started, a dot in its colour, how it went."""
+    holder = QWidget()
+    holder.setObjectName("catbar")
+    holder.setAttribute(Qt.WA_StyledBackground)
+    holder.setFixedWidth(280)
+    col = QVBoxLayout(holder)
+    col.setContentsMargins(14, 14, 14, 14)
+    col.setSpacing(2)
+    rows = board_rows(app, games)
+    if not rows:
+        col.addWidget(label(app.tr("runview.starting"), "muted", wrap=True))
+    for at, name, note, colour, current in rows:
+        row = QWidget()
+        if current:
+            row.setObjectName("currentrow")
+            row.setAttribute(Qt.WA_StyledBackground)
+        grid = QGridLayout(row)
+        grid.setContentsMargins(8, 6, 8, 6)
+        grid.setHorizontalSpacing(10)
+        grid.setVerticalSpacing(0)
+        time = label(at, "hint")
+        time.setFixedWidth(40)
+        grid.addWidget(time, 0, 0, Qt.AlignTop)
+        dot = QWidget()
+        dot.setFixedSize(12, 12)
+        dot.setStyleSheet(f"background: {colour}; border-radius: 6px;")
+        grid.addWidget(dot, 0, 1, Qt.AlignVCenter)
+        grid.addWidget(label(name, "h2" if current else None), 0, 2)
+        note_label = label(note, "hint")
+        note_label.setStyleSheet(f"color: {colour};" if colour != theme.MUTED else "")
+        grid.addWidget(note_label, 1, 2)
+        grid.setColumnStretch(2, 1)
+        col.addWidget(row)
+    col.addStretch()
+    return holder
+
+
+def running_view(app, info):
+    """The Run page while a run goes on: the games as a timeline on the left; on the right
+    what is running now and the log as it grows. Back to the usual page after."""
+    page = QWidget()
+    box = QVBoxLayout(page)
+    box.setContentsMargins(0, 0, 8, 8)
+    box.setSpacing(12)
+    head = QHBoxLayout()
+    head.addWidget(shadowed(label(app.tr("runview.title"), "h1")))
+    head.addStretch()
+    try:
+        since = datetime.datetime.fromisoformat(info.get("since", ""))
+        minutes = max(1, int((datetime.datetime.now() - since).total_seconds() // 60))
+        head.addWidget(shadowed(label(app.tr("runview.since", at=f"{since:%H:%M}", n=minutes), "muted")))
+    except ValueError:
+        pass
+    box.addLayout(head)
+
+    row = QHBoxLayout()
+    row.setSpacing(14)
+    app.run_timeline_box = QVBoxLayout()
+    app.run_timeline_box.setContentsMargins(0, 0, 0, 0)
+    app.run_timeline_box.addWidget(timeline(app, info.get("games", [])))
+    row.addLayout(app.run_timeline_box)
+
+    card, inner = panel(spacing=10)
+    app.run_now = label(info.get("now") or app.tr("runview.starting"), "h2")
+    app.run_now.setWordWrap(True)
+    inner.addWidget(app.run_now)
+    output = QPlainTextEdit()
+    output.setReadOnly(True)
+    output.setMinimumHeight(280)
+    if app.run_log and app.run_handle is not None:
+        output.setPlainText(read_since(app.run_log, app.run_start_offset))   # a run started here
+    else:
+        output.setPlainText(log_tail(app))   # the schedule's run: the end of today's log
+    output.verticalScrollBar().setValue(output.verticalScrollBar().maximum())
+    app.run_output = output
+    inner.addWidget(output, 1)   # Stop is on the bar below, as on every page
+    row.addWidget(card, 1)
+    box.addLayout(row, 1)
+    app.run_status = None
+    app.run_board_seen = info.get("games")
+    page.running_view = True
+    return page
+
+
+def todays_log(app):
+    from ..config import app_dir
+    return str(app_dir() / "logs" / f"gachashift_{datetime.date.today():%Y-%m-%d}.log")
+
+
+def log_tail(app):
+    """The last part of today's log, starting at a whole line."""
+    path = todays_log(app)
+    try:
+        size = os.path.getsize(path)
+        with open(path, "rb") as f:
+            f.seek(max(0, size - TAIL_BYTES))
+            text = f.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
+    return text.split("\n", 1)[1] if size > TAIL_BYTES and "\n" in text else text
+
+
+def refresh_running(app, info):
+    """Every couple of seconds while the running view is shown: the timeline when a game's
+    state changed, the line on top, and (for a run the App didn't start) the log."""
+    if info.get("games") != getattr(app, "run_board_seen", None) and getattr(app, "run_timeline_box", None):
+        old = app.run_timeline_box.takeAt(0)
+        if old is not None and old.widget() is not None:
+            old.widget().deleteLater()
+        app.run_timeline_box.addWidget(timeline(app, info.get("games", [])))
+        app.run_board_seen = info.get("games")
+    if getattr(app, "run_now", None) is not None and info.get("now"):
+        app.run_now.setText(info["now"])
+    if app.run_handle is None and app.run_output is not None:
+        bar = app.run_output.verticalScrollBar()
+        at_end = bar.value() >= bar.maximum() - 4
+        text = log_tail(app)
+        if text != app.run_output.toPlainText():
+            app.run_output.setPlainText(text)
+            if at_end:
+                bar.setValue(bar.maximum())
 
 
 def preflight_card(app):

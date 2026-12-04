@@ -143,3 +143,57 @@ class LiveMessage:
             if gid not in self.ended:
                 self.rows[gid] = t(self.lang, "live.not_run", game=self.name(gid))
         self.send()
+
+
+class RunBoard:
+    """The run's progress for the App's Run page: the same calls as LiveMessage, kept as data
+    in running.json instead of a message. write(games) saves the list."""
+
+    def __init__(self, write, now=datetime.datetime.now):
+        self.write, self.now = write, now
+        self.games = {}   # game id -> {"state", "at", "outcome", "minutes"}, in the order they run
+
+    def _save(self):
+        try:
+            self.write([dict(game=gid, **row) for gid, row in self.games.items()])
+        except Exception as e:   # the board must never stop a run
+            print(f"Run board not saved: {type(e).__name__}")
+
+    def plan(self, gids):
+        self.games = {gid: {"state": "waiting"} for gid in gids}
+        self._save()
+
+    def running(self, gid, again=False):
+        self.games[gid] = {"state": "retrying" if again else "running", "at": clock(self.now())}
+        self._save()
+
+    def updating(self, gid):
+        self.games[gid] = dict(self.games.get(gid, {}), state="updating")
+        self._save()
+
+    def done(self, rep):
+        if rep.game == "system":
+            return
+        row = self.games.get(rep.game, {})
+        self.games[rep.game] = {"state": "done", "at": row.get("at") or clock(self.now()),
+                                "outcome": R.outcome(rep), "minutes": R.minutes_of(rep) or 0}
+        self._save()
+
+    def finish(self, how):
+        for row in self.games.values():
+            if row["state"] != "done":
+                row["state"] = "not_run"
+        self._save()
+
+
+class Both:
+    """Pass the runner's progress calls on to several listeners (the phone and the App)."""
+
+    def __init__(self, *listeners):
+        self.listeners = [x for x in listeners if x is not None]
+
+    def __getattr__(self, name):
+        def call(*args, **kwargs):
+            for listener in self.listeners:
+                getattr(listener, name)(*args, **kwargs)
+        return call

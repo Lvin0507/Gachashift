@@ -61,7 +61,7 @@ The app takes it from there. Home shows a short setup checklist with a button fo
 
 Other pages:
 
-- **Run**: run everything now, or test one game; the output appears as it happens. For a run started before bed, two switches: darken the screens, and shut the PC down when it's done (that one counts for the next run only)
+- **Run**: run everything now, or test one game; the output appears as it happens. While a run goes on (one started here or the schedule's), the page follows it instead: the games down a timeline with when each started and how it went, what is running now, and the log; it goes back to the usual page when the run ends. For a run started before bed, two switches: darken the screens, and shut the PC down when it's done (that one counts for the next run only)
 - **Schedule**: the daily Task Scheduler task (highest privileges, never starts late after a missed time)
 - **History**: past runs, with the report at the end. **Pack a problem report** puts the recent logs, screenshots, the end of each tool's log and your settings into one zip on the Desktop, with the Telegram token, Discord webhook, game UIDs and your Windows user name removed, ready to send to whoever helps you
 - **Settings**, by category down the left:
