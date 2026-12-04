@@ -67,8 +67,7 @@ def build(app):
             title.setText(app.tr(f"settings.{key}"))
 
         app.settings_section = key
-        tabs.pick(key)
-        slide_to(scroll, change, dy=1 if after > before else -1)
+        slide_to(scroll, change, dy=1 if after > before else -1, then=lambda: tabs.pick(key))
 
     tabs.picked.connect(show)
     app.settings_section = section

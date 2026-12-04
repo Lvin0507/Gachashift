@@ -40,7 +40,7 @@ DEFAULT_CONFIG = {
     },
     "appearance": {
         "accent": "#F4B860",
-        "theme": "navy",         # navy or graphite (theme.PALETTES)
+        "theme": "navy",         # one of theme.PALETTES: navy, graphite, mocha, ocean, paper, sky
         "background": "",        # an image on this PC, or empty for a plain background
         "panel_opacity": 82,     # 30-100: how solid the panels are over the background
         "game_images": {},       # game id -> image on this PC

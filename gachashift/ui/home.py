@@ -4,10 +4,11 @@ import datetime
 import re
 import webbrowser
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtCore import QMimeData, Qt
+from PySide6.QtGui import QDrag
+from PySide6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
-from ..games import move, ordered
+from ..games import move, move_to, ordered
 from ..games.custom import add_custom
 from .. import report as R
 from ..i18n import task_label
@@ -17,7 +18,7 @@ from ..selfupdate import can_self_update
 from ..toolfix import can_fix
 from ..winutil import DAY_KEYS_EN, DAY_KEYS_ZH, missing_items, plain_name
 from . import theme
-from .widgets import ImageBox, ProgressBar, Toggle, button, label, panel, shadowed
+from .widgets import ImageBox, ProgressBar, Toggle, button, label, panel, restyle, shadowed
 
 COLUMNS = 3   # game tiles per row
 
@@ -185,11 +186,73 @@ def progress_of(entry):
     return (1.0 if entry.get("outcome") == "ok" else 0.0), None
 
 
+GAME_MIME = "application/x-gachashift-game"
+
+
+class Tile(QFrame):
+    """A game's tile: a click opens the game, a drag onto another tile takes its place in the
+    running order."""
+
+    def __init__(self, app, gid):
+        super().__init__()
+        self.app, self.gid, self.pressed_at = app, gid, None
+        self.setObjectName("tile")
+        self.setProperty("ripple", True)
+        self.setAcceptDrops(True)
+        self.setCursor(Qt.PointingHandCursor)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.pressed_at = event.position().toPoint()
+
+    def mouseMoveEvent(self, event):
+        if self.pressed_at is None or not (event.buttons() & Qt.LeftButton):
+            return
+        if (event.position().toPoint() - self.pressed_at).manhattanLength() < QApplication.startDragDistance():
+            return
+        start, self.pressed_at = self.pressed_at, None
+        drag = QDrag(self)
+        data = QMimeData()
+        data.setData(GAME_MIME, self.gid.encode("utf-8"))
+        drag.setMimeData(data)
+        drag.setPixmap(self.grab())
+        drag.setHotSpot(start)
+        drag.exec(Qt.MoveAction)
+
+    def mouseReleaseEvent(self, event):
+        if self.pressed_at is not None and event.button() == Qt.LeftButton:
+            self.pressed_at = None
+            self.app.open_game(self.gid)
+
+    def _mark(self, on):
+        self.setProperty("drop", "true" if on else "false")
+        restyle(self)
+
+    def dragEnterEvent(self, event):
+        if event.mimeData().hasFormat(GAME_MIME) and bytes(event.mimeData().data(GAME_MIME)).decode() != self.gid:
+            self._mark(True)
+            event.acceptProposedAction()
+
+    def dragLeaveEvent(self, event):
+        self._mark(False)
+
+    def dropEvent(self, event):
+        self._mark(False)
+        moved = bytes(event.mimeData().data(GAME_MIME)).decode()
+        move_to(self.app.cfg, moved, self.gid)
+        event.acceptProposedAction()
+        self.app.changed()
+        self.app.rebuild_soon("home", delay=0)
+
+
 def game_tile(app, gid, last=None, first=False, end=False):
     """One game: name and switch, how its last run went, a bar for how far its day got."""
     game_cfg = app.cfg["games"][gid]
     enabled = bool(game_cfg.get("enabled"))
-    card, box = panel(margins=(16, 12, 16, 12), spacing=8)
+    card = Tile(app, gid)
+    box = QVBoxLayout(card)
+    box.setContentsMargins(16, 12, 16, 12)
+    box.setSpacing(8)
 
     top = QHBoxLayout()
     top.setSpacing(10)
@@ -207,7 +270,7 @@ def game_tile(app, gid, last=None, first=False, end=False):
     def flip(on):
         game_cfg["enabled"] = on
         app.changed()
-        app.show_page("home")
+        app.rebuild_soon("home")   # after the switch has slid across
 
     toggle.toggled.connect(flip)
     top.addWidget(toggle)
@@ -250,9 +313,6 @@ def game_tile(app, gid, last=None, first=False, end=False):
     bottom.addLayout(order_buttons(app, gid, first, end))
     box.addLayout(bottom)
 
-    for widget in (card, name):
-        widget.setCursor(Qt.PointingHandCursor)
-    card.mousePressEvent = lambda e, gid=gid: app.open_game(gid)
     return card
 
 

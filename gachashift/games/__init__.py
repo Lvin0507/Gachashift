@@ -38,6 +38,17 @@ def ordered(cfg):
     return [by_id[gid] for gid in chosen] + [g for g in games if g.id not in chosen]
 
 
+def move_to(cfg, gid, target):
+    """Put a game where another one is (dragged onto it on Home); the rest shift along."""
+    ids = [g.id for g in ordered(cfg)]
+    if gid == target or gid not in ids or target not in ids:
+        return
+    j = ids.index(target)
+    ids.remove(gid)
+    ids.insert(j, gid)
+    cfg["order"] = ids
+
+
 def move(cfg, gid, step):
     """Move a game up (step -1) or down (+1) in the player's order."""
     ids = [g.id for g in ordered(cfg)]

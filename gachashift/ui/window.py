@@ -25,7 +25,7 @@ from ..system import gamma_marker, log_size, read_since, restore_gamma, stop_fil
 from ..winutil import (missing_items, plain_name, process_finished, scheduled_time, self_command,
                        start_elevated)
 from . import games, history, home, run, schedule, settings, theme
-from .widgets import PillTabs, SmoothScroll, button, label, restyle, shadowed, slide_to
+from .widgets import ClickRipples, PillTabs, SmoothScroll, button, label, restyle, shadowed, slide_to
 
 def veil_strength(pixmap):
     """How much to darken a background image: 60 for a dark picture, up to 190 for a white one."""
@@ -85,6 +85,8 @@ class MainWindow(QWidget):
                 restore_gamma()  # an earlier run ended without putting the screen back
             except Exception:
                 pass
+        self.ripples = ClickRipples(self)   # every click answers with a ripple
+        QApplication.instance().installEventFilter(self.ripples)
         self.setWindowTitle("Gachashift")
         self.resize(1000, 700)
         self.setMinimumSize(860, 560)
@@ -395,7 +397,13 @@ class MainWindow(QWidget):
         root.addLayout(right, 1)
         self.show_page(self.page, animate=False)
 
-    def show_page(self, name, section=None, animate=True, keep_scroll=True):
+    def rebuild_soon(self, name, delay=None):
+        """Rebuild a page once a switch on it has finished sliding, so its motion is seen."""
+        from .widgets import Toggle
+        QTimer.singleShot(Toggle.SLIDE_MS + 40 if delay is None else delay,
+                          lambda: self.page == name and self.show_page(name))
+
+    def show_page(self, name, section=None, animate=True, keep_scroll=True, fade=False):
         """Show a page. The same page again is rebuilt where it was scrolled to (a switch on
         Home rebuilds it); another page slides in from the side of its tab."""
         if name in SETTINGS_PAGES:
@@ -408,7 +416,6 @@ class MainWindow(QWidget):
             self.settings_section = section
         before = self.page
         self.page = name
-        self.nav.pick(name, animate=animate)
         builders = {"home": home.build, "games": games.build, "run": run.build,
                     "schedule": schedule.build, "history": history.build, "settings": settings.build}
 
@@ -418,16 +425,21 @@ class MainWindow(QWidget):
             page = builders[name](self) if name in builders else self.placeholder(name)
             self.scroll.setWidget(page)
 
-        if before == name:
+        if before == name and fade:
+            slide_to(self.scroll, change)   # the same tab, another view: it fades in
+        elif before == name:
             kept = self.scroll.keep_position() if keep_scroll else 0
             change()
             if self.scroll.widget().layout() is not None:
                 self.scroll.widget().layout().activate()
             self.scroll.verticalScrollBar().setValue(kept)
         elif animate and before in PAGES and name in PAGES:
-            slide_to(self.scroll, change, dx=1 if PAGES.index(name) > PAGES.index(before) else -1)
+            # the highlight starts with the page, once it is built, so the two move as one
+            slide_to(self.scroll, change, dx=1 if PAGES.index(name) > PAGES.index(before) else -1,
+                     then=lambda: self.nav.pick(name))
         else:
             change()
+            self.nav.pick(name, animate=False)
         self.changed()
         self.watch_runs()
 
@@ -511,7 +523,7 @@ class MainWindow(QWidget):
             if running != shows_run and not getattr(self, "_rebuilding_run", False):
                 self._rebuilding_run = True
                 try:
-                    self.show_page("run")
+                    self.show_page("run", fade=True)
                 finally:
                     self._rebuilding_run = False
                 return

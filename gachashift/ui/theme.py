@@ -7,11 +7,21 @@ from PySide6.QtGui import QColor
 
 # The colour sets the Appearance page offers. Navy is the original; graphite is a neutral
 # dark grey with thin borders on the panels.
+_DARK = {"OK": "#7BD3A0", "FAIL": "#EF7D7D", "WARN": "#E8C27C", "KNOB": "#F2F2F5", "LIGHT": False}
+_LIGHT = {"OK": "#23875A", "FAIL": "#CF4444", "WARN": "#A66A12", "KNOB": "#FFFFFF", "LIGHT": True}
 PALETTES = {
-    "navy": {"BG": "#141B2D", "PANEL": "#1C2540", "LINE": "#2D3858", "PICKED": "#46557F",
-             "TEXT": "#E9E7F2", "MUTED": "#98A1BE", "BORDER": ""},
-    "graphite": {"BG": "#0E1117", "PANEL": "#161B25", "LINE": "#262D3A", "PICKED": "#36435E",
-                 "TEXT": "#E6EAF2", "MUTED": "#8B93A7", "BORDER": "#222936"},
+    "navy": dict(_DARK, BG="#141B2D", PANEL="#1C2540", LINE="#2D3858", PICKED="#46557F",
+                 TEXT="#E9E7F2", MUTED="#98A1BE", BORDER="", ON_ACCENT="#141B2D"),
+    "graphite": dict(_DARK, BG="#0E1117", PANEL="#161B25", LINE="#262D3A", PICKED="#36435E",
+                     TEXT="#E6EAF2", MUTED="#8B93A7", BORDER="#222936", ON_ACCENT="#0E1117"),
+    "mocha": dict(_DARK, BG="#1A1512", PANEL="#251D19", LINE="#3A2E27", PICKED="#5A473B",
+                  TEXT="#F2E9E1", MUTED="#B09E91", BORDER="", ON_ACCENT="#1A1512"),
+    "ocean": dict(_DARK, BG="#0D1B1E", PANEL="#14282C", LINE="#213F43", PICKED="#2F5A5F",
+                  TEXT="#E2F1EF", MUTED="#8DABA8", BORDER="", ON_ACCENT="#0D1B1E"),
+    "paper": dict(_LIGHT, BG="#F3F1EC", PANEL="#FFFFFF", LINE="#E3DFD6", PICKED="#CDC6B8",
+                  TEXT="#1F1E1C", MUTED="#6C675E", BORDER="#E3DFD6", ON_ACCENT="#1F1E1C"),
+    "sky": dict(_LIGHT, BG="#EDF2F8", PANEL="#FFFFFF", LINE="#D8E1EC", PICKED="#B9CBE2",
+                TEXT="#1A2330", MUTED="#5C697A", BORDER="#D8E1EC", ON_ACCENT="#1A2330"),
 }
 THEMES = list(PALETTES)
 
@@ -22,6 +32,9 @@ PICKED = "#46557F"    # selected nav item or choice
 TEXT = "#E9E7F2"
 MUTED = "#98A1BE"
 BORDER = ""           # a thin line round the panels, or none
+ON_ACCENT = "#141B2D"  # text on an accent-coloured button
+KNOB = "#F2F2F5"      # a switch's knob
+LIGHT = False         # a light theme: no dark glow behind text
 OK = "#7BD3A0"
 FAIL = "#EF7D7D"
 WARN = "#E8C27C"
@@ -128,17 +141,25 @@ QLabel#steptodo {{ color: {MUTED}; font-size: 16px; }}
 
 QPushButton {{ background: {rgba(LINE, 0.95)}; border: none; border-radius: 8px; padding: 7px 14px; }}
 QPushButton:hover {{ background: {PICKED}; }}
+QPushButton:pressed {{ background: {shade(PICKED, 0.85)}; padding-top: 8px; padding-bottom: 6px; }}
+QPushButton#primary:pressed {{ background: {shade(accent, 0.8)}; padding-top: 9px; padding-bottom: 7px; }}
+QPushButton#tab:pressed, QPushButton#cat:pressed, QPushButton#gtab:pressed, QPushButton#link:pressed,
+QPushButton#move:pressed {{ background: transparent; }}
+QFrame#tile {{ background: {rgba(PANEL, a)}; border-radius: 14px;
+               border: 1px solid {BORDER if BORDER else "transparent"}; }}
+QFrame#tile:hover {{ border: 1px solid {rgba(accent, 0.7)}; }}
+QFrame#tile[drop="true"] {{ border: 2px dashed {accent}; }}
 QPushButton:disabled {{ color: {MUTED}; background: {rgba(LINE, 0.5)}; }}
-QPushButton#primary {{ background: {accent}; color: {BG}; font-weight: 700; padding: 8px 22px; }}
+QPushButton#primary {{ background: {accent}; color: {ON_ACCENT}; font-weight: 700; padding: 8px 22px; }}
 QPushButton#primary:hover {{ background: {shade(accent, 0.9)}; }}
-QPushButton#danger {{ background: {FAIL}; color: {BG}; font-weight: 700; padding: 8px 22px; }}
+QPushButton#danger {{ background: {FAIL}; color: {"#FFFFFF" if LIGHT else BG}; font-weight: 700; padding: 8px 22px; }}
 QPushButton#link {{ background: transparent; color: {accent}; padding: 0; text-align: left; }}
 QPushButton#link:hover {{ text-decoration: underline; }}
 QPushButton#move {{ background: transparent; color: {MUTED}; padding: 0 4px; font-size: 13px; }}
 QPushButton#move:hover {{ color: {TEXT}; }}
 QPushButton#move:disabled {{ color: {rgba(MUTED, 0.25)}; }}
 QPushButton#chip {{ background: {rgba(LINE, 0.95)}; border-radius: 11px; padding: 4px 12px; }}
-QPushButton#chip:checked {{ background: {accent}; color: {BG}; font-weight: 600; }}
+QPushButton#chip:checked {{ background: {accent}; color: {ON_ACCENT}; font-weight: 600; }}
 QPushButton#seg {{ background: {rgba(LINE, 0.95)}; border-radius: 0; padding: 6px 14px; }}
 QPushButton#seg:checked {{ background: {PICKED}; color: {TEXT}; }}
 QPushButton#swatch {{ border-radius: 13px; padding: 0; min-width: 28px; min-height: 28px;
@@ -146,7 +167,7 @@ QPushButton#swatch {{ border-radius: 13px; padding: 0; min-width: 28px; min-heig
 QPushButton#swatch:checked {{ border: 3px solid {TEXT}; }}
 
 QLineEdit {{ background: {rgba(BG, 0.85)}; border: 1px solid {LINE}; border-radius: 8px;
-             padding: 6px 10px; selection-background-color: {accent}; selection-color: {BG}; }}
+             padding: 6px 10px; selection-background-color: {accent}; selection-color: {ON_ACCENT}; }}
 QLineEdit:focus {{ border: 1px solid {accent}; }}
 QLineEdit[error="true"] {{ border: 1px solid {FAIL}; }}
 

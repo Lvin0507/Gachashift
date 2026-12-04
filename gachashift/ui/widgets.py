@@ -2,7 +2,7 @@
 
 import os
 
-from PySide6.QtCore import (Property, QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt,
+from PySide6.QtCore import (Property, QEasingCurve, QEvent, QObject, QPropertyAnimation, QRectF, QSize, Qt,
                             QVariantAnimation, Signal)
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFileDialog, QFrame,
@@ -41,6 +41,8 @@ def panel(name="panel", margins=(20, 16, 20, 16), spacing=10):
 
 def shadowed(widget):
     """A soft dark shadow, for text that sits straight on the background image."""
+    if theme.LIGHT and not theme.current.background:
+        return widget   # dark text on a light plain background needs no glow
     effect = QGraphicsDropShadowEffect(widget)
     effect.setBlurRadius(14)
     effect.setOffset(0, 1)
@@ -105,7 +107,7 @@ class Toggle(QAbstractButton):
             p.setOpacity(0.35)   # a sub-option whose main switch makes it moot
         p.setBrush(mix(theme.LINE, theme.current.accent, self._offset))
         p.drawRoundedRect(QRectF(0, 3, 46, 20), 10, 10)
-        p.setBrush(QColor(theme.TEXT))
+        p.setBrush(QColor(theme.KNOB))
         p.drawEllipse(QRectF(3 + 22 * self._offset, 5, 16, 16))
 
 
@@ -150,15 +152,15 @@ class SmoothScroll(QScrollArea):
 
 
 class SlideOver(QWidget):
-    """A page change that slides: the old picture moves out as the new one comes in, drawn
-    on top of the area for a moment, then removed. dx/dy: -1, 0 or 1, the direction the new
-    page comes from (1 = from the right / from below)."""
+    """A page change that moves: the new page's picture glides in and fades up, drawn on top
+    of the area for a moment, then removed. dx/dy: -1, 0 or 1, the side it comes from
+    (1 = from the right / from below; both 0 = just fades in)."""
 
-    SLIDE_MS = 260
+    SLIDE_MS = 200
 
-    def __init__(self, host, old, new, dx=0, dy=0, done=lambda: None):
+    def __init__(self, host, new, dx=0, dy=0, done=lambda: None):
         super().__init__(host.parentWidget())
-        self.old, self.new, self.dx, self.dy, self.t = old, new, dx, dy, 0.0
+        self.new, self.dx, self.dy, self.t = new, dx, dy, 0.0
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.setGeometry(host.geometry())
         self.show()
@@ -182,23 +184,22 @@ class SlideOver(QWidget):
 
     def paintEvent(self, _):
         p = QPainter(self)
-        w, h, t = self.width(), self.height(), self.t
-        p.setOpacity(1 - t)
-        p.drawPixmap(round(-self.dx * w * 0.35 * t), round(-self.dy * h * 0.35 * t), self.old)
-        p.setOpacity(t)
-        p.drawPixmap(round(self.dx * w * 0.35 * (1 - t)), round(self.dy * h * 0.35 * (1 - t)), self.new)
+        p.setOpacity(min(1.0, 0.25 + self.t))
+        distance = 48 * (1 - self.t)   # a short glide reads as motion without dragging
+        p.drawPixmap(round(self.dx * distance), round(self.dy * distance), self.new)
 
 
-def slide_to(host, change, dx=0, dy=0):
-    """Swap what `host` (a scroll area) shows by calling change(), with a slide between the
-    two pictures, drawn by an overlay on its parent."""
+def slide_to(host, change, dx=0, dy=0, then=lambda: None):
+    """Swap what `host` (a scroll area) shows by calling change(), the new content gliding in.
+    then(): called once the new content is ready, as the motion starts, so a tab highlight
+    can move with it instead of ahead of it."""
     running = getattr(host, "_sliding", None)
     if running is not None:
         running.anim.setCurrentTime(running.anim.duration())   # finish it now
     if not host.isVisible():
         change()
+        then()
         return
-    old = host.grab()
     change()
     content = host.widget()
     if content is not None and content.layout() is not None:
@@ -214,7 +215,62 @@ def slide_to(host, change, dx=0, dy=0):
                 content.setVisible(True)
         except RuntimeError:
             pass   # already replaced by a newer page
-    host._sliding = SlideOver(host, old, new, dx, dy, done=done)
+    host._sliding = SlideOver(host, new, dx, dy, done=done)
+    then()
+
+
+class Ripple(QWidget):
+    """A soft circle spreading from where something was clicked, then gone."""
+
+    def __init__(self, target, at):
+        super().__init__(target)
+        self.at, self.t = at, 0.0
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.setGeometry(target.rect())
+        self.reach = max(target.width(), target.height()) * 1.1
+        self.show()
+        self.anim = QVariantAnimation(self)
+        self.anim.setDuration(380)
+        self.anim.setEasingCurve(QEasingCurve.OutCubic)
+        self.anim.setStartValue(0.0)
+        self.anim.setEndValue(1.0)
+        self.anim.valueChanged.connect(self._step)
+        self.anim.finished.connect(self.deleteLater)
+        self.anim.start()
+
+    def _step(self, value):
+        self.t = value
+        self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        clip = QPainterPath()
+        radius = min(14.0, self.height() / 2)
+        clip.addRoundedRect(QRectF(self.rect()), radius, radius)
+        p.setClipPath(clip)
+        p.setPen(Qt.NoPen)
+        tint = QColor("#000000" if theme.LIGHT else "#FFFFFF")
+        tint.setAlphaF(0.16 * (1 - self.t))
+        p.setBrush(tint)
+        r = 8 + self.reach * self.t
+        p.drawEllipse(QRectF(self.at.x() - r, self.at.y() - r, 2 * r, 2 * r))
+
+
+class ClickRipples(QObject):
+    """Installed on the application: every button, and anything marked ripple=True, answers a
+    click with a ripple."""
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.MouseButtonPress and event.button() == Qt.LeftButton \
+                and isinstance(obj, QWidget) and obj.isEnabled() \
+                and ((isinstance(obj, QAbstractButton) and not isinstance(obj, Toggle))
+                     or obj.property("ripple")):
+            try:
+                Ripple(obj, event.position())
+            except RuntimeError:
+                pass
+        return False
 
 
 class ImageBox(QWidget):
