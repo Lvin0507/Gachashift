@@ -27,26 +27,26 @@ The PC stays on all night, but its screen doesn't have to light up the room:
 
 The report can go to Telegram, to Discord, or both (Settings → Telegram / Discord). Either can also take commands such as `/status`, `/skip` and `/run`.
 
+Each page has a guide at the top that shows one step at a time and does what it can itself. The plain fields stay below it, for filling in by hand.
+
 **Telegram: the report and the commands**
 
-1. In Telegram, open a chat with **@BotFather**, send `/newbot`, and give it a name and a username ending in `bot`.
-2. BotFather answers with a token like `123456789:AAF…`: paste it into **Bot token** under Settings → Telegram.
-3. Open a chat with your new bot (BotFather's message links to it) and send it anything, such as `hi`.
-4. Back under Settings → Telegram, press **Find my chat ID**: it fills in the chat ID from that message.
-5. Press **Send a test message**. For commands, turn on **Control from Telegram**.
+1. Press **Open BotFather**, send it `/newbot`, and give the bot a name and a username ending in `bot` (with a bot you already have: `/mybots` → your bot → **API Token**). Paste the token it answers with and press **Next**.
+2. Press **Open @your_bot** and press Start in that chat. Gachashift sees the message, fills in the chat ID and sends a test message by itself.
+3. For commands, turn on **Control from Telegram**.
 
 **Discord: the report**
 
 1. In your server: Server Settings → Integrations → Webhooks → New Webhook, pick the channel, then **Copy Webhook URL**.
-2. Paste it into **Webhook URL** under Settings → Discord and press **Send a test message**.
+2. Paste it into the guide and press **Next**: a test card arrives in that channel.
 
-**Discord: the commands** (needs a bot of your own; the webhook can only post)
+**Discord: the commands** (optional; needs a bot of your own, since a webhook can only post)
 
-1. Open the [Discord Developer Portal](https://discord.com/developers/applications), press **New Application** and give it a name.
-2. On its **Bot** page: **Reset Token** and copy the token (it is shown once), then turn on **Message Content Intent** and save.
-3. On **OAuth2 → URL Generator**: tick **bot**, then **View Channels**, **Send Messages**, **Attach Files** and **Read Message History**. Open the link it makes and add the bot to your server.
-4. In Discord: User Settings → Advanced → turn on **Developer Mode**. Right-click the channel → **Copy Channel ID**.
-5. Paste the token and the channel ID under **Control from Discord** (Settings → Discord) and turn it on, with Discord's own switch at the top on too. Type `!status` in that channel to try it.
+Press **Set it up** under *Commands in Discord*:
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications), press **New Application**, then on its **Bot** page press **Reset Token** and copy the token (it is shown once). Paste it into the guide.
+2. If the guide says the bot can't read messages yet: on the same Bot page, turn on **Message Content Intent** and press **Save Changes**, then **Done, check it**.
+3. Press **Add the bot to my server** (the guide makes the link, with just the rights the commands need), choose your server, then **Done, check it**. The channel is taken from your webhook; the bot says hello there, and `!status` works from then on.
 
 Keep the tokens and the webhook URL to yourself: anyone with them can post as your bot. Gachashift leaves them out of bug reports.
 

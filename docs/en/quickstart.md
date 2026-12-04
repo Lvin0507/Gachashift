@@ -37,7 +37,7 @@ The top of Home has a setup guide that shows one step at a time, five in all, wi
 1. **Turn on the games you play**: click their names in the card, then **Next**.
 2. **Tell Gachashift where each tool is**: press **Find tools** in the card. It looks for the tools and the games on your PC and fills in the empty settings; the card shows each game as ready or still needing something. Changes are saved by themselves, there is no Save button. For anything it didn't find, **Open its page** and use Browse under **Paths and other settings**.
 3. **Do one test run**: see step 4 below.
-4. **Connect Telegram or Discord (optional)**: under Settings → Telegram (or Discord), fill in the bot token and chat ID, or a Discord webhook, and press **Send a test message**. [Your phone](notes.md#your-phone-telegram-or-discord) walks through getting each of them. You can skip this; the report is also on the History page.
+4. **Connect Telegram or Discord (optional)**: press **Telegram** or **Discord** in the card and follow the guide at the top of that page: paste a bot token (or a webhook URL) and it does the rest, test message included. [Your phone](notes.md#your-phone-telegram-or-discord) walks through getting each of them. You can skip this; the report is also on the History page.
 5. **Choose when to run**: on the Schedule page, pick a time and press **Save schedule**.
 
 <p align="center"><img src="../images/games.png" width="640" alt="The Games page after Find tools"></p>

@@ -383,8 +383,9 @@ def sections(app):
     row.addWidget(button(app.tr("general.test_telegram"), None, send_test))
     row.addWidget(result, 1)
     inner.addLayout(row)
-    found["telegram"] = [card]
-    found["discord"] = [discord_card(app, refresh_phone)]
+    from . import connect   # the step-by-step guides sit above the plain fields
+    found["telegram"] = [connect.telegram_guide(app), card]
+    found["discord"] = [connect.discord_guide(app), discord_card(app, refresh_phone)]
     return found
 
 

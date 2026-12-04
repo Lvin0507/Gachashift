@@ -27,26 +27,26 @@
 
 战报可以发到 Telegram、Discord，或两个都发（「设置 → Telegram / Discord」）。两边也都能收指令，例如 `/status`、`/skip`、`/run`。
 
+两个页面最上面都有向导，一次只显示一步，能代劳的都会自己做。原来的输入框还在下面，想手动填也可以。
+
 **Telegram：战报和指令**
 
-1. 在 Telegram 打开 **@BotFather** 的对话，发 `/newbot`，取一个名字，再取一个以 `bot` 结尾的用户名。
-2. BotFather 会回一串 token，像 `123456789:AAF…`：贴到「设置 → Telegram」的 **Bot token**。
-3. 打开和你新 bot 的对话（BotFather 的消息里有链接），随便发一句，例如 `hi`。
-4. 回到「设置 → Telegram」，按 **找出 Chat ID**：它会从刚才那条消息填好 Chat ID。
-5. 按 **发送测试消息**。要用指令的话，打开 **用 Telegram 远程操作**。
+1. 按 **打开 BotFather**，对它发 `/newbot`，给 bot 取一个名字，再取一个以 `bot` 结尾的用户名（已经有 bot：`/mybots` → 你的 bot → **API Token**）。把它回的 token 贴上，按 **下一步**。
+2. 按 **打开 @你的bot**，在对话里按 Start。Gachashift 看到消息后会自己填好 Chat ID，并发一条测试消息。
+3. 要用指令的话，打开 **用 Telegram 远程操作**。
 
 **Discord：战报**
 
 1. 在你的服务器：服务器设置 → 整合 → Webhook → 新建 Webhook，选好频道，按 **复制 Webhook 网址**。
-2. 贴到「设置 → Discord」的 **Webhook 网址**，按 **发送测试消息**。
+2. 贴进向导，按 **下一步**：那个频道会收到一张测试卡片。
 
-**Discord：指令**（要用你自己的 bot，Webhook 只能发消息）
+**Discord：指令**（可选；要用你自己的 bot，Webhook 只能发消息）
 
-1. 打开 [Discord Developer Portal](https://discord.com/developers/applications)，按 **New Application**，取个名字。
-2. 在 **Bot** 页面：按 **Reset Token** 复制 token（只会显示一次），再打开 **Message Content Intent** 并保存。
-3. 在 **OAuth2 → URL Generator**：勾 **bot**，再勾 **View Channels**、**Send Messages**、**Attach Files**、**Read Message History**。打开它生成的链接，把 bot 加进你的服务器。
-4. Discord：使用者设定 → 进阶 → 打开 **开发者模式**。右键频道 → **复制频道 ID**。
-5. 在「设置 → Discord」的 **用 Discord 远程操作** 贴上 token 和频道 ID，打开开关（最上面 Discord 的开关也要开着）。在那个频道打 `!status` 试试。
+在「在 Discord 下指令」下面按 **开始设置**：
+
+1. 打开 [Discord Developer Portal](https://discord.com/developers/applications)，按 **New Application**，在它的 **Bot** 页面按 **Reset Token** 复制 token（只会显示一次），贴进向导。
+2. 向导如果说 bot 还读不到消息：在同一个 Bot 页面打开 **Message Content Intent**，按 **Save Changes**，再按 **做好了，检查**。
+3. 按 **把 bot 加进我的服务器**（链接由向导生成，只要指令需要的权限），选你的服务器，再按 **做好了，检查**。频道取自你的 Webhook；bot 会在那里打招呼，之后就能用 `!status`。
 
 token 和 Webhook 网址不要给别人：拿到的人就能用你的 bot 发消息。Gachashift 的错误报告不会带上它们。
 
