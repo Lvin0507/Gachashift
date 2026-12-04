@@ -22,27 +22,27 @@ Gachashift read the tool's own settings file and found a setting that would make
 
 ### What is the see-through window on the right? Does it get in the tools' way?
 
-It's the progress window: the game being run, how long it has taken and the last lines of the log. Clicks go through it and screenshots can't see it, so the tools see the game as if it weren't there. Turn it off under General. On Windows older than Windows 10 (2004) it isn't shown.
+It's the progress window: the game being run, how long it has taken and the last lines of the log. Clicks go through it and screenshots can't see it, so the tools see the game as if it weren't there. Turn it off under Settings → While running. On Windows older than Windows 10 (2004) it isn't shown.
 
 ### "Gachashift is about to start" popped up, or the run started late
 
-Someone seemed to be using the PC at the scheduled time (keyboard or mouse, a full-screen program, or sound playing), so Gachashift asked first, or waited. The report then starts with "⏰ … the run waited … and started at …". How it decides, how long it waits and the latest time it starts are all under General → "When someone is using the PC". If music or a video is left playing overnight, turn off "Another program is playing sound" there, or the run waits until the latest time.
+Someone seemed to be using the PC at the scheduled time (keyboard or mouse, a full-screen program, or sound playing), so Gachashift asked first, or waited. The report then starts with "⏰ … the run waited … and started at …". How it decides, how long it waits and the latest time it starts are all under Settings → Someone at the PC. If music or a video is left playing overnight, turn off "Another program is playing sound" there, or the run waits until the latest time.
 
 ### Can I control it from my phone?
 
-Yes, from Telegram: turn on General → Telegram → "Control from Telegram", then type `/` in the chat with your bot to see the commands (`/help` lists them too). `/status` says what is running, when the next run is and how the last one went; `/shot` sends a screenshot; `/stop` stops the run; `/skip` skips today's run (or stops it if it has started); `/later 07:30` starts today's run later; `/run` starts a full run now, without asking whoever is at the PC; `/cancel` undoes `/skip` or `/later`. Only the chat ID under General is answered. A small listener starts whenever Windows logs in; the PC has to be on and logged in for it to answer. `/run` starts Gachashift's scheduled task, so the Schedule page has to be set, and the PC shuts down afterwards if General says so.
+Yes, from Telegram: turn on Settings → Telegram → "Control from Telegram", then type `/` in the chat with your bot to see the commands (`/help` lists them too). `/status` says what is running, when the next run is and how the last one went; `/shot` sends a screenshot; `/stop` stops the run; `/skip` skips today's run (or stops it if it has started); `/later 07:30` starts today's run later; `/run` starts a full run now, without asking whoever is at the PC; `/cancel` undoes `/skip` or `/later`. Only the chat ID under Settings → Telegram is answered. A small listener starts whenever Windows logs in; the PC has to be on and logged in for it to answer. `/run` starts Gachashift's scheduled task, so the Schedule page has to be set, and the PC shuts down afterwards if Settings → While running says so.
 
-From Discord it works the same with a bot of your own (the report's webhook can only post): turn on General → Discord → "Control from Discord", paste the bot's token and the channel's ID, and type the commands in that channel starting with `!` (`!status`, `!later 07:30`; `/` works too). The bot needs Message Content Intent turned on in the Developer Portal, or every message reaches it empty; it says so in the channel if that's the case. The steps are under the switch.
+From Discord it works the same with a bot of your own (the report's webhook can only post): turn on Settings → Discord (the switch at the top, then "Control from Discord"), paste the bot's token and the channel's ID, and type the commands in that channel starting with `!` (`!status`, `!later 07:30`; `/` works too). The bot needs Message Content Intent turned on in the Developer Portal, or every message reaches it empty; it says so in the channel if that's the case. The steps are under the switch.
 
 ## The morning report
 
 ### A quiet message that keeps changing during the run
 
-That's the run's progress: it shows each game waiting, running (since when) and done (how long it took), and ends with "Done at …, the report follows". It is sent without a sound and only edited after that, so it doesn't wake you; the report itself arrives as a new message. Turn it off under General → "Show the run's progress on the phone".
+That's the run's progress: it shows each game waiting, running (since when) and done (how long it took), and ends with "Done at …, the report follows". It is sent without a sound and only edited after that, so it doesn't wake you; the report itself arrives as a new message. Turn it off under Settings → While running → "Show the run's progress on the phone".
 
 ### "The other 14 done": which ones?
 
-To keep the morning message short, a game that went well takes one line and a game with a problem lists only the tasks that need a look. Every task is in the run log under History. To have the phone report list every task too, turn on General → "List every task in the report on the phone".
+To keep the morning message short, a game that went well takes one line and a game with a problem lists only the tasks that need a look. Every task is in the run log under History. To have the phone report list every task too, turn on Settings → While running → "List every task in the report on the phone".
 
 ### No message at all this morning
 
@@ -50,7 +50,7 @@ When Gachashift itself fails, it still sends "Gachashift stopped with an error".
 
 - Was it asleep, off, or without power?
 - Does the Schedule page say "Scheduled every day at …"?
-- Does **Send a test message** under General arrive?
+- Does **Send a test message** under Settings → Telegram (or Discord) arrive?
 
 When a run is cut off by a power cut or the PC turning off, the next report starts with "The run that started … never finished".
 
@@ -60,7 +60,7 @@ The PC locked itself, and on the lock screen no tool can see or click anything. 
 
 ### A game ❌ "did not start", or "the client probably needs an update"
 
-Usually the game has just been updated: the launcher is downloading and the game can't start. Open the launcher and let it update. A game where nothing got done is tried once more after the other games. To have Gachashift handle updates itself, try **Update games before running them** under General (experimental).
+Usually the game has just been updated: the launcher is downloading and the game can't start. Open the launcher and let it update. A game where nothing got done is tried once more after the other games. To have Gachashift handle updates itself, try **Update games before running them** under Settings → While running (experimental).
 
 A launcher that was already open when the run began (HoYoPlay downloading another game, say) is yours: Gachashift doesn't close it, doesn't click an update in it, and only clicks its start button when it shows the game's own. If it was on another game's page, the report says the launcher was already open; run that game by hand later.
 
@@ -103,7 +103,7 @@ Some commissions have no BetterGI script yet, or a fight was lost. The reward ca
 
 ### A game is down for maintenance (or has a pre-download)
 
-Send `/skip <game>` from Telegram or Discord (`/skip zzz`, `/skip 星铁`, `/skip ba`): the run going on, or else the next one, leaves that game out and the report says so; `/cancel` undoes it. For Genshin, Star Rail and ZZZ, Gachashift also tells you ahead of time: before the morning run it checks HoYoPlay's own launcher API and sends one message when a pre-download opens or a maintenance is announced (General → "Tell me about pre-downloads and maintenance"). Pre-downloading itself is left to you in HoYoPlay; Gachashift doesn't start downloads. The other games' launchers have no public source for this, so for them you hear of a maintenance from the game.
+Send `/skip <game>` from Telegram or Discord (`/skip zzz`, `/skip 星铁`, `/skip ba`): the run going on, or else the next one, leaves that game out and the report says so; `/cancel` undoes it. For Genshin, Star Rail and ZZZ, Gachashift also tells you ahead of time: before the morning run it checks HoYoPlay's own launcher API and sends one message when a pre-download opens or a maintenance is announced (Settings → While running → "Tell me about pre-downloads and maintenance"). Pre-downloading itself is left to you in HoYoPlay; Gachashift doesn't start downloads. The other games' launchers have no public source for this, so for them you hear of a maintenance from the game.
 
 ### Star Rail: Divergent Universe or Memory of Chaos failed
 

@@ -2,11 +2,12 @@
 
 import os
 
-from PySide6.QtCore import QRectF, QSize, Qt, Signal
+from PySide6.QtCore import (Property, QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt,
+                            QVariantAnimation, Signal)
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap
-from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QFileDialog, QFrame,
+from PySide6.QtWidgets import (QAbstractButton, QApplication, QButtonGroup, QFileDialog, QFrame,
                                QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-                               QVBoxLayout, QWidget)
+                               QScrollArea, QVBoxLayout, QWidget)
 
 from . import theme
 
@@ -54,8 +55,17 @@ def restyle(widget):
     widget.style().polish(widget)
 
 
+def mix(a, b, t):
+    """Colour a, moved t of the way (0..1) to colour b."""
+    a, b = QColor(a), QColor(b)
+    return QColor(round(a.red() + (b.red() - a.red()) * t), round(a.green() + (b.green() - a.green()) * t),
+                  round(a.blue() + (b.blue() - a.blue()) * t))
+
+
 class Toggle(QAbstractButton):
-    """An on/off switch in the accent colour."""
+    """An on/off switch in the accent colour; the knob slides and the colour fades."""
+
+    SLIDE_MS = 170
 
     def __init__(self, checked=False):
         super().__init__()
@@ -63,9 +73,29 @@ class Toggle(QAbstractButton):
         self.setChecked(checked)
         self.setCursor(Qt.PointingHandCursor)
         self.setFixedSize(46, 26)
+        self._offset = 1.0 if checked else 0.0   # 0 = off, 1 = on; animated between
+        self._slide = QPropertyAnimation(self, b"offset", self)
+        self._slide.setDuration(self.SLIDE_MS)
+        self._slide.setEasingCurve(QEasingCurve.OutCubic)
+        self.toggled.connect(self._start_slide)
 
     def sizeHint(self):
         return QSize(46, 26)
+
+    def _start_slide(self, on):
+        self._slide.stop()
+        self._slide.setStartValue(self._offset)
+        self._slide.setEndValue(1.0 if on else 0.0)
+        self._slide.start()
+
+    def _get_offset(self):
+        return self._offset
+
+    def _set_offset(self, value):
+        self._offset = value
+        self.update()
+
+    offset = Property(float, _get_offset, _set_offset)
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -73,10 +103,118 @@ class Toggle(QAbstractButton):
         p.setPen(Qt.NoPen)
         if not self.isEnabled():
             p.setOpacity(0.35)   # a sub-option whose main switch makes it moot
-        p.setBrush(QColor(theme.current.accent if self.isChecked() else theme.LINE))
+        p.setBrush(mix(theme.LINE, theme.current.accent, self._offset))
         p.drawRoundedRect(QRectF(0, 3, 46, 20), 10, 10)
         p.setBrush(QColor(theme.TEXT))
-        p.drawEllipse(QRectF(25 if self.isChecked() else 3, 5, 16, 16))
+        p.drawEllipse(QRectF(3 + 22 * self._offset, 5, 16, 16))
+
+
+class SmoothScroll(QScrollArea):
+    """A scroll area whose mouse wheel glides instead of jumping."""
+
+    GLIDE_MS = 220
+
+    def __init__(self):
+        super().__init__()
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.NoFrame)
+        self.viewport().setAutoFillBackground(False)
+        self._target = None
+        self._glide = QVariantAnimation(self)
+        self._glide.setDuration(self.GLIDE_MS)
+        self._glide.setEasingCurve(QEasingCurve.OutCubic)
+        self._glide.valueChanged.connect(lambda v: self.verticalScrollBar().setValue(int(v)))
+        self._glide.finished.connect(self._done)
+
+    def _done(self):
+        self._target = None
+
+    def wheelEvent(self, event):
+        bar = self.verticalScrollBar()
+        steps = event.angleDelta().y() / 120
+        if not steps or bar.maximum() == 0 or event.modifiers() != Qt.NoModifier:
+            return super().wheelEvent(event)   # a touchpad's pixel scrolling, or zoom keys
+        start = self._target if self._target is not None else bar.value()
+        # Windows' own lines per notch, a little further, so a notch still covers a card
+        distance = steps * QApplication.wheelScrollLines() * bar.singleStep() * 1.5
+        self._target = max(bar.minimum(), min(bar.maximum(), round(start - distance)))
+        self._glide.stop()
+        self._glide.setStartValue(bar.value())
+        self._glide.setEndValue(self._target)
+        self._glide.start()
+        event.accept()
+
+    def keep_position(self):
+        """The scroll position, to put back after the page inside is rebuilt."""
+        return self.verticalScrollBar().value()
+
+
+class SlideOver(QWidget):
+    """A page change that slides: the old picture moves out as the new one comes in, drawn
+    on top of the area for a moment, then removed. dx/dy: -1, 0 or 1, the direction the new
+    page comes from (1 = from the right / from below)."""
+
+    SLIDE_MS = 260
+
+    def __init__(self, host, old, new, dx=0, dy=0, done=lambda: None):
+        super().__init__(host.parentWidget())
+        self.old, self.new, self.dx, self.dy, self.t = old, new, dx, dy, 0.0
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.setGeometry(host.geometry())
+        self.show()
+        self.raise_()
+        self.anim = QVariantAnimation(self)
+        self.anim.setDuration(self.SLIDE_MS)
+        self.anim.setEasingCurve(QEasingCurve.OutCubic)
+        self.anim.setStartValue(0.0)
+        self.anim.setEndValue(1.0)
+        self.anim.valueChanged.connect(self._step)
+
+        def finish():
+            done()
+            self.deleteLater()
+        self.anim.finished.connect(finish)
+        self.anim.start()
+
+    def _step(self, value):
+        self.t = value
+        self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        w, h, t = self.width(), self.height(), self.t
+        p.setOpacity(1 - t)
+        p.drawPixmap(round(-self.dx * w * 0.35 * t), round(-self.dy * h * 0.35 * t), self.old)
+        p.setOpacity(t)
+        p.drawPixmap(round(self.dx * w * 0.35 * (1 - t)), round(self.dy * h * 0.35 * (1 - t)), self.new)
+
+
+def slide_to(host, change, dx=0, dy=0):
+    """Swap what `host` (a scroll area) shows by calling change(), with a slide between the
+    two pictures, drawn by an overlay on its parent."""
+    running = getattr(host, "_sliding", None)
+    if running is not None:
+        running.anim.setCurrentTime(running.anim.duration())   # finish it now
+    if not host.isVisible():
+        change()
+        return
+    old = host.grab()
+    change()
+    content = host.widget()
+    if content is not None and content.layout() is not None:
+        content.layout().activate()
+    new = host.grab()
+    if content is not None:
+        content.setVisible(False)   # the overlay shows it until the slide ends
+
+    def done():
+        host._sliding = None
+        try:
+            if content is not None:
+                content.setVisible(True)
+        except RuntimeError:
+            pass   # already replaced by a newer page
+    host._sliding = SlideOver(host, old, new, dx, dy, done=done)
 
 
 class ImageBox(QWidget):
@@ -209,3 +347,77 @@ def pick_file(parent, kind, start=""):
     else:
         path, _ = QFileDialog.getOpenFileName(parent, "", start)
     return os.path.normpath(path) if path else ""
+
+
+class PillTabs(QWidget):
+    """A row (or column) of choices with a highlight that glides to the one picked, like the
+    tabs at the top of the window and the categories on the Settings page."""
+
+    picked = Signal(str)
+    GLIDE_MS = 240
+
+    def __init__(self, items, current, vertical=False, name="tab"):
+        super().__init__()
+        box = QVBoxLayout(self) if vertical else QHBoxLayout(self)
+        box.setContentsMargins(4, 4, 4, 4)
+        box.setSpacing(4 if vertical else 2)
+        self.buttons = {}
+        group = QButtonGroup(self)
+        for key, text in items:
+            b = button(text, name, lambda _=False, k=key: self.picked.emit(k))
+            b.setCheckable(True)
+            group.addButton(b)
+            box.addWidget(b)
+            self.buttons[key] = b
+        if vertical:
+            box.addStretch()
+        self.current = current
+        self._pill = QRectF()
+        self._glide = QVariantAnimation(self)
+        self._glide.setDuration(self.GLIDE_MS)
+        self._glide.setEasingCurve(QEasingCurve.OutCubic)
+        self._glide.valueChanged.connect(self._move)
+        if current in self.buttons:
+            self.buttons[current].setChecked(True)
+
+    def _move(self, rect):
+        self._pill = QRectF(rect)
+        self.update()
+
+    def _target(self):
+        b = self.buttons.get(self.current)
+        return QRectF(b.geometry()) if b is not None else QRectF()
+
+    def pick(self, key, animate=True):
+        """Show `key` as the picked one (the page itself is changed by whoever listens)."""
+        if key not in self.buttons:
+            return
+        self.buttons[key].setChecked(True)
+        self.current = key
+        target = self._target()
+        if animate and self.isVisible() and not self._pill.isNull():
+            self._glide.stop()
+            self._glide.setStartValue(self._pill)
+            self._glide.setEndValue(target)
+            self._glide.start()
+        else:
+            self._move(target)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self._glide.state() != QVariantAnimation.Running:
+            self._move(self._target())
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._move(self._target())
+
+    def paintEvent(self, _):
+        if self._pill.isNull():
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(theme.PICKED))
+        radius = min(self._pill.height() / 2, 10)
+        p.drawRoundedRect(self._pill, radius, radius)

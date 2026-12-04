@@ -298,7 +298,7 @@ class DiscordTest(Folder):
 
     def discord(self, messages, telegram=False):
         cfg = copy.deepcopy(DEFAULT_CONFIG)
-        cfg["discord"].update(remote=True, bot_token="D", channel_id="555")
+        cfg["discord"].update(enabled=True, remote=True, bot_token="D", channel_id="555")
         if telegram:
             cfg["telegram"].update(enabled=True, remote=True, bot_token="T", chat_id="111")
         bot = FakeBot()
@@ -347,7 +347,7 @@ class DiscordTest(Folder):
 
     def test_unreachable_is_tried_again_later(self):
         cfg = copy.deepcopy(DEFAULT_CONFIG)
-        cfg["discord"].update(remote=True, bot_token="D", channel_id="555")
+        cfg["discord"].update(enabled=True, remote=True, bot_token="D", channel_id="555")
         made, now = [], [0]
 
         def make(token, channel):
@@ -381,6 +381,14 @@ class DiscordTest(Folder):
         Answer.status_code, Answer.ok = 403, False
         with self.assertRaises(ValueError):
             bot.messages()
+
+    def test_discord_switch_covers_its_remote(self):
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        cfg["discord"].update(remote=True, bot_token="D", channel_id="555")
+        self.assertFalse(RM.discord_remote(cfg))
+        cfg["discord"]["enabled"] = True
+        self.assertTrue(RM.discord_remote(cfg))
+        self.assertTrue(RM.remote_on(cfg))
 
     def test_secrets_left_out_of_a_bug_report(self):
         from gachashift import bugreport

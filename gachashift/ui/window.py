@@ -1,4 +1,5 @@
-"""The main window: sidebar, pages, the save bar, and the background painted under it all."""
+"""The main window: the tabs along the top, the pages (sliding in from the side of the tab
+picked), the save bar, and the background painted under it all."""
 
 import copy
 import ctypes
@@ -12,8 +13,7 @@ import threading
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPixmap
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, QMessageBox,
-                               QScrollArea, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QMessageBox, QVBoxLayout, QWidget
 
 from .. import __version__, finder, health, preflight, selfupdate, toolcheck, toolfix
 from ..config import app_dir, load_config, save_config
@@ -24,8 +24,8 @@ from ..runner import running_file
 from ..system import gamma_marker, log_size, read_since, restore_gamma, stop_file
 from ..winutil import (missing_items, plain_name, process_finished, scheduled_time, self_command,
                        start_elevated)
-from . import appearance, games, general, history, home, run, schedule, theme
-from .widgets import button, label, restyle, shadowed
+from . import games, history, home, run, schedule, settings, theme
+from .widgets import PillTabs, SmoothScroll, button, label, restyle, shadowed, slide_to
 
 def veil_strength(pixmap):
     """How much to darken a background image: 60 for a dark picture, up to 190 for a white one."""
@@ -41,7 +41,9 @@ def veil_strength(pixmap):
     return int(60 + 130 * brightness)
 
 
-PAGES = ["home", "games", "run", "schedule", "history", "general", "appearance"]
+PAGES = ["home", "games", "run", "schedule", "history", "settings"]
+# the old pages' names, now categories of Settings (a link elsewhere may still use them)
+SETTINGS_PAGES = {"general": "general", "appearance": "appearance"}
 
 
 class MainWindow(QWidget):
@@ -62,6 +64,7 @@ class MainWindow(QWidget):
         self.saved_cfg = copy.deepcopy(self.cfg)
         self.current_game = ordered(self.cfg)[0].id
         self.page = "home"
+        self.settings_section = "general"   # the category the Settings page shows
         self.schedule = scheduled_time()   # "HH:MM" or None; asking Windows is slow, so cache it
         self._background = (None, None, 0)  # (path, QPixmap, veil alpha) cache
         # a run started from the Run page; it outlives page switches and language changes
@@ -312,7 +315,7 @@ class MainWindow(QWidget):
             {"key": "step4", "done": bool(setup.get("skip_telegram")) or bool(
                 tg.get("enabled") and tg.get("bot_token") and tg.get("chat_id")) or bool(
                 self.cfg.get("discord", {}).get("enabled") and self.cfg["discord"].get("webhook_url")),
-             "go": lambda: self.show_page("general"), "skip": skip_telegram},
+             "go": lambda: self.show_page("settings", "telegram"), "skip": skip_telegram},
             {"key": "step5", "done": bool(self.schedule), "go": lambda: self.show_page("schedule")},
         ]
 
@@ -355,37 +358,28 @@ class MainWindow(QWidget):
         theme.current.load(self.cfg["appearance"])
         QApplication.instance().setStyleSheet(theme.stylesheet(self.lang))
 
-        root = QHBoxLayout(self)
+        root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
 
-        side = QFrame()
-        side.setObjectName("sidebar")
-        side.setFixedWidth(196)
-        col = QVBoxLayout(side)
-        col.setContentsMargins(12, 22, 12, 16)
-        col.setSpacing(4)
-        self.nav = {}
-        group = QButtonGroup(self)
-        for name in PAGES:
-            b = button(self.tr(f"nav.{name}"), "nav", lambda _=False, n=name: self.show_page(n))
-            b.setCheckable(True)
-            group.addButton(b)
-            col.addWidget(b)
-            self.nav[name] = b
-        col.addStretch()
+        # the tabs, centred along the top; the name and version on the left, balanced on the right
+        top = QFrame()
+        top.setObjectName("topbar")
+        bar_row = QHBoxLayout(top)
+        bar_row.setContentsMargins(20, 10, 20, 10)
         version = label(f"Gachashift v{__version__}", "hint")
-        version.setContentsMargins(14, 0, 0, 0)
-        col.addWidget(version)
-        root.addWidget(side)
+        bar_row.addWidget(version, 1)
+        self.nav = PillTabs([(name, self.tr(f"nav.{name}")) for name in PAGES],
+                            self.page if self.page in PAGES else "home")
+        self.nav.picked.connect(self.show_page)
+        bar_row.addWidget(self.nav)
+        bar_row.addStretch(1)
+        root.addWidget(top)
 
         right = QVBoxLayout()
-        right.setContentsMargins(28, 22, 20, 14)
+        right.setContentsMargins(28, 16, 20, 14)
         right.setSpacing(10)
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setFrameShape(QFrame.NoFrame)
-        self.scroll.viewport().setAutoFillBackground(False)
+        self.scroll = SmoothScroll()
         right.addWidget(self.scroll, 1)
 
         bar = QHBoxLayout()
@@ -397,18 +391,41 @@ class MainWindow(QWidget):
         bar.addWidget(button(self.tr("save"), "primary", self.save))
         right.addLayout(bar)
         root.addLayout(right, 1)
-        self.show_page(self.page)
+        self.show_page(self.page, animate=False)
 
-    def show_page(self, name):
+    def show_page(self, name, section=None, animate=True):
+        """Show a page. The same page again is rebuilt where it was scrolled to (a switch on
+        Home rebuilds it); another page slides in from the side of its tab."""
+        if name in SETTINGS_PAGES:
+            name, section = "settings", section or SETTINGS_PAGES[name]
+        if name == "settings" and section:
+            current = self.scroll.widget()
+            if self.page == "settings" and hasattr(current, "show_section") and section != self.settings_section:
+                current.show_section(section)   # already on Settings: just slide to the category
+                return
+            self.settings_section = section
+        before = self.page
         self.page = name
-        self.nav[name].setChecked(True)
+        self.nav.pick(name, animate=animate)
         builders = {"home": home.build, "games": games.build, "run": run.build,
-                    "schedule": schedule.build, "history": history.build, "general": general.build,
-                    "appearance": appearance.build}
-        self.run_output = self.run_status = None  # the Run page recreates these
-        self.run_buttons = []
-        page = builders[name](self) if name in builders else self.placeholder(name)
-        self.scroll.setWidget(page)
+                    "schedule": schedule.build, "history": history.build, "settings": settings.build}
+
+        def change():
+            self.run_output = self.run_status = None  # the Run page recreates these
+            self.run_buttons = []
+            page = builders[name](self) if name in builders else self.placeholder(name)
+            self.scroll.setWidget(page)
+
+        if before == name:
+            kept = self.scroll.keep_position()
+            change()
+            if self.scroll.widget().layout() is not None:
+                self.scroll.widget().layout().activate()
+            self.scroll.verticalScrollBar().setValue(kept)
+        elif animate and before in PAGES and name in PAGES:
+            slide_to(self.scroll, change, dx=1 if PAGES.index(name) > PAGES.index(before) else -1)
+        else:
+            change()
         self.changed()
         self.watch_runs()
 

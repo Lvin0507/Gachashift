@@ -13,7 +13,7 @@ from ..report import CARD_OK
 from ..system import dim_gamma, restore_gamma
 from ..winutil import allow_darker, darker_allowed
 
-from .widgets import Choice, Toggle, button, label, panel, shadowed
+from .widgets import Choice, Toggle, button, label, panel
 
 LANGUAGES = [("en", "English"), ("zh", "中文")]
 
@@ -154,7 +154,6 @@ def busy_card(app):
     """When someone is using the PC at the scheduled time (busy.py)."""
     options = app.cfg["options"]
     card, inner = panel(spacing=10)
-    inner.addWidget(label(app.tr("general.busy"), "h2"))
 
     def opt(key):
         return bool(options.get(key, BUSY_DEFAULTS[key]))
@@ -186,12 +185,11 @@ def busy_card(app):
     return card
 
 
-def build(app):
-    page = QWidget()
-    box = QVBoxLayout(page)
-    box.setContentsMargins(0, 0, 8, 8)
-    box.setSpacing(12)
-    box.addWidget(shadowed(label(app.tr("nav.general"), "h1")))
+def sections(app):
+    """The settings' cards, by category: general, running, busy, telegram, discord. Built
+    together, because some follow switches in another category (the phone report's switches
+    follow Telegram and Discord)."""
+    found = {}   # category: [cards], in the order the Settings page lists them
 
     # languages
     card, inner = panel(spacing=12)
@@ -205,11 +203,10 @@ def build(app):
         grid.addWidget(choice, row, 1)
     grid.setColumnStretch(2, 1)
     inner.addLayout(grid)
-    box.addWidget(card)
+    found["general"] = [card]
 
     # while running
     card, inner = panel(spacing=12)
-    inner.addWidget(label(app.tr("general.while_running"), "h2"))
     options = app.cfg["options"]
     phone_only = []   # widgets that do nothing without Telegram or Discord
 
@@ -277,15 +274,15 @@ def build(app):
     inner.addLayout(switch_row(app.tr("general.update_games"), bool(options.get("update_games", False)),
                                lambda on: app.set_option("update_games", on)))
     inner.addWidget(label(app.tr("general.update_games_hint"), "hint", wrap=True))
-    box.addWidget(card)
+    found["running"] = [card]
 
-    box.addWidget(busy_card(app))
+    found["busy"] = [busy_card(app)]
 
     # updates
     card, inner = panel(spacing=12)
     inner.addLayout(switch_row(app.tr("general.updates"), bool(options.get("check_updates", True)),
                                lambda on: app.set_option("check_updates", on)))
-    box.addWidget(card)
+    found["general"].append(card)
 
     # Telegram
     tg = app.cfg["telegram"]
@@ -386,10 +383,10 @@ def build(app):
     row.addWidget(button(app.tr("general.test_telegram"), None, send_test))
     row.addWidget(result, 1)
     inner.addLayout(row)
-    box.addWidget(card)
-    box.addWidget(discord_card(app, refresh_phone))
-    box.addStretch()
-    return page
+    found["telegram"] = [card]
+    found["discord"] = [discord_card(app, refresh_phone)]
+    return found
+
 
 
 def discord_card(app, on_enabled=lambda: None):
@@ -439,7 +436,13 @@ def discord_card(app, on_enabled=lambda: None):
     row.addWidget(button(app.tr("general.test_telegram"), None, send_test))
     row.addWidget(result, 1)
     inner.addLayout(row)
-    discord_remote(app, dc, inner)
+    remote_widgets = discord_remote(app, dc, inner)
+
+    def follow(on):
+        for widget in remote_widgets:
+            widget.setEnabled(on)
+    head.toggle.toggled.connect(follow)
+    follow(bool(dc.get("enabled")))
     return card
 
 
@@ -474,10 +477,16 @@ def discord_remote(app, dc, inner):
         else:
             remote.turn_off()
 
-    inner.addLayout(switch_row(app.tr("general.discord_remote"), bool(dc.get("remote")), set_remote))
-    inner.addLayout(grid)
-    inner.addWidget(label(app.tr("general.discord_remote_hint"), "hint", wrap=True))
+    remote_row = switch_row(app.tr("general.discord_remote"), bool(dc.get("remote")), set_remote)
+    inner.addLayout(remote_row)
+    grid_box = QWidget()
+    grid_box.setLayout(grid)
+    grid.setContentsMargins(0, 0, 0, 0)
+    inner.addWidget(grid_box)
+    remote_hint = label(app.tr("general.discord_remote_hint"), "hint", wrap=True)
+    inner.addWidget(remote_hint)
     from ..remote import command_list
     commands = label(command_list(app.lang, "!"), "hint", wrap=True)
     commands.setTextInteractionFlags(Qt.TextSelectableByMouse)
     inner.addWidget(commands)
+    return [remote_row.toggle, remote_row.text, grid_box, remote_hint, commands]

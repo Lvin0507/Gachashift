@@ -37,7 +37,7 @@ The top of Home has a five-step checklist, each step with a **Go** button:
 1. **Turn on the games you play** with the switches in Home's list.
 2. **Tell Gachashift where each tool is**: on the Games page, press **Find tools**. It looks for the tools and the games on your PC and fills in the empty settings. Check the paths, then **Save**. Use Browse for anything it didn't find.
 3. **Do one test run**: see step 4 below.
-4. **Connect Telegram or Discord (optional)**: on the General page, fill in the bot token and chat ID, or a Discord webhook, and press **Send a test message**. [Your phone](notes.md#your-phone-telegram-or-discord) walks through getting each of them. You can skip this; the report is also on the History page.
+4. **Connect Telegram or Discord (optional)**: under Settings → Telegram (or Discord), fill in the bot token and chat ID, or a Discord webhook, and press **Send a test message**. [Your phone](notes.md#your-phone-telegram-or-discord) walks through getting each of them. You can skip this; the report is also on the History page.
 5. **Choose when to run**: on the Schedule page, pick a time and press **Save schedule**.
 
 <p align="center"><img src="../images/games.png" width="640" alt="The Games page after Find tools"></p>

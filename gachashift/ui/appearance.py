@@ -3,22 +3,18 @@ Everything applies immediately and is kept when the user presses Save."""
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import (QButtonGroup, QColorDialog, QHBoxLayout, QSlider, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import QButtonGroup, QColorDialog, QHBoxLayout, QSlider, QVBoxLayout
 
 from ..games import ordered
 from ..winutil import plain_name
 from . import theme
-from .widgets import ImageBox, button, label, panel, pick_file, shadowed
+from .widgets import ImageBox, button, label, panel, pick_file
 
 
-def build(app):
+def cards(app):
+    """The appearance settings, as cards for the Settings page."""
     look = app.cfg["appearance"]
-    page = QWidget()
-    box = QVBoxLayout(page)
-    box.setContentsMargins(0, 0, 8, 8)
-    box.setSpacing(12)
-    box.addWidget(shadowed(label(app.tr("nav.appearance"), "h1")))
+    found = []
 
     # background image
     card, inner = panel(spacing=10)
@@ -49,7 +45,7 @@ def build(app):
     side.addStretch()
     row.addLayout(side, 1)
     inner.addLayout(row)
-    box.addWidget(card)
+    found.append(card)
 
     # panel opacity
     card, inner = panel(spacing=8)
@@ -71,14 +67,14 @@ def build(app):
 
     slider.valueChanged.connect(set_opacity)
     inner.addWidget(slider)
-    box.addWidget(card)
+    found.append(card)
 
     # accent colour
     card, inner = panel(spacing=10)
     inner.addWidget(label(app.tr("appearance.accent"), "h2"))
     row = QHBoxLayout()
     row.setSpacing(10)
-    group = QButtonGroup(page)
+    group = QButtonGroup(card)
     accent = look.get("accent") or theme.ACCENTS[0]
     for color in theme.ACCENTS:
         swatch = button("", "swatch")
@@ -97,13 +93,13 @@ def build(app):
         chosen = QColorDialog.getColor(QColor(look.get("accent") or theme.ACCENTS[0]), app)
         if chosen.isValid():
             set_accent(chosen.name())
-            app.show_page("appearance")
+            app.show_page("settings", "appearance")
 
     row.addSpacing(6)
     row.addWidget(button(app.tr("appearance.custom"), None, custom))
     row.addStretch()
     inner.addLayout(row)
-    box.addWidget(card)
+    found.append(card)
 
     # game images
     card, inner = panel(spacing=10)
@@ -131,6 +127,5 @@ def build(app):
                                  pick_file(app, "image", images.get(g, "")))))
         row.addWidget(button(app.tr("appearance.clear"), None, lambda _=False, f=set_image: f("")))
         inner.addLayout(row)
-    box.addWidget(card)
-    box.addStretch()
-    return page
+    found.append(card)
+    return found

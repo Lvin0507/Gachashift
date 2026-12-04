@@ -59,6 +59,15 @@ QPushButton#nav {{ text-align: left; padding: 10px 14px; border: none; border-ra
                    background: transparent; font-size: 15px; }}
 QPushButton#nav:hover {{ background: {rgba(LINE, 0.7)}; }}
 QPushButton#nav:checked {{ background: {rgba(PICKED, 0.95)}; }}
+QFrame#topbar {{ background: {rgba(PANEL, min(1.0, a + 0.08))}; border: none; }}
+QWidget#catbar {{ background: {rgba(PANEL, a)}; border-radius: 14px; }}
+QPushButton#tab {{ background: transparent; border: none; border-radius: 10px; padding: 8px 18px;
+                  color: {MUTED}; font-weight: 600; }}
+QPushButton#tab:hover, QPushButton#tab:checked {{ background: transparent; color: {TEXT}; }}
+QPushButton#cat {{ background: transparent; border: none; border-radius: 9px; padding: 10px 14px;
+                  text-align: left; color: {MUTED}; }}
+QPushButton#cat:hover {{ background: transparent; color: {TEXT}; }}
+QPushButton#cat:checked {{ background: transparent; color: {TEXT}; font-weight: 600; }}
 
 QFrame#panel {{ background: {rgba(PANEL, a)}; border-radius: 14px; }}
 QFrame#setup {{ background: {rgba(PANEL, a)}; border-radius: 14px; border: 1px solid {rgba(accent, 0.55)}; }}
@@ -82,6 +91,7 @@ QLabel#status[kind="ok"] {{ color: {OK}; }}
 QLabel#status[kind="fail"] {{ color: {FAIL}; }}
 QLabel#status[kind="accent"] {{ color: {accent}; }}
 QLabel#stepdone {{ color: {OK}; font-size: 16px; }}
+QLabel:disabled, QLabel#hint:disabled, QLabel#muted:disabled, QLabel#h2:disabled {{ color: {rgba(MUTED, 0.45)}; }}
 QLabel#steptodo {{ color: {MUTED}; font-size: 16px; }}
 
 QPushButton {{ background: {rgba(LINE, 0.95)}; border: none; border-radius: 8px; padding: 7px 14px; }}
@@ -116,6 +126,9 @@ QCheckBox::indicator:checked {{ background: {accent}; border: 1px solid {accent}
 QSlider::groove:horizontal {{ height: 6px; background: {rgba(LINE, 0.95)}; border-radius: 3px; }}
 QSlider::sub-page:horizontal {{ background: {accent}; border-radius: 3px; }}
 QSlider::handle:horizontal {{ background: {TEXT}; width: 16px; height: 16px; margin: -5px 0; border-radius: 8px; }}
+QSlider::sub-page:horizontal:disabled {{ background: {rgba(LINE, 0.95)}; }}
+QSlider::handle:horizontal:disabled {{ background: {MUTED}; }}
+QLineEdit:disabled {{ color: {MUTED}; background: {rgba(BG, 0.4)}; }}
 
 QPlainTextEdit {{ background: {rgba(BG, min(1.0, a + 0.05))}; border: 1px solid {LINE}; border-radius: 10px;
                   padding: 8px; font-size: 13px; }}

@@ -582,7 +582,9 @@ def telegram_remote(cfg):
 
 
 def discord_remote(cfg):
-    return bool(cfg.get("discord", {}).get("remote"))
+    # one switch for all of Discord: off stops its remote control too
+    dc = cfg.get("discord", {})
+    return bool(dc.get("enabled") and dc.get("remote"))
 
 
 def remote_on(cfg):

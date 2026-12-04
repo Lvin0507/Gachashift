@@ -37,7 +37,7 @@ Gachashift 还需要每个工具的几项设置是对的，例如「完成后退
 1. **打开你玩的游戏**：在首页的游戏列表里，把你玩的打开。
 2. **告诉 Gachashift 每个工具在哪里**：到「游戏」页按 **自动寻找工具**，它会在你电脑上找工具和游戏本体，填进空着的地方。确认路径对了就按 **保存**。找不到的，用「浏览」自己选。
 3. **做一次测试运行**：见下面第 4 步。
-4. **连接 Telegram 或 Discord（可选）**：在「通用设置」填好 Bot token 和 Chat ID，或 Discord 的 Webhook，按 **发送测试消息** 确认收得到。每一样去哪里拿，[手机：Telegram 或 Discord](notes.md#手机telegram-或-discord) 有一步一步的说明。不连也可以，战报会留在「历史」页。
+4. **连接 Telegram 或 Discord（可选）**：在「设置 → Telegram」（或 Discord）填好 Bot token 和 Chat ID，或 Discord 的 Webhook，按 **发送测试消息** 确认收得到。每一样去哪里拿，[手机：Telegram 或 Discord](notes.md#手机telegram-或-discord) 有一步一步的说明。不连也可以，战报会留在「历史」页。
 5. **设定每天几点运行**：到「排程」页选时间，按 **保存排程**。
 
 <p align="center"><img src="../images/games.png" width="640" alt="按完自动寻找工具后的游戏页"></p>
