@@ -172,7 +172,10 @@ def explain(rep, game_cfg, game=None):
     """When a game didn't go well, add what would explain it: a launcher left open without
     its game (usually a client update), and the tool's settings that differ from ours."""
     if R.outcome(rep) != "ok":
-        if game is not None and game.launcher_left and not getattr(rep, "update", None):
+        # a game that started or was played had no update waiting: a tool that closes the
+        # game itself leaves the launcher open behind it (4 Dec: ok-ww, Kuro's launcher)
+        ran = game is not None and (game.game_started or game.game_ran)
+        if game is not None and game.launcher_left and not ran and not getattr(rep, "update", None):
             rep.note("note.maybe_update")
         noted = {key for key, _ in rep.notes}
         for key in toolcheck.check_game(rep.game, game_cfg):
@@ -484,11 +487,26 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
             for note in first_updates:
                 if note not in rep.notes:
                     rep.notes.append(note)
+            carry_details(reports[index], rep)
             rep.note(why)
             discard_pictures(reports[index])
             reports[index] = rep
             live.done(rep)
     return reports, False
+
+
+def carry_details(first, second):
+    """A task the second attempt found already done keeps what the first attempt read about
+    it (4 Dec: ZZZ's activity full, read by the first, lost when the second found the
+    rewards already claimed)."""
+    before = {task.key: task for task in first.tasks}
+    for task in second.tasks:
+        old = before.get(task.key)
+        if task.status == R.ALREADY and not task.detail and old and old.detail \
+                and old.status in (R.OK, R.ALREADY, R.WARN):
+            task.detail = old.detail
+            if old.status == R.WARN:
+                task.status = R.WARN
 
 
 def played(reports):

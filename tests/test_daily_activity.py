@@ -34,6 +34,25 @@ class ZZZActivityTest(unittest.TestCase):
         self.assertIn("活跃度已满", R.render_game(rep, "zh"))
 
 
+class SecondAttemptTest(unittest.TestCase):
+    """4 Dec: OneDragon updated itself and ZZZ ran again; the second found the activity rewards
+    already claimed, so what the first read about the activity is kept."""
+
+    def test_carried(self):
+        from gachashift.runner import carry_details
+        first, second = R.GameReport("zzz"), R.GameReport("zzz")
+        first.add("活跃度奖励", R.OK, "activity full")
+        first.add("丽都城募", R.FAIL, "未找到 成长任务")
+        first.add("咖啡店", R.WARN, "activity not full")
+        second.add("活跃度奖励", R.ALREADY)
+        second.add("丽都城募", R.ALREADY)
+        second.add("咖啡店", R.ALREADY)
+        carry_details(first, second)
+        self.assertEqual([(t.key, t.status, t.detail) for t in second.tasks],
+                         [("活跃度奖励", R.ALREADY, "activity full"), ("丽都城募", R.ALREADY, ""),
+                          ("咖啡店", R.WARN, "activity not full")])
+
+
 class EndfieldActivityTest(unittest.TestCase):
     """MaaEnd checks the day's activity after its daily rewards; only maafw.log names the node."""
 

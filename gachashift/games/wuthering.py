@@ -70,6 +70,8 @@ FARM_FAILED = _any(["刷共鸣者材料失败", "刷共鳴者材料失敗", "Cul
 ECHO_4C = _any(["开始传送并刷取4C声骸", "開始傳送並刷取4C聲骸", "start teleport to farm 4C echo",
                 "テレポートしてコスト4音骸の収集を開始します", "순간이동 후 코스트 4 에코 파밍을 시작합니다",
                 "iniciando teletransporte para farmear ecos de coste 4"])
+# CultivationTask's "Stop Reason" (its info_set key is translated): why it stopped farming
+STOP_REASON = re.compile(r"info_set (?:停止原因|停止理由|Stop Reason|중단 사유|Motivo de parada) (.+?)\s*$", re.M)
 # from ok-script's info_set, not translated
 POINTS = re.compile(r"info_set total daily points (\d+)")
 STEP = {"daily": re.compile(r"info_set current task claim daily\b"),
@@ -164,7 +166,8 @@ def parse_daily_log(text, rep):
             status = R.OK if final_points >= DAILY_POINTS else R.WARN
             detail = f"points {final_points}"
         elif key == "stamina" and FARM_FAILED.search(text):
-            status = R.FAIL
+            reasons_why = STOP_REASON.findall(text)
+            status, detail = R.FAIL, reasons_why[-1] if reasons_why else ""
         elif key == "nest":
             status = R.FAIL   # only seen when it failed; the run goes on without it
         elif key == "podcast" and PODCAST_FAILED.search(text):
@@ -261,6 +264,7 @@ class WutheringWaves(Game):
             time.sleep(5)
         text = read_since(log, offset)
         rep = parse_log(text, self.new_report(), task)
+        self.game_ran = any(t.status != R.FAIL for t in rep.tasks)
         if stop:
             if not ended(text, task):
                 rep = self.new_report()

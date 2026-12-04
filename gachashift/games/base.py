@@ -137,6 +137,7 @@ class Game:
         self.stalled = 0      # minutes without progress, if the game was ended for that
         self.launcher_left = False  # its launcher was open but the game wasn't, at cleanup
         self.game_started = False   # Gachashift's click on the launcher started the game this run
+        self.game_ran = False       # the tool's log shows the game was played this run
         self.updater = None   # updater.Updates when "Update games first" is on
         self.update = None    # an update this run started for the game, still downloading
         self.failure_shots = []  # (task key, path) taken while the tool ran, as a task failed

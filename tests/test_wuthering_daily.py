@@ -3,6 +3,7 @@
 import copy
 import pathlib
 import unittest
+from unittest import mock
 
 from gachashift import report as R
 from gachashift.config import DEFAULT_CONFIG
@@ -114,6 +115,40 @@ class DailyLogTest(unittest.TestCase):
         text = line("Garden task completed; limit reached", "GardenTask")
         rep = W.parse_log(text, R.GameReport("wuthering"), "GardenTask")
         self.assertEqual([(t.key, t.status) for t in rep.tasks], [("garden", R.OK)])
+
+
+class MorningOf4DecTest(unittest.TestCase):
+    """4 Dec 04:52: the cultivation target couldn't be entered, the rest went on, and ok-ww closed
+    the game itself, leaving Kuro's launcher open."""
+
+    TEXT = (line("打开每日任务") + info("current daily progress", 0) + info("total daily points", 0)
+            + line("info_set 鸢尾盛开之日 1/26，缺少 25 个，本周剩余 0 次", "CultivationTask")
+            + line("info_set 停止原因 未进入编队页。已停止，请检查前往的副本。", "CultivationTask")
+            + line("刷共鸣者材料失败 Traceback (most recent call last):")
+            + "src.task.CultivationTask.CultivationError: 未进入编队页。已停止，请检查前往的副本。\n"
+            + info("current task", "claim daily") + line("通过坐标领取每日奖励")
+            + info("current task", "claim mail") + line("领取先约电台奖励")
+            + info("current task", "check weekly garden") + line("每周乐园任务已完成")
+            + line("检查领取奖励后的日常活跃度") + info("total daily points", 20)
+            + line("使用 1 个声骸箱子") + info("current task", "claim daily") + line("每日任务已完成"))
+
+    def test_rows(self):
+        self.assertEqual(rows(self.TEXT)[:2], [("stamina", R.FAIL, "未进入编队页。已停止，请检查前往的副本。"),
+                                               ("daily", R.WARN, "points 20")])
+
+    def test_no_update_note_when_the_game_ran(self):
+        from gachashift import runner
+
+        class Kuro:
+            launcher_left, game_started, game_ran = True, False, True
+        rep = W.parse_daily_log(self.TEXT, R.GameReport("wuthering"))
+        with mock.patch.object(runner.toolcheck, "check_game", lambda gid, cfg: []):
+            self.assertNotIn("note.maybe_update", [k for k, _ in runner.explain(rep, {}, Kuro()).notes])
+            Kuro.game_ran = False
+            self.assertIn("note.maybe_update", [k for k, _ in runner.explain(rep, {}, Kuro()).notes])
+            rep.notes.clear()
+            Kuro.game_started = True   # Gachashift's click started it: no update was waiting
+            self.assertNotIn("note.maybe_update", [k for k, _ in runner.explain(rep, {}, Kuro()).notes])
 
 
 class SettingsTest(unittest.TestCase):
