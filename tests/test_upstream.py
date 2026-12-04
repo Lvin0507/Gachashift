@@ -75,8 +75,8 @@ class CheckTest(unittest.TestCase):
         entry = {"repo": "a/a", "game": "A", "used_in": "x", "paths": ["p"], "strings": ["s"],
                  "why": "The legacy window may be gone."}
         self.assertIn("The legacy window may be gone.", check_upstream.report([(entry, ["s"], None)]))
-        baas = [e for e in check_upstream.WATCH if "why" in e]
-        self.assertEqual({e["repo"] for e in baas}, {"pur1fying/blue_archive_auto_script", "Kiramei/baas-tauri"})
+        baas = {"pur1fying/blue_archive_auto_script", "Kiramei/baas-tauri"}
+        self.assertLessEqual(baas, {e["repo"] for e in check_upstream.WATCH if "why" in e})
 
     def test_found_across_files(self):
         with tempfile.TemporaryDirectory() as tmp:

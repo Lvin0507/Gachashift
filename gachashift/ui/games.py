@@ -4,7 +4,7 @@ import os
 import webbrowser
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QMessageBox, QVBoxLayout,
+from PySide6.QtWidgets import (QGridLayout, QCheckBox, QComboBox, QDialog, QHBoxLayout, QMessageBox, QVBoxLayout,
                                QWidget)
 
 from .. import buttonfind
@@ -15,9 +15,51 @@ from ..system import bring_to_front, main_window_of, move_mouse_to
 from ..toolcheck import bgi_files, bgi_flow_names, check_bgi
 from ..winutil import (DAY_KEYS_EN, DAY_KEYS_ZH, PATH_KINDS, STEAM_ONLY, TOOLS, fields_of, launcher_of,
                        parse_point, plain_name, short_name, window_under_cursor)
+from .. import tooltasks
 from . import theme
 from .widgets import (Choice, DayChips, Field, ImageBox, PillTabs, Toggle, button, label, panel, pick_file,
                       shadowed)
+
+
+def tool_tasks_card(app, gid, game_cfg):
+    """What the tool is set to run, read from its own settings: a look, not a place to change
+    it. The tool's own page is where tasks are set."""
+    tool = TOOLS[gid][0]
+    card, inner = panel(spacing=8)
+    head = QHBoxLayout()
+    head.addWidget(label(app.tr("tasks.title", tool=tool), "h2"), 1)
+    path = game_cfg.get(tooltasks.TOOL_PATHS.get(gid, "")) or ""
+    if path and os.path.exists(path):
+        head.addWidget(button(app.tr("tasks.open", tool=tool), None, lambda: open_tool(path)))
+    head.addWidget(button(app.tr("tasks.reload"), None, lambda: app.show_page("games")))
+    inner.addLayout(head)
+    found = tooltasks.tasks(gid, game_cfg, app.lang)
+    if found is None:
+        inner.addWidget(label(app.tr("tasks.unknown", tool=tool), "muted", wrap=True))
+        return card
+    grid = QGridLayout()
+    grid.setHorizontalSpacing(24)
+    grid.setVerticalSpacing(4)
+    tasks = found["tasks"]
+    rows = (len(tasks) + 1) // 2
+    for i, (name, on) in enumerate(tasks):
+        line = label(("✓  " if on else "–  ") + name, None if on else "muted")
+        grid.addWidget(line, i % rows, i // rows)
+    grid.setColumnStretch(0, 1)
+    grid.setColumnStretch(1, 1)
+    inner.addLayout(grid)
+    on_count = sum(1 for _, on in tasks if on)
+    inner.addWidget(label(app.tr("tasks.count", on=on_count, n=len(tasks)), "hint"))
+    inner.addWidget(label(app.tr("tasks.note", tool=tool), "hint", wrap=True))
+    return card
+
+
+def open_tool(path):
+    """Open the tool itself (or its folder), where its tasks are set."""
+    try:
+        os.startfile(path)   # Windows
+    except (AttributeError, OSError) as e:
+        print(f"could not open {path}: {e}")
 
 
 def build(app):
@@ -73,6 +115,8 @@ def build(app):
     days.changed.connect(lambda value: app.set_game_value(gid, "days", value))
     inner.addWidget(days)
     box.addWidget(card)
+    if not custom:
+        box.addWidget(tool_tasks_card(app, gid, game_cfg))
 
     card, inner = panel(spacing=18)
     for key, kind, extra in fields_of(gid, game_cfg):

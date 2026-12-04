@@ -219,6 +219,46 @@ WATCH = [
     },
     # How each tool updates itself: the settings Home checks (tool.*_no_update), where the
     # version is read, and what tells a restart for an update from the end of a run
+    # --- the task lists shown on the Games page (gachashift/tooltasks.py) ---
+    {
+        "repo": "OneDragon-Anything/ZenlessZoneZero-OneDragon",
+        "game": "Zenless Zone Zero",
+        "used_in": "gachashift/tooltasks.py",
+        "why": "The Games page lists OneDragon's apps from config/<instance>/one_dragon/_group.yml "
+               "and names them from each app's *_const.py.",
+        "paths": ["src/one_dragon/base/operation/application", "src/zzz_od/application/city_fund"],
+        "strings": ['"_group.yml"', '"app_list"', '"app_id"', '"enabled"', "APP_ID = 'city_fund'", "APP_NAME = "],
+    },
+    {
+        "repo": "moesnow/March7thAssistant",
+        "game": "Honkai: Star Rail",
+        "used_in": "gachashift/tooltasks.py",
+        "why": "The Games page lists March7th Assistant's tasks from these switches in config.yaml.",
+        "paths": ["assets/config"],
+        "strings": ["power_enable:", "daily_enable:", "activity_enable:", "reward_enable:", "fight_enable:",
+                    "echo_of_war_enable:", "currencywars_enable:", "weekly_divergent_enable:",
+                    "universe_enable:", "forgottenhall_enable:", "purefiction_enable:", "asset_manager_enable:"],
+    },
+    {
+        "repo": "ok-oldking/ok-wuthering-waves",
+        "game": "Wuthering Waves",
+        "used_in": "gachashift/tooltasks.py",
+        "why": "The Games page lists the Daily Task's options from configs/DailyTask.json, whose keys "
+               "are these option names.",
+        "paths": ["src/task"],
+        "strings": ["'Which to Farm'", "'Additional Tasks to Run After Daily Task'", "'Check Weekly Garden'",
+                    "'Auto Farm all Nightmare Nest'", "'Merge Echo If discarded > 1000'",
+                    "'Teleport and Farm 4C Echo'", "'Farm Nightmare Nest for Daily Echo'",
+                    "'Use Echo Box for Daily Echo'", "'Tacet Suppression'", "'Cultivation Target'"],
+    },
+    {
+        "repo": "babalae/better-genshin-impact",
+        "game": "Genshin Impact",
+        "used_in": "gachashift/tooltasks.py",
+        "why": "The Games page lists a one-dragon config's tasks from these two keys.",
+        "paths": ["BetterGenshinImpact/GameTask", "BetterGenshinImpact/Core/Config"],
+        "strings": ["TaskEnabledList", "TaskDefinitions"],
+    },
     {
         "repo": "MistEO/MXU",
         "game": "Endfield",
