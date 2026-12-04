@@ -100,6 +100,11 @@ QFrame#setup {{ background: {rgba(PANEL, a)}; border-radius: 14px; border: 1px s
 QFrame#bar {{ background: transparent; }}
 
 QLabel#h1 {{ font-size: 26px; font-weight: 700; }}
+QLabel#big {{ font-size: 32px; font-weight: 700; }}
+QLabel#lookwarn {{ color: {WARN}; font-weight: 600; }}
+QPushButton#addtile {{ background: transparent; border: 1px dashed {LINE}; border-radius: 14px; color: {MUTED};
+                      min-height: 96px; }}
+QPushButton#addtile:hover {{ color: {TEXT}; border-color: {MUTED}; }}
 QLabel#h2 {{ font-size: 16px; font-weight: 600; }}
 QLabel#gamename {{ font-size: 16px; font-weight: 600; }}
 QLabel#gamename[off="true"] {{ color: {MUTED}; }}

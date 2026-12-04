@@ -112,7 +112,11 @@ class LastResultsTest(unittest.TestCase):
             with mock.patch.object(runner, "last_results_file", lambda: path):
                 runner.save_last_results([zzz_15_nov(), genshin_15_nov(), note])
                 saved = runner.load_last_results()
-        self.assertEqual(set(saved), {"bluearchive", "zzz", "genshin"})
+        self.assertEqual(set(saved), {"bluearchive", "zzz", "genshin", runner.RUN_KEY})
+        self.assertEqual(saved[runner.RUN_KEY]["games"], ["zzz", "genshin"])
+        self.assertEqual(saved[runner.RUN_KEY]["ok"], 1)
+        self.assertEqual(saved["zzz"]["progress"], ["活跃度奖励", R.OK, "activity full"])
+        self.assertEqual((saved["zzz"]["done"], saved["zzz"]["tasks"]), (8, 8))
         self.assertEqual(saved["zzz"]["outcome"], "ok")
         self.assertEqual((saved["genshin"]["outcome"], saved["genshin"]["failed"]), ("warn", 1))
         self.assertEqual(saved["bluearchive"]["time"], "2026-11-20T07:20")

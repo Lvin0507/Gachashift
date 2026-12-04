@@ -1,6 +1,7 @@
 """Home: the setup checklist (until everything is done) and the list of games."""
 
 import datetime
+import re
 import webbrowser
 
 from PySide6.QtCore import Qt
@@ -8,12 +9,17 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
 from ..games import move, ordered
 from ..games.custom import add_custom
-from ..runner import load_last_results
+from .. import report as R
+from ..i18n import task_label
+from ..report import detail_text, duration_text
+from ..runner import RUN_KEY, load_last_results
 from ..selfupdate import can_self_update
 from ..toolfix import can_fix
 from ..winutil import DAY_KEYS_EN, DAY_KEYS_ZH, missing_items, plain_name
 from . import theme
-from .widgets import ImageBox, Toggle, button, label, panel, shadowed
+from .widgets import ImageBox, ProgressBar, Toggle, button, label, panel, shadowed
+
+COLUMNS = 3   # game tiles per row
 
 
 def days_summary(app, days):
@@ -136,15 +142,15 @@ def health_card(app):
 
 
 def order_buttons(app, gid, first, last):
-    """Small ▲ ▼ that move the game up or down; games run in this order."""
-    col = QVBoxLayout()
-    col.setSpacing(0)
-    for text, step, end in (("▲", -1, first), ("▼", 1, last)):
+    """Small ◀ ▶ that move the game earlier or later; games run in this order."""
+    row = QHBoxLayout()
+    row.setSpacing(0)
+    for text, step, end in (("◀", -1, first), ("▶", 1, last)):
         arrow = button(text, "move", lambda _=False, step=step: shift(app, gid, step))
         arrow.setToolTip(app.tr("home.move_up" if step < 0 else "home.move_down"))
         arrow.setEnabled(not end)
-        col.addWidget(arrow)
-    return col
+        row.addWidget(arrow)
+    return row
 
 
 def shift(app, gid, step):
@@ -153,40 +159,49 @@ def shift(app, gid, step):
     app.show_page("home")
 
 
-def game_row(app, gid, last=None, first_row=False, last_row=False):
+POINTS = re.compile(r"^points (\d+)$")
+OUT_OF = re.compile(r"^(\d+)/(\d+)$")
+
+
+def progress_of(entry):
+    """(fraction 0..1, words) for a game's last run: its day-progress row when the report had
+    one (activity, 110 points, 500/500, 3/4), else how many of its tasks went fine."""
+    progress = entry.get("progress")
+    if progress:
+        key, status, detail = progress
+        m, n = POINTS.match(detail or ""), OUT_OF.match(detail or "")
+        if detail == "activity full":
+            fraction = 1.0
+        elif m:
+            fraction = int(m.group(1)) / 100
+        elif n and int(n.group(2)):
+            fraction = int(n.group(1)) / int(n.group(2))
+        else:
+            fraction = 1.0 if status in R.CLEAN else 0.5
+        return fraction, (key, detail)
+    tasks = entry.get("tasks") or 0
+    if tasks:
+        return entry.get("done", 0) / tasks, None
+    return (1.0 if entry.get("outcome") == "ok" else 0.0), None
+
+
+def game_tile(app, gid, last=None, first=False, end=False):
+    """One game: name and switch, how its last run went, a bar for how far its day got."""
     game_cfg = app.cfg["games"][gid]
     enabled = bool(game_cfg.get("enabled"))
-    card, box = panel(margins=(16, 12, 18, 12))
-    row = QHBoxLayout()
-    row.setSpacing(14)
-    row.addLayout(order_buttons(app, gid, first_row, last_row))
+    card, box = panel(margins=(16, 12, 16, 12), spacing=8)
+
+    top = QHBoxLayout()
+    top.setSpacing(10)
     image = app.cfg["appearance"].get("game_images", {}).get(gid, "")
-    thumb = ImageBox(image, 52, 52, 10)
+    thumb = ImageBox(image, 32, 32, 8)
     if thumb.has_image():
-        row.addWidget(thumb)
+        top.addWidget(thumb)
     else:
         thumb.deleteLater()
-
-    text = QVBoxLayout()
-    text.setSpacing(2)
     name = label(plain_name(gid, app.lang), "gamename")
     name.setProperty("off", "false" if enabled else "true")
-    text.addWidget(name)
-    text.addWidget(label(days_summary(app, game_cfg.get("days", [])), "muted"))
-    result = last_result_text(app, last) if last else None
-    if result:
-        text.addWidget(label(*result))
-    row.addLayout(text, 1)
-
-    if not enabled:
-        state = label(app.tr("home.off"), "off")
-    elif missing_items(gid, game_cfg):
-        state = button(app.tr("home.setup_detail"), "link", lambda: app.open_game(gid))
-        state.setStyleSheet(f"color: {theme.FAIL}; font-weight: 600;")
-    else:
-        state = label(app.tr("home.ready_detail"), "ok")
-    row.addWidget(state)
-
+    top.addWidget(name, 1)
     toggle = Toggle(enabled)
 
     def flip(on):
@@ -195,11 +210,114 @@ def game_row(app, gid, last=None, first_row=False, last_row=False):
         app.show_page("home")
 
     toggle.toggled.connect(flip)
-    row.addWidget(toggle)
-    box.addLayout(row)
+    top.addWidget(toggle)
+    box.addLayout(top)
+
+    line = QHBoxLayout()
+    if not enabled:
+        state = label(app.tr("home.off"), "off")
+    elif missing_items(gid, game_cfg):
+        state = button(app.tr("home.setup_detail"), "link", lambda: app.open_game(gid))
+        state.setStyleSheet(f"color: {theme.FAIL}; font-weight: 600;")
+    else:
+        result = last_result_text(app, last) if last else None
+        state = label(*result) if result else label(app.tr("home.not_run"), "muted")
+    line.addWidget(state, 1)
+    line.addWidget(label(days_summary(app, game_cfg.get("days", [])), "hint"))
+    box.addLayout(line)
+
+    words, took = app.tr("home.not_run"), ""
+    fraction, color = 0.0, theme.LINE
+    if last and enabled:
+        fraction, shown = progress_of(last)
+        color = {"ok": theme.OK, "fail": theme.FAIL}.get(last.get("outcome"), theme.WARN)
+        if shown:
+            key, detail = shown
+            words = f"{task_label(gid, key, app.lang)}：{detail_text(detail, app.lang)}" if app.lang == "zh" \
+                else f"{task_label(gid, key, app.lang)}: {detail_text(detail, app.lang)}"
+        else:
+            words = app.tr("home.tasks_done", done=last.get("done", 0), tasks=last.get("tasks", 0)) \
+                if last.get("tasks") else ""
+        if last.get("seconds"):
+            took = duration_text(max(1, round(last["seconds"] / 60)), app.lang)
+    box.addWidget(ProgressBar(fraction, color))
+
+    bottom = QHBoxLayout()
+    bottom.setSpacing(6)
+    bottom.addWidget(label(words, "hint"), 1)
+    if took:
+        bottom.addWidget(label(took, "hint"))
+    bottom.addLayout(order_buttons(app, gid, first, end))
+    box.addLayout(bottom)
+
     for widget in (card, name):
         widget.setCursor(Qt.PointingHandCursor)
     card.mousePressEvent = lambda e, gid=gid: app.open_game(gid)
+    return card
+
+
+def summary_card(app, run, last):
+    """The last run at a glance: how many games came out all fine, which need a look."""
+    card, box = panel(margins=(22, 18, 22, 18), spacing=8)
+    try:
+        when = datetime.datetime.fromisoformat(run["time"])
+    except (KeyError, TypeError, ValueError):
+        when = None
+    days = (datetime.date.today() - when.date()).days if when else 99
+    clock = f"{when:%H:%M}" if when else ""
+    day = (app.tr("last.today", time=clock) if days == 0 else app.tr("last.yesterday", time=clock)
+           if days == 1 else f"{when:%m-%d} {clock}" if when else "")
+    box.addWidget(label(app.tr("home.last_run", when=day), "muted"))
+    games = [g for g in run.get("games", []) if g in app.cfg["games"]]
+    ok = sum((last.get(g) or {}).get("outcome") == "ok" for g in games)
+    row = QHBoxLayout()
+    row.setSpacing(12)
+    big = label(app.tr("home.all_green", ok=ok, n=len(games)), "big")
+    row.addWidget(big)
+    look = len(games) - ok
+    row.addWidget(label(app.tr("home.need_look", n=look) if look else app.tr("home.all_fine"),
+                        "lookwarn" if look else "ok"), 0, Qt.AlignBottom)
+    row.addStretch()
+    box.addLayout(row)
+    minutes = max(1, round(run.get("seconds", 0) / 60)) if run.get("seconds") else 0
+    box.addWidget(label(app.tr("home.run_line", n=len(games), time=duration_text(minutes, app.lang)), "muted"))
+    buttons = QHBoxLayout()
+    buttons.addWidget(button(app.tr("home.go_run"), "primary", lambda: app.show_page("run")))
+    buttons.addWidget(button(app.tr("home.go_report"), None, lambda: app.show_page("history")))
+    buttons.addStretch()
+    box.addLayout(buttons)
+    return card
+
+
+def next_card(app):
+    """When the next run is, and the two switches that matter before bed."""
+    card, box = panel(margins=(22, 18, 22, 18), spacing=8)
+    box.addWidget(label(app.tr("home.next"), "muted"))
+    row = QHBoxLayout()
+    row.setSpacing(10)
+    if app.schedule:
+        row.addWidget(label(app.schedule, "big"))
+        now = datetime.datetime.now()
+        hour, minute = (int(x) for x in app.schedule.split(":"))
+        at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if at <= now:
+            at += datetime.timedelta(days=1)
+        left = int((at - now).total_seconds() // 60)
+        row.addWidget(label(app.tr("home.in", h=left // 60, m=left % 60), "muted"), 0, Qt.AlignBottom)
+    else:
+        row.addWidget(button(app.tr("home.no_schedule"), "link", lambda: app.show_page("schedule")))
+    row.addStretch()
+    box.addLayout(row)
+    options = app.cfg["options"]
+    for key, text in (("dim_screen", "home.dim"), ("shutdown", "home.shutdown")):
+        line = QHBoxLayout()
+        line.addWidget(label(app.tr(text)), 1)
+        toggle = Toggle(bool(options.get(key, key == "shutdown")))
+        # saved at once, like the Run page's switches: these are the ones changed before bed
+        toggle.toggled.connect(lambda on, key=key: app.set_option_now(key, on))
+        line.addWidget(toggle)
+        box.addLayout(line)
+    box.addStretch()
     return card
 
 
@@ -213,30 +331,46 @@ def build(app):
     page = QWidget()
     box = QVBoxLayout(page)
     box.setContentsMargins(0, 0, 8, 8)
-    box.setSpacing(12)
-    box.addWidget(shadowed(label(app.tr("home.heading"), "h1")))
+    box.setSpacing(14)
     if app.update_info:
         box.addWidget(update_card(app))
     if app.health:
         box.addWidget(health_card(app))
-
     steps = app.setup_steps()
-    if all(s["done"] for s in steps):
-        box.addWidget(shadowed(label(app.tr("setup.all_done", time=app.schedule), "ok")))
-    else:
+    if not all(s["done"] for s in steps):
         box.addWidget(setup_card(app, steps))
 
     last = load_last_results()
+    top = QGridLayout()
+    top.setHorizontalSpacing(14)
+    run = last.get(RUN_KEY)
+    if run:
+        top.addWidget(summary_card(app, run, last), 0, 0)
+        top.addWidget(next_card(app), 0, 1)
+        top.setColumnStretch(0, 3)
+        top.setColumnStretch(1, 2)
+    else:
+        top.addWidget(next_card(app), 0, 0)
+    box.addLayout(top)
+
+    head = QHBoxLayout()
+    head.addWidget(shadowed(label(app.tr("home.heading"), "h2")))
+    head.addStretch()
+    head.addWidget(shadowed(label(app.tr("home.order_hint"), "hint")))
+    box.addLayout(head)
+
+    grid = QGridLayout()
+    grid.setHorizontalSpacing(12)
+    grid.setVerticalSpacing(12)
     games = ordered(app.cfg)
-    box.addWidget(label(app.tr("home.order_hint"), "hint"))
     for i, game_cls in enumerate(games):
-        box.addWidget(game_row(app, game_cls.id, last.get(game_cls.id),
-                               first_row=i == 0, last_row=i == len(games) - 1))
-    row = QHBoxLayout()
-    add = button(app.tr("custom.add"), None, lambda: new_custom(app))
+        grid.addWidget(game_tile(app, game_cls.id, last.get(game_cls.id), first=i == 0, end=i == len(games) - 1),
+                       i // COLUMNS, i % COLUMNS)
+    add = button(app.tr("custom.add"), "addtile", lambda: new_custom(app))
     add.setToolTip(app.tr("custom.add_tip"))
-    row.addWidget(add)
-    row.addStretch()
-    box.addLayout(row)
+    grid.addWidget(add, len(games) // COLUMNS, len(games) % COLUMNS)
+    for column in range(COLUMNS):
+        grid.setColumnStretch(column, 1)
+    box.addLayout(grid)
     box.addStretch()
     return page

@@ -439,3 +439,22 @@ class PillTabs(QWidget):
         p.setBrush(QColor(theme.PICKED))
         radius = min(self._pill.height() / 2, 10)
         p.drawRoundedRect(self._pill, radius, radius)
+
+
+class ProgressBar(QWidget):
+    """A thin bar for how far a game's day got (activity, commissions, daily training)."""
+
+    def __init__(self, fraction, color):
+        super().__init__()
+        self.fraction, self.color = max(0.0, min(1.0, fraction)), color
+        self.setFixedHeight(6)
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(theme.LINE))
+        p.drawRoundedRect(QRectF(self.rect()), 3, 3)
+        if self.fraction > 0:
+            p.setBrush(QColor(self.color))
+            p.drawRoundedRect(QRectF(0, 0, max(6.0, self.width() * self.fraction), self.height()), 3, 3)

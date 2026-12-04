@@ -34,6 +34,9 @@ def last_results_file():
     return app_dir() / "last_run.json"
 
 
+RUN_KEY = "_run"   # in the last results: the run as a whole, beside each game's entry
+
+
 def load_last_results():
     try:
         return json.loads(last_results_file().read_text(encoding="utf-8"))
@@ -46,10 +49,20 @@ def save_last_results(reports):
     earlier result."""
     results = load_last_results()
     now = datetime.datetime.now().isoformat(timespec="minutes")
-    for rep in reports:
-        if rep.game != "system":
-            results[rep.game] = {"time": now, "outcome": R.outcome(rep),
-                                 "failed": sum(task.status == R.FAIL for task in rep.tasks)}
+    games = [rep for rep in reports if rep.game != "system"]
+    for rep in games:
+        progress = R.progress_row(rep)
+        results[rep.game] = {"time": now, "outcome": R.outcome(rep),
+                             "failed": sum(task.status == R.FAIL for task in rep.tasks),
+                             # for Home's tile: how many tasks went fine, the day's progress, how long
+                             "done": sum(task.status in R.CLEAN for task in rep.tasks),
+                             "tasks": len(rep.tasks), "seconds": round(rep.seconds),
+                             "progress": [progress.key, progress.status, progress.detail] if progress else None}
+    if games:
+        # the run as a whole, for Home's summary
+        results[RUN_KEY] = {"time": now, "games": [rep.game for rep in games],
+                            "ok": sum(R.outcome(rep) == "ok" for rep in games),
+                            "seconds": round(sum(rep.seconds for rep in games))}
     try:
         last_results_file().write_text(json.dumps(results, indent=2), encoding="utf-8")
     except OSError as e:
