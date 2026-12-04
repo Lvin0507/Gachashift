@@ -15,7 +15,7 @@ from PySide6.QtCore import QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QVBoxLayout, QWidget
 
-from .. import __version__, finder, health, preflight, selfupdate, toolcheck, toolfix
+from .. import __version__, finder, health, preflight, selfupdate, toolcheck, toolfix, tooltasks
 from ..config import app_dir, load_config, save_config
 from ..updates import newer_release
 from ..games import ordered
@@ -130,8 +130,10 @@ class MainWindow(QWidget):
     def check_health(self):
         """Look for Windows and tool settings that would stop the morning run (takes a moment)."""
         cfg = copy.deepcopy(self.cfg)  # the settings page may change it meanwhile
+        lang = self.lang
 
         def work():
+            tooltasks.warm(cfg["games"], lang)   # so the Games page opens quickly the first time
             problems = health.check()
             problems += toolcheck.check(cfg)
             self.health_checked.emit(problems)

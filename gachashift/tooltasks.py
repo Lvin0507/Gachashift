@@ -121,8 +121,14 @@ OD_APP = re.compile(r"-\s*app_id:\s*['\"]?([\w-]+)['\"]?\s*\n\s*enabled:\s*(true
 OD_CONST = re.compile(r"^APP_(ID|NAME)\s*=\s*['\"](.+?)['\"]", re.M)
 
 
+_od_names = {}   # OneDragon folder -> (stamp of its application folder, names)
+
+
 def od_app_names(folder):
     """{app id: name} from OneDragon's own source, which every install carries."""
+    stamp = _stamp(os.path.join(folder, "src", "zzz_od", "application"))
+    if folder in _od_names and _od_names[folder][0] == stamp:
+        return _od_names[folder][1]
     names = {}
     for path in glob.glob(os.path.join(folder, "src", "zzz_od", "application", "**", "*_const.py"), recursive=True):
         try:
@@ -132,6 +138,7 @@ def od_app_names(folder):
             continue
         if "ID" in found and "NAME" in found:
             names[found["ID"]] = found["NAME"]
+    _od_names[folder] = (stamp, names)
     return names
 
 
@@ -195,16 +202,42 @@ TOOL_PATHS = {"endfield": "maaend_path", "arknights": "maa_path", "wuthering": "
               "bluearchive": "baas_exe", "zzz": "od_dir", "starrail": "m7_path", "genshin": "bgi_path"}
 
 
+_read = {}   # (game, language, its settings) -> (stamp of the file, result)
+
+
+def _stamp(path):
+    try:
+        stat = os.stat(path)
+        return stat.st_mtime, stat.st_size
+    except (OSError, TypeError, ValueError):
+        return None
+
+
 def tasks(gid, cfg, lang="en"):
-    """What this game's tool is set to run, or None when it can't be told."""
+    """What this game's tool is set to run, or None when it can't be told. A list is kept until
+    the file it was read from changes, so opening a game's page doesn't read it all again."""
     reader = READERS.get(gid)
     if reader is None:
         return None
     try:
-        return reader(cfg, lang)
+        key = (gid, lang, repr(sorted((k, v) for k, v in cfg.items() if isinstance(v, str))))
+        kept = _read.get(key)
+        if kept and kept[1] is not None and kept[0] == _stamp(kept[1]["file"]):
+            return kept[1]
+        found = reader(cfg, lang)
+        _read[key] = (_stamp(found["file"]) if found else None, found)
+        return found
     except Exception as e:   # an unknown shape is "can't tell", never a crash
         print(f"tool tasks ({gid}): {type(e).__name__}: {e}")
         return None
+
+
+def warm(games_cfg, lang):
+    """Read every tool's list once (in the background, at startup), so that the first visit to
+    a game's page is as quick as the later ones."""
+    for gid in READERS:
+        if isinstance(games_cfg.get(gid), dict):
+            tasks(gid, games_cfg[gid], lang)
 
 
 # --- turning one task on or off -----------------------------------------------------------

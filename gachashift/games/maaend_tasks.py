@@ -54,12 +54,27 @@ def strip_jsonc(text):
     return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
 
 
+_loaded = {}   # path -> (mtime, size, data): MaaEnd's task and translation files are large
+
+
 def load_jsonc(path):
+    """A JSON file that may have comments and trailing commas, or None. Read once per version
+    of the file; what it returns is shared, so callers don't change it."""
     try:
+        stat = os.stat(path)
+        kept = _loaded.get(path)
+        if kept and kept[:2] == (stat.st_mtime, stat.st_size):
+            return kept[2]
         with open(path, encoding="utf-8-sig") as f:
-            return json.loads(strip_jsonc(f.read()))
+            text = f.read()
+        try:
+            data = json.loads(text)   # most of them are plain JSON, which is far quicker to read
+        except ValueError:
+            data = json.loads(strip_jsonc(text))
     except (OSError, ValueError):
         return None
+    _loaded[path] = (stat.st_mtime, stat.st_size, data)
+    return data
 
 
 def interface_entries(folder):

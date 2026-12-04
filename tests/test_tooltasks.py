@@ -21,6 +21,7 @@ class ToolTasksTest(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
         tooltasks._backed_up.clear()
+        tooltasks._read.clear()
 
     def at(self, *parts):
         return os.path.join(self.root, *parts)
@@ -105,6 +106,26 @@ class ToolTasksTest(unittest.TestCase):
             "TaskDefinitions": {"a": "领取邮件", "b": "自动秘境"}, "TaskEnabledList": {"a": True, "b": False}})
         found = tooltasks.tasks("genshin", {"bgi_path": self.at("BGI", "BetterGI.exe")}, "zh")
         self.assertEqual(found["tasks"], [("领取邮件", True), ("自动秘境", False)])
+
+    def test_a_list_is_read_again_only_when_its_file_changed(self):
+        path = write(self.at("M7", "userdata", "config.yaml"), "power_enable: true\n")
+        cfg = {"m7_path": self.at("M7", "March7th Assistant.exe")}
+        reads = []
+        real = tooltasks.READERS["starrail"]
+        tooltasks.READERS["starrail"] = lambda c, lang: reads.append(1) or real(c, lang)
+        try:
+            for _ in range(3):
+                self.assertEqual(tooltasks.tasks("starrail", cfg, "zh")["tasks"], [("清体力", True)])
+            self.assertEqual(len(reads), 1)
+            write(path, "power_enable: false\n")   # changed in the tool
+            self.assertEqual(tooltasks.tasks("starrail", cfg, "zh")["tasks"], [("清体力", False)])
+            tooltasks.tasks("starrail", cfg, "en")                     # another language is its own list
+            tooltasks.tasks("starrail", dict(cfg, m7_path="x"), "zh")  # and so is another path
+            self.assertEqual(len(reads), 4)
+            tooltasks.warm({"starrail": cfg, "custom_1": {}}, "zh")
+            self.assertEqual(len(reads), 4)
+        finally:
+            tooltasks.READERS["starrail"] = real
 
     # --- switching a task ---
 
