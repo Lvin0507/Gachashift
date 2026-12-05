@@ -106,5 +106,62 @@ class ClickTest(unittest.TestCase):
         self.assertEqual(clicks, [])
 
 
+class WindowWaitTest(unittest.TestCase):
+    """window_timeout: the wait after the game starts counts from its window (ok-ww, 5 Dec:
+    started 60s after the game's process, it found no window and started the game again)."""
+
+    def run_launcher(self, window_after, gone_after=None, window_timeout=180):
+        state = {"t": 0.0, "paused": [], "window_seen_at": None}
+
+        def now():
+            return state["t"]
+
+        def pause(seconds):
+            state["paused"].append((state["t"], seconds))
+            state["t"] += seconds
+
+        def window(exe):
+            if exe == "Game.exe":
+                return 2 if window_after is not None and state["t"] >= window_after else None
+            return 1
+
+        def running(name):
+            return gone_after is None or state["t"] < gone_after
+
+        with mock.patch.multiple(system, make_dpi_aware=lambda: None, pause=pause,
+                                 process_running=running, main_window_of=window,
+                                 bring_to_front=lambda hwnd: True, click_in_window=lambda *a: True), \
+                mock.patch.object(system.time, "time", now):
+            ok = system.launch_and_click(lambda: None, "HYP.exe", (0.85, 0.86), "Game.exe",
+                                         wait_after=60, window_timeout=window_timeout)
+        return ok, state
+
+    def test_the_wait_starts_once_the_window_is_up(self):
+        ok, state = self.run_launcher(window_after=100)
+        self.assertTrue(ok)
+        last_start, last = state["paused"][-1]
+        self.assertEqual(last, 60)
+        self.assertGreaterEqual(last_start, 100)
+
+    def test_goes_on_when_no_window_ever_comes(self):
+        ok, state = self.run_launcher(window_after=None, window_timeout=30)
+        self.assertTrue(ok)
+        self.assertEqual(state["paused"][-1][1], 60)
+        self.assertLess(state["paused"][-1][0], 60)
+
+    def test_stops_waiting_when_the_game_closes(self):
+        ok, state = self.run_launcher(window_after=None, gone_after=40)
+        self.assertTrue(ok)
+        self.assertLess(state["paused"][-1][0], 60)
+
+    def test_off_by_default(self):
+        with mock.patch.object(system, "wait_for_window") as wait, \
+                mock.patch.multiple(system, make_dpi_aware=lambda: None, pause=lambda s: None,
+                                    process_running=lambda n: True, main_window_of=lambda e: 1):
+            self.assertTrue(system.launch_and_click(lambda: None, "HYP.exe", (0.85, 0.86),
+                                                    "Game.exe", wait_after=0))
+        wait.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

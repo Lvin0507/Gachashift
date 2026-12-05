@@ -552,8 +552,22 @@ def button_look(hwnd, position):
     return updater.look(picture, position) if picture else None
 
 
+def wait_for_window(exe_name, timeout=180):
+    """Wait until a process with this exe name shows a window. True once it does; False after
+    timeout seconds, or as soon as the process is gone."""
+    start = time.time()
+    while time.time() - start < timeout:
+        if main_window_of(exe_name):
+            return True
+        if not process_running(exe_name):
+            return False
+        pause(5)
+    return False
+
+
 def launch_and_click(open_launcher, launcher_exe, button, game_exe, wait_after=30, timeout=600,
-                     look_after=3, find=None, remember=None, careful=False, see=None):
+                     look_after=3, find=None, remember=None, careful=False, see=None,
+                     window_timeout=0):
     """Open a game launcher, then keep clicking its start button until the game process appears.
     Clicking repeats because the launcher may still be checking for updates at first.
     With no calibrated position, or after look_after clicks there did nothing (a new screen,
@@ -563,7 +577,10 @@ def launch_and_click(open_launcher, launcher_exe, button, game_exe, wait_after=3
     the look just before the click that started the game.
     careful: once a start button has been learned, don't click a button that steadily looks
     different. That is an update, and while it downloads the same spot pauses it. Returns False
-    after a minute of that, with the launcher left open for the update to be handled."""
+    after a minute of that, with the launcher left open for the update to be handled.
+    window_timeout: when set, wait_after counts from the game's first window rather than from
+    its process, waiting up to this many seconds for the window. A tool started while the game
+    has no window yet may take it for not running and start it a second time (ok-ww, 5 Dec)."""
     from . import buttonfind, updater
     find = find or buttonfind.find_in_window
     see = see or button_look
@@ -580,6 +597,14 @@ def launch_and_click(open_launcher, launcher_exe, button, game_exe, wait_after=3
             print(f"[{ts()}] game started, waiting for it to load...")
             if remember and clicked and time.time() - clicked[0] < 90:
                 updater.remember_start_button(remember, clicked[1], clicked[2])
+            if window_timeout:
+                waited = time.time()
+                if wait_for_window(game_exe, window_timeout):
+                    print(f"[{ts()}] {game_exe} has its window "
+                          f"({round(time.time() - waited)}s after it started)")
+                elif process_running(game_exe):
+                    print(f"[{ts()}] {game_exe} still shows no window after "
+                          f"{window_timeout}s; going on anyway")
             pause(wait_after)
             return True
         hwnd = main_window_of(launcher_exe)

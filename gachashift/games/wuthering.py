@@ -238,7 +238,7 @@ class WutheringWaves(Game):
         self.game_started = launch_and_click(
             self.open_launcher(), self.cfg.get("launcher_exe") or "launcher_main.exe",
             self.cfg["start_button"], GAME_EXE, wait_after=60, remember=self.launcher_key(),
-            careful=self.clicks_carefully())
+            careful=self.clicks_carefully(), window_timeout=180)
         return self.game_started
 
     def run(self, timeout=5400):
