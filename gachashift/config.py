@@ -57,7 +57,7 @@ DEFAULT_CONFIG = {
         "wuthering": {"enabled": False, "days": ALL_DAYS, "steam_client": False,
                       "okww_path": "", "log_path": "", "task": "DailyTask", "game_path": "",
                       "steam_appid": "3513350", "launcher_exe": "launcher_main.exe",
-                      "start_button": [0.85, 0.86]},
+                      "start_button": [0.85, 0.86], "restart_after_update": True},
         "bluearchive": {"enabled": False, "days": ALL_DAYS, "wait_for_reset": True,
                         "baas_dir": "", "baas_exe": "", "launcher_path": "", "game_path": "",
                         "start_button": [0.852, 0.859]},

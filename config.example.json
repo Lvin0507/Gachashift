@@ -109,6 +109,7 @@
         0.85,
         0.86
       ],
+      "restart_after_update": true,
       "retry": true
     },
     "bluearchive": {

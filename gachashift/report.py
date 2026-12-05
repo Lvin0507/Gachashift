@@ -20,7 +20,8 @@ INFO_NOTES = ("note.finished", "note.retried", "note.retried_rest", "note.update
               "note.retried_after_update", "note.bgi_scripts_updated", "note.redid",
               "note.bgi_scripts", "note.ba_popup_closed",
               "note.ba_reward_closed", "note.waited_for_pc",
-              "note.client_update_waited", "note.window_resized")  # notes that don't mean a problem
+              "note.client_update_waited", "note.window_resized",
+              "note.ww_restarted")  # notes that don't mean a problem
 
 
 @dataclass
@@ -235,7 +236,7 @@ def render_compact(report, lang, progress=True):
     if minutes:
         line += t(lang, "compact.took", time=duration_text(minutes, lang))
     if any(key in notes for key in ("note.retried", "note.retried_rest", "note.retried_after_update",
-                                    "note.redid")):
+                                    "note.redid", "note.ww_restarted")):
         line += t(lang, "compact.retried")
     if "note.tool_updated_to" in notes:
         line += t(lang, "compact.tool_updated_to", **notes["note.tool_updated_to"])
