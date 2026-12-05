@@ -1,0 +1,60 @@
+2026-12-05 06:06:20,752 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:06:20,758 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:06:21,281 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:06:31,976 INFO TaskExecutor DailyTask:info_set current daily progress 0
+2026-12-05 06:06:32,076 INFO TaskExecutor DailyTask:info_set total daily points 0
+2026-12-05 06:06:32,082 INFO TaskExecutor SimulationTask:info_set current task wait main esc=True
+2026-12-05 06:06:34,640 INFO TaskExecutor SimulationTask:info_set current task in main esc=True
+2026-12-05 06:06:43,731 INFO TaskExecutor SimulationTask:info_set current_stamina 197
+2026-12-05 06:06:43,731 INFO TaskExecutor SimulationTask:info_set back_up_stamina 135
+2026-12-05 06:06:46,551 INFO TaskExecutor SimulationTask:info_set Target Simulation Challenge Shell Credit
+2026-12-05 06:07:04,553 INFO TaskExecutor TaskExecutor:wait_until timeout <bound method BaseWWTask.has_claim of <src.task.SimulationTask.SimulationTask object at 0x0000026BDD414AD0>> 1.5 seconds
+2026-12-05 06:07:04,576 INFO TaskExecutor SimulationTask:info_set Liberation Key r
+2026-12-05 06:07:04,576 INFO TaskExecutor SimulationTask:info_set Echo Key q
+2026-12-05 06:07:04,766 INFO TaskExecutor SimulationTask:info_set Chars 椿, 洛可可, 维里奈
+2026-12-05 06:07:35,533 INFO TaskExecutor SimulationTask:info_set current_stamina 197
+2026-12-05 06:07:35,533 INFO TaskExecutor SimulationTask:info_set back_up_stamina 135
+2026-12-05 06:07:51,158 INFO TaskExecutor TaskExecutor:wait_until timeout <bound method BaseWWTask.has_claim of <src.task.SimulationTask.SimulationTask object at 0x0000026BDD414AD0>> 1.5 seconds
+2026-12-05 06:08:07,452 INFO TaskExecutor SimulationTask:info_set current_stamina 117
+2026-12-05 06:08:07,452 INFO TaskExecutor SimulationTask:info_set back_up_stamina 135
+2026-12-05 06:08:23,488 INFO TaskExecutor TaskExecutor:wait_until timeout <bound method BaseWWTask.has_claim of <src.task.SimulationTask.SimulationTask object at 0x0000026BDD414AD0>> 1.5 seconds
+2026-12-05 06:08:59,819 INFO TaskExecutor SimulationTask:info_set current_stamina 37
+2026-12-05 06:08:59,819 INFO TaskExecutor SimulationTask:info_set back_up_stamina 135
+2026-12-05 06:09:13,912 INFO TaskExecutor SimulationTask:info_set current task wait main esc=True
+2026-12-05 06:09:26,648 INFO TaskExecutor SimulationTask:info_set current task in main esc=True
+2026-12-05 06:10:12,363 INFO TaskExecutor DailyTask:info_set current task claim daily
+2026-12-05 06:10:12,363 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:10:16,943 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:10:29,384 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:10:33,979 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:10:33,979 INFO TaskExecutor DailyTask:info_set current task claim mail
+2026-12-05 06:10:37,912 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:10:42,520 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:10:56,803 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:10:59,358 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:10:59,359 INFO TaskExecutor DailyTask:info_set current task check weekly garden
+2026-12-05 06:10:59,359 INFO TaskExecutor GardenTask:info_set current task wait main esc=True
+2026-12-05 06:10:59,883 INFO TaskExecutor GardenTask:info_set current task in main esc=True
+2026-12-05 06:11:16,620 INFO TaskExecutor DailyTask:info_set current task 检查领取奖励后的日常活跃度
+2026-12-05 06:11:16,620 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:11:21,203 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:11:33,404 INFO TaskExecutor DailyTask:info_set current daily progress 0
+2026-12-05 06:11:33,444 INFO TaskExecutor DailyTask:info_set total daily points 90
+2026-12-05 06:11:33,509 INFO TaskExecutor DailyTask:info_set total daily points 90
+2026-12-05 06:11:33,510 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:11:36,080 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:11:36,081 INFO TaskExecutor DailyTask:info_set current task 打开背包并寻找特殊分类
+2026-12-05 06:11:39,126 INFO TaskExecutor DailyTask:info_set current task 滚动背包分类栏
+2026-12-05 06:11:41,456 INFO TaskExecutor DailyTask:info_set current task 在当前页面查找声骸箱子
+2026-12-05 06:11:42,881 INFO TaskExecutor DailyTask:info_set current task 识别物品名称和数量
+2026-12-05 06:11:43,176 INFO TaskExecutor DailyTask:info_set current task 使用 1 个声骸箱子
+2026-12-05 06:11:47,901 INFO TaskExecutor DailyTask:info_set current task 识别物品名称和数量
+2026-12-05 06:11:48,128 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:11:50,685 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:11:50,686 INFO TaskExecutor DailyTask:info_set current task claim daily
+2026-12-05 06:11:50,686 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:11:51,214 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:12:03,664 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:12:08,259 INFO TaskExecutor DailyTask:info_set current task in main esc=True
+2026-12-05 06:12:08,259 INFO TaskExecutor DailyTask:info_set current task wait main esc=True
+2026-12-05 06:12:08,772 INFO TaskExecutor DailyTask:info_set current task in main esc=True

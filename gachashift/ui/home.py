@@ -192,7 +192,7 @@ def shift(app, gid, step):
     app.show_page("home")
 
 
-POINTS = re.compile(r"^points (\d+)$")
+POINTS = re.compile(r"^points (\d+)(\+?)$")
 OUT_OF = re.compile(r"^(\d+)/(\d+)$")
 
 
@@ -205,6 +205,8 @@ def progress_of(entry):
         m, n = POINTS.match(detail or ""), OUT_OF.match(detail or "")
         if detail == "activity full":
             fraction = 1.0
+        elif m and m.group(2) and status in R.CLEAN:
+            fraction = 1.0   # read before the last task was done and claimed
         elif m:
             fraction = int(m.group(1)) / 100
         elif n and int(n.group(2)):

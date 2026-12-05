@@ -60,6 +60,36 @@ class DailyLogTest(unittest.TestCase):
         # read only before the Waveplates were spent: that number isn't the day's
         self.assertEqual(rows(base + line("每日任务已完成"))[1], ("daily", R.OK, ""))
 
+    def test_an_echo_box_after_the_last_reading(self):
+        # 5 Dec: 90 was read after the claim, so ok-ww opened one Echo box (one more task) and
+        # claimed again, without reading a third time. The game had 110; the report said
+        # "⚠️ Check (90 activity points)". The log lines are that morning's.
+        text = (LOGS / "okww_daily_echo_box_2026-12-05.log").read_text(encoding="utf-8") + line("每日任务已完成")
+        found = dict((key, (status, detail)) for key, status, detail in rows(text))
+        self.assertEqual(found["daily"], (R.OK, "points 90+"))
+        rep = W.parse_daily_log(text, R.GameReport("wuthering"))
+        self.assertIn("✅ Done (90 activity points, then one more task with an Echo box and claimed again)",
+                      R.render_game(rep, "en"))
+        self.assertIn("活跃度 90，之后又用声骸箱完成一项并再领了一次", R.render_game(rep, "zh"))
+        # too far from 100 for one more task to reach it: still a look
+        base = (info("total daily points", 20) + info("current task", "claim daily")
+                + info("current task", "claim mail"))
+        again = info("current task", "claim daily") + line("每日任务已完成")
+        self.assertEqual(rows(base + info("total daily points", 60) + again)[1], ("daily", R.WARN, "points 60+"))
+        self.assertEqual(rows(base + info("total daily points", 80) + again)[1], ("daily", R.OK, "points 80+"))
+        # 100 or more at the re-read: no box is opened, the number is the day's
+        self.assertEqual(rows(base + info("total daily points", 100) + line("每日任务已完成"))[1],
+                         ("daily", R.OK, "points 100"))
+
+    def test_home_shows_a_floor_as_full(self):
+        try:
+            from gachashift.ui.home import progress_of
+        except ImportError:
+            self.skipTest("PySide6 isn't installed")
+        self.assertEqual(progress_of({"progress": ["daily", R.OK, "points 90+"]})[0], 1.0)
+        self.assertEqual(progress_of({"progress": ["daily", R.WARN, "points 60+"]})[0], 0.6)
+        self.assertEqual(progress_of({"progress": ["daily", R.WARN, "points 60"]})[0], 0.6)
+
     def test_farmed_morning(self):
         self.assertEqual(rows(FARMED), [("stamina", R.OK, ""), ("daily", R.OK, ""), ("mail", R.OK, ""),
                                         ("podcast", R.OK, ""), ("garden", R.ALREADY, ""),
@@ -134,7 +164,7 @@ class MorningOf4DecTest(unittest.TestCase):
 
     def test_rows(self):
         self.assertEqual(rows(self.TEXT)[:2], [("stamina", R.FAIL, "未进入编队页。已停止，请检查前往的副本。"),
-                                               ("daily", R.WARN, "points 20")])
+                                               ("daily", R.WARN, "points 20+")])   # an Echo box after the reading
 
     def test_no_update_note_when_the_game_ran(self):
         from gachashift import runner

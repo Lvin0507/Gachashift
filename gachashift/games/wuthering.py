@@ -78,6 +78,7 @@ STEP = {"daily": re.compile(r"info_set current task claim daily\b"),
         "mail": re.compile(r"info_set current task claim mail\b"),
         "garden": re.compile(r"info_set current task check weekly garden\b")}
 DAILY_POINTS = 100   # activity points the day's rewards need
+ECHO_BOX_POINTS = 20  # what the task finished by opening an Echo box adds (5 Dec: 90 read, 110 in game)
 
 
 def is_daily(task):
@@ -140,6 +141,12 @@ def parse_daily_log(text, rep):
     final_points = None
     if readings and (already or (claimed and readings[-1].start() > claimed.start())):
         final_points = int(readings[-1].group(1))
+    # With "Use Echo Box" on, a reading under 100 after the claim makes ok-ww open one Echo box
+    # (which finishes one more task) and claim again, and that is the end: it doesn't read the
+    # points a third time. So a claim after the last reading means the reading is a floor.
+    claims = [m.start() for m in STEP["daily"].finditer(text)]
+    more_after = (final_points is not None and not already and len(claims) > 1
+                  and claims[-1] > readings[-1].start())
     starts = []   # (where in the log, step)
     m = POINTS.search(text)
     if m and not already:
@@ -162,6 +169,9 @@ def parse_daily_log(text, rep):
         status, detail = R.OK, ""
         if key == "daily" and already:
             status, detail = R.ALREADY, f"points {final_points}"
+        elif key == "daily" and more_after:
+            status = R.OK if final_points + ECHO_BOX_POINTS >= DAILY_POINTS else R.WARN
+            detail = f"points {final_points}+"
         elif key == "daily" and final_points is not None:
             status = R.OK if final_points >= DAILY_POINTS else R.WARN
             detail = f"points {final_points}"
