@@ -204,5 +204,65 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(R.outcome(rep), "ok")
 
 
+# 5 Dec, 04:31: a small update had finished and the game showed "更新完成，请重新启动游戏。" with
+# only an 退出 button; ok-ww waited 10 min for the world and gave up (lines from that morning)
+STUCK_AFTER_UPDATE = (
+    "2026-12-05 04:31:45,535 INFO ok.core.start_controller start_controller:starting game "
+    "D:\\SteamLibrary\\steamapps\\common\\Wuthering Waves\\Wuthering Waves.exe\n"
+    + line("info_set current task wait main esc=True")
+    + "2026-12-05 04:42:09,868 INFO TaskExecutor TaskExecutor:submitted ExecutorJob(1, quit after login timeout, owner=None)\n"
+    "2026-12-05 04:42:09,918 INFO TaskExecutor TaskExecutor:start ExecutorJob(1, quit after login timeout, owner=None)\n"
+    "2026-12-05 04:42:09,919 INFO TaskExecutor TaskExecutor:end ExecutorJob(1, quit after login timeout, owner=None), cost: 0\n")
+
+
+class RestartAfterUpdateTest(unittest.TestCase):
+    def play(self, texts, **cfg):
+        game = W.WutheringWaves(dict(DEFAULT_CONFIG["games"]["wuthering"], **cfg))
+        logs = iter(texts)
+        attempts = []
+
+        def attempt(timeout):
+            text = next(logs)
+            attempts.append(timeout)
+            return W.parse_log(text, game.new_report(), "DailyTask"), text
+
+        with mock.patch.object(game, "_attempt", attempt), mock.patch.object(W, "pause", lambda s: None):
+            rep = game.run()
+        return rep, attempts
+
+    def test_stuck_before_the_world_is_seen(self):
+        self.assertTrue(W.never_got_in(STUCK_AFTER_UPDATE))
+        self.assertFalse(W.never_got_in(FARMED))
+        # a run that got as far as a task and then failed is not this case
+        self.assertFalse(W.never_got_in(FARMED + STUCK_AFTER_UPDATE))
+
+    def test_closed_and_run_again_at_once(self):
+        rep, attempts = self.play([STUCK_AFTER_UPDATE, FARMED])
+        self.assertEqual(len(attempts), 2)
+        self.assertIn(("note.ww_restarted", {}), rep.notes)
+        self.assertEqual(R.outcome(rep), "ok")
+        self.assertIn("note.ww_restarted", R.INFO_NOTES)
+
+    def test_only_once(self):
+        rep, attempts = self.play([STUCK_AFTER_UPDATE, STUCK_AFTER_UPDATE, FARMED])
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(R.outcome(rep), "fail")   # the runner's own retry can still try later
+
+    def test_switch_off(self):
+        rep, attempts = self.play([STUCK_AFTER_UPDATE, FARMED], restart_after_update=False)
+        self.assertEqual(len(attempts), 1)
+
+    def test_a_normal_morning_runs_once(self):
+        rep, attempts = self.play([FARMED])
+        self.assertEqual(len(attempts), 1)
+        self.assertNotIn("note.ww_restarted", [k for k, _ in rep.notes])
+
+    def test_texts(self):
+        for lang in ("en", "zh"):
+            for key in ("note.ww_restarted", "f.restart_after_update", "h.restart_after_update"):
+                self.assertIn(key, STRINGS[lang])
+        self.assertIn("restart_after_update", [k for k, _, _ in FIELDS["wuthering"]])
+
+
 if __name__ == "__main__":
     unittest.main()

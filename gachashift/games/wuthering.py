@@ -36,6 +36,12 @@ FAILED = "exception stopped"  # from ok-script, not translated
 PROGRESS = re.compile(r"本周游历值_[\d.]+, (\d+/\d+|已达到上限)|(?:%s)\[(\d+)_"
                       % "|".join(map(re.escape, CURRENT)))
 EXCEPTION = re.compile(r"^Exception: (.+)$", re.M)
+# ok-ww's job name when it gave up waiting 10 min for the game to reach the world (from its
+# BaseWWTask.ensure_main, not translated). Seen on 5 Dec: a small in-game patch had finished and
+# the game showed "更新完成，请重新启动游戏。" with only an 退出 button, which ok-ww doesn't know
+# (it only handles "游戏即将重启" + 确认). The patch is in place by then, so the game only needs
+# to be closed and started again.
+LOGIN_TIMEOUT = "quit after login timeout"
 
 DAILY = "DailyTask"
 
@@ -195,6 +201,12 @@ def parse_daily_log(text, rep):
     return rep
 
 
+def never_got_in(text):
+    """ok-ww waited for the game to reach the world and gave up before any task began."""
+    return LOGIN_TIMEOUT in text and not ended(text, DAILY) and not any(
+        pattern.search(text) for pattern in STEP.values())
+
+
 def parse_log(text, rep, task="GardenTask"):
     return parse_daily_log(text, rep) if is_daily(task) else parse_ww_log(text, rep)
 
@@ -230,6 +242,21 @@ class WutheringWaves(Game):
         return self.game_started
 
     def run(self, timeout=5400):
+        """One ok-ww run; when the game never got past its start (most often a small update that
+        finished and asks for a restart), the game is closed and ok-ww runs once more at once."""
+        start = time.time()
+        rep, text = self._attempt(timeout)
+        if not (self.cfg.get("restart_after_update", True) and never_got_in(text)):
+            return rep
+        print(f"[{ts()}] {self.id}: the game never got past its start screen (often a finished "
+              f"update asking for a restart); closed it, starting it again")
+        pause(10)
+        rep, _ = self._attempt(max(timeout - (time.time() - start), 600))
+        rep.note("note.ww_restarted")
+        return rep
+
+    def _attempt(self, timeout):
+        """(report, ok-ww's log of this attempt). The game and ok-ww are closed afterwards."""
         path, log = self.cfg["okww_path"], self.cfg["log_path"]
         task = self.cfg.get("task") or "GardenTask"
         first = "daily" if is_daily(task) else "garden"
@@ -241,7 +268,7 @@ class WutheringWaves(Game):
                 rep = self.new_report()
                 rep.add(first, R.FAIL)
                 rep.note("note.not_started", hint="hint.steam")
-                return rep
+                return rep, ""
             print(f"[{ts()}] starting {path}")
             subprocess.Popen([path, "-t", task, "-e"], cwd=folder)
             pause(15)
@@ -280,4 +307,4 @@ class WutheringWaves(Game):
                 rep.add(first, R.SKIPPED)
             stop.report = rep
             raise stop
-        return rep
+        return rep, text
