@@ -205,6 +205,16 @@ class NewTaskTest(unittest.TestCase):
         self.assertEqual(self.day("zzz", "mail", "coffee", "hollow"),
                          {"mail": False, "coffee": False, "hollow": True})
 
+    def test_a_game_that_didnt_start_has_no_new_task(self):
+        # 6 Dec: ZZZ didn't start after its update; "一条龙" showed as "(new task)"
+        self.day("zzz", "mail", "coffee")
+        rep = R.GameReport("zzz")
+        rep.add("一条龙", R.FAIL)
+        rep.note("note.not_started", hint="hint.steam")
+        runner.mark_new_tasks([rep], self.path)
+        self.assertFalse(rep.tasks[0].new)
+        self.assertEqual(self.day("zzz", "mail", "coffee"), {"mail": False, "coffee": False})
+
     def test_unreadable_file_starts_over(self):
         self.path.write_text("not json", encoding="utf-8")
         self.assertEqual(self.day("zzz", "mail"), {"mail": False})

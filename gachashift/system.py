@@ -168,6 +168,27 @@ def kill(exe_names):
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def kill_and_wait(exe_names, timeout=30, sleep=None, running=None):
+    """kill, then wait until the processes are really gone (asked once more halfway).
+    taskkill returns before a launcher has finished closing, so the next game start could
+    still see it open: 6 Dec, ZZZ after its update found HYP.exe "already open", didn't ask
+    Steam, and HYP was gone a moment later. Returns True when all are gone."""
+    sleep = sleep or time.sleep
+    running = running or process_running
+    names = [n for n in exe_names if n]
+    kill(names)
+    waited, again = 0, False
+    while any(running(n) for n in names):
+        if waited >= timeout:
+            return False
+        if not again and waited >= timeout / 2:
+            kill(names)
+            again = True
+        sleep(1)
+        waited += 1
+    return True
+
+
 def processes_in(folder):
     """Processes whose executable lives inside `folder` (e.g. a tool's bundled python).
     Matching on the path keeps us from touching our own python.exe or anyone else's."""
@@ -565,6 +586,10 @@ def wait_for_window(exe_name, timeout=180):
     return False
 
 
+REOPEN_AFTER = 60   # seconds with no launcher window and no launcher process
+REOPENS = 2
+
+
 def launch_and_click(open_launcher, launcher_exe, button, game_exe, wait_after=30, timeout=600,
                      look_after=3, find=None, remember=None, careful=False, see=None,
                      window_timeout=0):
@@ -580,7 +605,9 @@ def launch_and_click(open_launcher, launcher_exe, button, game_exe, wait_after=3
     after a minute of that, with the launcher left open for the update to be handled.
     window_timeout: when set, wait_after counts from the game's first window rather than from
     its process, waiting up to this many seconds for the window. A tool started while the game
-    has no window yet may take it for not running and start it a second time (ok-ww, 5 Dec)."""
+    has no window yet may take it for not running and start it a second time (ok-ww, 5 Dec).
+    A launcher that closes before the game starts (or was closing as this began) is opened
+    again, up to REOPENS times: 6 Dec, ZZZ waited 10 min for a HoYoPlay that was gone."""
     from . import buttonfind, updater
     find = find or buttonfind.find_in_window
     see = see or button_look
@@ -591,6 +618,7 @@ def launch_and_click(open_launcher, launcher_exe, button, game_exe, wait_after=3
     known = updater.start_button(remember) if remember else None
     clicks, looked = 0, False
     last_look, clicked, different = None, None, 0
+    reopens, no_window_since = 0, None
     while time.time() - start < timeout:
         pause(10)
         if process_running(game_exe):
@@ -609,7 +637,16 @@ def launch_and_click(open_launcher, launcher_exe, button, game_exe, wait_after=3
             return True
         hwnd = main_window_of(launcher_exe)
         if not hwnd:
+            now_t = time.time()
+            no_window_since = no_window_since or now_t
+            if (now_t - no_window_since >= REOPEN_AFTER and reopens < REOPENS
+                    and not process_running(launcher_exe)):
+                reopens += 1
+                no_window_since = None
+                print(f"[{ts()}] {launcher_exe} isn't open; opening it again")
+                open_launcher()
             continue
+        no_window_since = None
         if position is None or (clicks >= look_after and not looked):
             looked = position is not None  # with nothing calibrated, keep looking until found
             found = find(hwnd) if bring_to_front(hwnd) else None
