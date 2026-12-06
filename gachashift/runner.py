@@ -74,6 +74,9 @@ def seen_tasks_file():
     return app_dir() / "seen_tasks.json"
 
 
+NOT_STARTED_NOTES = ("note.not_started", "note.baas_not_started")
+
+
 def mark_new_tasks(reports, path=None):
     """A task is marked "(new task)" on the first day it shows up in its game's report, and
     only then: in every game, whatever the game module thought. A game seen for the first
@@ -87,6 +90,12 @@ def mark_new_tasks(reports, path=None):
         seen = {}
     for rep in reports:
         if rep.game == "system":
+            continue
+        if any(key in NOT_STARTED_NOTES for key, _ in rep.notes):
+            # the game never started: its one line (ZZZ's 一条龙, BAAS) stands in for the
+            # whole run and is not a task of its own (6 Dec: "One-dragon run (new task)")
+            for task in rep.tasks:
+                task.new = False
             continue
         # a game with no task list yet (stopped, or nothing in its log) is first seen on the
         # first run that has one (2 Dec: a ZZZ run stopped early made the next one all new)
@@ -550,8 +559,9 @@ def after_update(game_cls, game_cfg, lang, updates, shots, status, log):
                     if result == "done" else ("note.update_failed", {"reason": result}))
         # close what the update left open (the launcher, or the game Steam started after
         # updating), so the game starts the usual way
-        from .system import kill
-        kill(list(game.launcher_exes()) + list(game.game_exes()))
+        # and wait until they are gone: one still closing looks open to the next start
+        from .system import kill_and_wait
+        kill_and_wait(list(game.launcher_exes()) + list(game.game_exes()))
     status(t(lang, "tray.running_after_update", game=plain(game.id, lang)))
     rep = run_game(game_cls, game_cfg, lang, wait_reset=False, shots=shots, updates=updates)
     if note:

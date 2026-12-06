@@ -106,6 +106,69 @@ class ClickTest(unittest.TestCase):
         self.assertEqual(clicks, [])
 
 
+class ReopenTest(unittest.TestCase):
+    """6 Dec: after ZZZ's update HoYoPlay was still closing when the game was started, so
+    Steam wasn't asked and launch_and_click waited 10 min for a window that never came."""
+
+    def run_launcher(self, launcher_comes_back):
+        state = {"t": 0.0, "opened": 0}
+
+        def pause(seconds):
+            state["t"] += seconds
+
+        def window(exe):
+            return 1 if launcher_comes_back and state["opened"] >= 2 else None
+
+        def running(name):
+            if name == "Game.exe":
+                return state.get("clicked", False)
+            return state["opened"] >= 2 and launcher_comes_back
+
+        def opened():
+            state["opened"] += 1
+
+        def click(*a):
+            state["clicked"] = True
+            return True
+
+        with mock.patch.multiple(system, make_dpi_aware=lambda: None, pause=pause,
+                                 process_running=running, main_window_of=window,
+                                 bring_to_front=lambda hwnd: True, click_in_window=click), \
+                mock.patch.object(system.time, "time", lambda: state["t"]):
+            ok = system.launch_and_click(opened, "HYP.exe", (0.85, 0.86), "Game.exe",
+                                         wait_after=0, timeout=600)
+        return ok, state
+
+    def test_opens_the_launcher_again(self):
+        ok, state = self.run_launcher(launcher_comes_back=True)
+        self.assertTrue(ok)
+        self.assertEqual(state["opened"], 2)
+
+    def test_gives_up_after_a_few_tries(self):
+        ok, state = self.run_launcher(launcher_comes_back=False)
+        self.assertFalse(ok)
+        self.assertEqual(state["opened"], 1 + system.REOPENS)
+
+
+class KillAndWaitTest(unittest.TestCase):
+    def test_waits_until_gone(self):
+        alive = {"n": 3}
+
+        def running(name):
+            alive["n"] -= 1
+            return alive["n"] > 0
+
+        with mock.patch.object(system, "kill") as kill:
+            self.assertTrue(system.kill_and_wait(["HYP.exe"], sleep=lambda s: None, running=running))
+        kill.assert_called_once()
+
+    def test_asks_again_then_gives_up(self):
+        with mock.patch.object(system, "kill") as kill:
+            self.assertFalse(system.kill_and_wait(["HYP.exe"], timeout=4, sleep=lambda s: None,
+                                                  running=lambda n: True))
+        self.assertEqual(kill.call_count, 2)
+
+
 class WindowWaitTest(unittest.TestCase):
     """window_timeout: the wait after the game starts counts from its window (ok-ww, 5 Dec:
     started 60s after the game's process, it found no window and started the game again)."""
