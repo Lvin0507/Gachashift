@@ -319,7 +319,13 @@ def game_tile(app, gid, last=None, first=False, end=False):
         state.setStyleSheet(f"color: {theme.FAIL}; font-weight: 600;")
     else:
         result = last_result_text(app, last) if last else None
-        state = label(*result) if result else label(app.tr("home.not_run"), "muted")
+        if result and result[1] != "last_ok":
+            # something to look at: the game's page says what, and what to do about it
+            state = button(result[0], "link", lambda: app.open_game(gid, to_report=True))
+            state.setStyleSheet(f"color: {theme.FAIL if result[1] == 'last_fail' else theme.WARN}; font-size: 13px;")
+            state.setToolTip(app.tr("home.see_last_run"))
+        else:
+            state = label(*result) if result else label(app.tr("home.not_run"), "muted")
     line.addWidget(state, 1)
     line.addWidget(label(days_summary(app, game_cfg.get("days", [])), "hint"))
     box.addLayout(line)

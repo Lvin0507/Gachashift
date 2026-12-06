@@ -70,6 +70,8 @@ class MainWindow(QWidget):
         self.kept = {}        # page name -> its widget, built ahead and kept between visits
         self.kept_for = {}    # page name -> what it was built from (see page_basis)
         self.folds = {}                     # the Games page's folded sections: name -> open
+        self.to_report = False              # the Games page scrolls to its last-run card once
+        self.history_date = None            # History opens at this day once ("2026-12-06")
         self.previous_game = None           # the Games page's last game, for its highlight to glide
         self.schedule = scheduled_time()   # "HH:MM" or None; asking Windows is slow, so cache it
         self._background = (None, None, 0)  # (path, QPixmap, veil alpha) cache
@@ -353,8 +355,10 @@ class MainWindow(QWidget):
         else:
             self.changed()
 
-    def open_game(self, gid):
+    def open_game(self, gid, to_report=False):
+        """to_report: scroll down to the game's last run (a yellow or red line on Home)."""
         self.current_game = gid
+        self.to_report = to_report
         self.show_page("games", keep_scroll=False)   # another game's page starts at its top
 
     def setup_steps(self):

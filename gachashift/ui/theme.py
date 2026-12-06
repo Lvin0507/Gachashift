@@ -116,6 +116,9 @@ QLabel#h1 {{ font-size: 26px; font-weight: 700; }}
 QLabel#big {{ font-size: 32px; font-weight: 700; }}
 QWidget#currentrow {{ background: {rgba(LINE, 0.75)}; border-radius: 10px; }}
 QLabel#lookwarn {{ color: {WARN}; font-weight: 600; }}
+QFrame#lookbox {{ background: {rgba(WARN, 0.10)}; border: 1px solid {rgba(WARN, 0.35)}; border-radius: 10px; }}
+QFrame#failbox {{ background: {rgba(FAIL, 0.10)}; border: 1px solid {rgba(FAIL, 0.35)}; border-radius: 10px; }}
+QLabel#h3 {{ font-size: 13px; font-weight: 600; }}
 QPushButton#addtile {{ background: transparent; border: 1px dashed {LINE}; border-radius: 14px; color: {MUTED};
                       min-height: 96px; }}
 QPushButton#addtile:hover {{ color: {TEXT}; border-color: {MUTED}; }}

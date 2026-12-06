@@ -69,6 +69,66 @@ def save_last_results(reports):
         print(f"Could not save the results for Home: {e}")
 
 
+def game_runs_file():
+    """Each game's last few runs with every task, for the report on the game's own page."""
+    return app_dir() / "game_runs.json"
+
+
+GAME_RUNS_KEPT = 14   # runs per game: two weeks of mornings, a week of dots and some to spare
+
+
+def load_game_runs():
+    try:
+        runs = json.loads(game_runs_file().read_text(encoding="utf-8"))
+        return runs if isinstance(runs, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def game_run_entry(rep, now):
+    """One game's run as the Games page shows it later: in both languages, as the tool's own
+    task names (and the actions) can't be worked out again without its report."""
+    def jsonable(params):
+        return {k: v if isinstance(v, (str, int, float, bool)) or v is None else str(v)
+                for k, v in params.items()}
+    langs = ("zh", "en")
+    return {"time": now, "outcome": R.outcome(rep), "seconds": round(rep.seconds),
+            "minutes": R.minutes_of(rep),
+            "tasks": [{"status": task.status,
+                       "name": {lang: rep.label(task.key, lang) for lang in langs},
+                       "detail": {lang: R.detail_text(task.detail, lang) for lang in langs} if task.detail else None}
+                      for task in rep.tasks],
+            "notes": [[key, jsonable(params)] for key, params in rep.notes],
+            "todo": {lang: todo_of(rep, lang) for lang in langs}}
+
+
+def todo_of(rep, lang):
+    """The report's actions, less the plain "<task> failed": the page lists those tasks already."""
+    game = R.short_name(rep.game, lang)
+    plain = {t(lang, "action.task_failed", game=game, task=rep.label(task.key, lang)) for task in rep.tasks}
+    return [line for line in R.actions(rep, lang) if line not in plain]
+
+
+def save_game_runs(reports, now=None):
+    """Add this run to each game's list; the oldest go once there are more than GAME_RUNS_KEPT."""
+    games = [rep for rep in reports if rep.game != "system"]
+    if not games:
+        return
+    runs = load_game_runs()
+    now = now or datetime.datetime.now().isoformat(timespec="minutes")
+    for rep in games:
+        try:
+            entry = game_run_entry(rep, now)
+        except Exception as e:   # the page's report is a nicety: never lose the run over it
+            print(f"Could not keep {rep.game}'s run for its page: {e}")
+            continue
+        runs[rep.game] = ((runs.get(rep.game) or []) + [entry])[-GAME_RUNS_KEPT:]
+    try:
+        game_runs_file().write_text(json.dumps(runs, ensure_ascii=True, indent=1), encoding="utf-8")
+    except OSError as e:
+        print(f"Could not save the runs for the Games page: {e}")
+
+
 def seen_tasks_file():
     """Every task each game's report has listed so far, to tell a new one."""
     return app_dir() / "seen_tasks.json"
@@ -709,6 +769,7 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
     reports = notices + reports  # a note about the last run goes above this run's games
     mark_new_tasks(reports)
     save_last_results(reports)
+    save_game_runs(reports)
     text = R.render_all(reports, lang)
     log("\n" + text + "\n")
     tg = cfg["telegram"]

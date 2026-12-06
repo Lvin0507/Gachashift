@@ -71,6 +71,10 @@ def build(app):
         output.setPlainText(read_since(str(dates[date]), 0))
         output.verticalScrollBar().setValue(output.verticalScrollBar().maximum())
 
+    wanted = getattr(app, "history_date", None)   # a game's "Full log" asks for its run's day
+    app.history_date = None
+    if wanted in dates:
+        picker.setCurrentText(wanted)
     picker.currentTextChanged.connect(show)
     show(picker.currentText())
     box.addWidget(output, 1)

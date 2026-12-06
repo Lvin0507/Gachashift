@@ -16,7 +16,7 @@ from ..toolcheck import bgi_files, bgi_flow_names, check_bgi
 from ..winutil import (DAY_KEYS_EN, DAY_KEYS_ZH, PATH_KINDS, STEAM_ONLY, TOOLS, fields_of, launcher_of,
                        missing_items, parse_point, plain_name, short_name, window_under_cursor)
 from .. import tooltasks
-from . import theme
+from . import lastrun, theme
 from .widgets import (Choice, DayChips, Field, Fold, ImageBox, PillTabs, Toggle, button, label, panel, pick_file,
                       shadowed)
 
@@ -209,6 +209,18 @@ def build(app):
             keep_fold(app, "details", fold)   # one opened to fix a path isn't a wish to keep it open
         box.addWidget(fold)
         box.addWidget(tool_tasks_fold(app, gid, game_cfg))
+    last = lastrun.card(app, gid)
+    if last:
+        box.addWidget(last)
+        if getattr(app, "to_report", False):
+            # after the page has slid in and been laid out
+            def scroll_to():
+                try:
+                    app.scroll.ensureWidgetVisible(last, 0, 24)
+                except RuntimeError:   # the page was rebuilt in the meantime
+                    pass
+            QTimer.singleShot(450, scroll_to)
+    app.to_report = False
     if custom:
         row = QHBoxLayout()
         row.addStretch()
