@@ -76,6 +76,7 @@ def remove_custom(cfg, gid):
     del cfg["games"][gid]
     cfg["order"] = [g for g in cfg.get("order") or [] if g != gid]
     cfg.get("appearance", {}).get("game_images", {}).pop(gid, None)
+    cfg.get("appearance", {}).get("game_image_focus", {}).pop(gid, None)
 
 
 def names(cfg):

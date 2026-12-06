@@ -46,6 +46,7 @@ DEFAULT_CONFIG = {
         "background": "",        # an image on this PC, or empty for a plain background
         "panel_opacity": 82,     # 30-100: how solid the panels are over the background
         "game_images": {},       # game id -> image on this PC
+        "game_image_focus": {},  # game id -> [x, y] from 0 to 1: the part of the image kept in view
     },
     "setup": {"test_run_done": False, "skip_telegram": False},
     "order": [],                 # game ids in the order they run; empty = the default order

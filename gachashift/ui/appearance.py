@@ -125,7 +125,7 @@ def cards(app):
         gid = game_cls.id
         row = QHBoxLayout()
         row.setSpacing(12)
-        thumb = ImageBox(images.get(gid, ""), 44, 44, 8)
+        thumb = ImageBox(images.get(gid, ""), 44, 44, 8, focus=look.get("game_image_focus", {}).get(gid))
         row.addWidget(thumb)
         row.addWidget(label(plain_name(gid, app.lang)), 1)
 
@@ -134,6 +134,8 @@ def cards(app):
                 images[gid] = path
             else:
                 images.pop(gid, None)
+            look.get("game_image_focus", {}).pop(gid, None)   # a new picture starts centred
+            thumb.focus = (0.5, 0.5)
             thumb.set_path(path)
             app.changed()
 

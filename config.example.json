@@ -44,7 +44,8 @@
     "theme": "navy",
     "background": "",
     "panel_opacity": 82,
-    "game_images": {}
+    "game_images": {},
+    "game_image_focus": {}
   },
   "setup": {
     "test_run_done": false,

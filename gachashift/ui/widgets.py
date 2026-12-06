@@ -349,12 +349,25 @@ class ClickRipples(QObject):
         return False
 
 
-class ImageBox(QWidget):
-    """An image cropped to fill a rounded rectangle, or a soft placeholder when there is none."""
+def image_focus(value):
+    """A saved focus point as two numbers from 0 to 1; the middle when there is none or it
+    can't be read."""
+    try:
+        x, y = (min(1.0, max(0.0, float(v))) for v in value)
+        return x, y
+    except (TypeError, ValueError):
+        return 0.5, 0.5
 
-    def __init__(self, path="", width=56, height=56, radius=10, fixed=True):
+
+class ImageBox(QWidget):
+    """An image cropped to fill a rounded rectangle, or a soft placeholder when there is none.
+    focus is the point of the image kept in view when it is cropped: (0, 0) its top left,
+    (0.5, 0.5) its middle."""
+
+    def __init__(self, path="", width=56, height=56, radius=10, fixed=True, focus=None):
         super().__init__()
         self.radius = radius
+        self.focus = image_focus(focus)
         self.pixmap = QPixmap()
         self.set_path(path)
         if fixed:
@@ -378,6 +391,14 @@ class ImageBox(QWidget):
     def has_image(self):
         return not self.pixmap.isNull()
 
+    def overflow(self):
+        """How far the image, scaled to fill, runs past the box across and down."""
+        if self.pixmap.isNull() or self.pixmap.width() <= 0 or self.pixmap.height() <= 0:
+            return 0, 0
+        scale = max(self.width() / self.pixmap.width(), self.height() / self.pixmap.height())
+        return (max(0, round(self.pixmap.width() * scale) - self.width()),
+                max(0, round(self.pixmap.height() * scale) - self.height()))
+
     def paintEvent(self, _):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
@@ -393,8 +414,8 @@ class ImageBox(QWidget):
             self._fitted = (self.size(), self.pixmap.scaled(self.size(), Qt.KeepAspectRatioByExpanding,
                                                             Qt.SmoothTransformation))
         scaled = self._fitted[1]
-        x = (scaled.width() - self.width()) // 2
-        y = (scaled.height() - self.height()) // 2
+        x = round(max(0, scaled.width() - self.width()) * self.focus[0])
+        y = round(max(0, scaled.height() - self.height()) * self.focus[1])
         p.drawPixmap(0, 0, scaled, x, y, self.width(), self.height())
 
 

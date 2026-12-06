@@ -3,7 +3,7 @@
 import os
 import webbrowser
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer
 from PySide6.QtWidgets import (QGridLayout, QCheckBox, QComboBox, QDialog, QHBoxLayout, QMessageBox, QVBoxLayout,
                                QWidget)
 
@@ -117,7 +117,7 @@ def build(app):
     gid = app.current_game
     game_cfg = app.cfg["games"][gid]
     custom = is_custom(game_cfg)
-    page = QWidget()
+    page = GamesPage(app)
     box = QVBoxLayout(page)
     box.setContentsMargins(0, 0, 8, 8)
     box.setSpacing(12)
@@ -137,12 +137,23 @@ def build(app):
     top.addWidget(find)
     box.addLayout(top)
 
-    banner = ImageBox(app.cfg["appearance"].get("game_images", {}).get(gid, ""), height=150, radius=14,
-                      fixed=False)
-    if banner.has_image():
-        box.addWidget(banner)
+    # the game's own picture, if one is set, stands tall on the left at every window size,
+    # with everything else beside it
+    poster = Poster(app, gid, app.cfg["appearance"].get("game_images", {}).get(gid, ""))
+    if poster.has_image():
+        body = QHBoxLayout()
+        body.setSpacing(18)
+        body.addWidget(poster, 0, Qt.AlignTop)
+        side = QWidget()
+        box_outer, box = box, QVBoxLayout(side)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(12)
+        body.addWidget(side, 1)
+        box_outer.addLayout(body)
+        page.poster, page.top = poster, top
     else:
-        banner.deleteLater()
+        poster.deleteLater()
+        box_outer = box
 
     box.addWidget(shadowed(label(plain_name(gid, app.lang), "h1")))
     if custom:
@@ -204,7 +215,91 @@ def build(app):
         row.addWidget(button(app.tr("custom.remove"), None, lambda: remove(app, gid)))
         box.addLayout(row)
     box.addStretch()
+    if box is not box_outer:
+        box_outer.addStretch()
     return page
+
+
+class GamesPage(QWidget):
+    """The Games page; it sizes the game's picture to the window: about a third of the width,
+    and as tall as what is in view below the game names."""
+
+    def __init__(self, app):
+        super().__init__()
+        self.app = app
+        self.poster = self.top = None
+        app.scroll.viewport().installEventFilter(self)   # the window made taller or shorter
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Resize and self.poster is not None:
+            self.fit_poster()
+        return False
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self.poster is not None:
+            self.fit_poster()
+
+    def fit_poster(self):
+        width = max(Poster.MIN_WIDTH, min(Poster.MAX_WIDTH, round(self.width() * 0.3)))
+        above = self.top.sizeHint().height() + self.layout().spacing()
+        below = self.layout().contentsMargins().bottom()
+        height = max(Poster.MIN_HEIGHT, self.app.scroll.viewport().height() - above - below)
+        if self.poster.size() != QSize(width, height):
+            self.poster.setFixedSize(width, height)
+
+
+class Poster(ImageBox):
+    """The game's picture on its page. Dragging it moves which part of the picture shows
+    (kept per game); a double click puts it back to the middle."""
+
+    MIN_WIDTH, MAX_WIDTH, MIN_HEIGHT = 220, 520, 300
+
+    def __init__(self, app, gid, path):
+        self.app, self.gid = app, gid
+        focus = app.cfg["appearance"].get("game_image_focus", {}).get(gid)
+        super().__init__(path, 260, 420, radius=16, focus=focus)
+        self.grab = None
+        self.setCursor(Qt.OpenHandCursor)
+        self.setToolTip(app.tr("games.image_drag"))
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.grab = (event.position(), self.focus)
+            self.setCursor(Qt.ClosedHandCursor)
+
+    def mouseMoveEvent(self, event):
+        if self.grab is None:
+            return
+        start, (fx, fy) = self.grab
+        moved = event.position() - start
+        across, down = self.overflow()
+        # the picture follows the mouse: dragging right shows more of its left side
+        if across:
+            fx = min(1.0, max(0.0, fx - moved.x() / across))
+        if down:
+            fy = min(1.0, max(0.0, fy - moved.y() / down))
+        self.focus = (fx, fy)
+        self.update()
+
+    def mouseReleaseEvent(self, event):
+        if self.grab is not None:
+            self.grab = None
+            self.setCursor(Qt.OpenHandCursor)
+            self.keep()
+
+    def mouseDoubleClickEvent(self, event):
+        self.focus = (0.5, 0.5)
+        self.update()
+        self.keep()
+
+    def keep(self):
+        focus = self.app.cfg["appearance"].setdefault("game_image_focus", {})
+        if self.focus == (0.5, 0.5):
+            focus.pop(self.gid, None)
+        else:
+            focus[self.gid] = [round(self.focus[0], 3), round(self.focus[1], 3)]
+        self.app.changed()
 
 
 def remove(app, gid):

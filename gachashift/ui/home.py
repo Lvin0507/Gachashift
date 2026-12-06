@@ -291,7 +291,8 @@ def game_tile(app, gid, last=None, first=False, end=False):
     top = QHBoxLayout()
     top.setSpacing(10)
     image = app.cfg["appearance"].get("game_images", {}).get(gid, "")
-    thumb = ImageBox(image, 32, 32, 8)
+    thumb = ImageBox(image, 32, 32, 8,
+                     focus=app.cfg["appearance"].get("game_image_focus", {}).get(gid))
     if thumb.has_image():
         top.addWidget(thumb)
     else:
