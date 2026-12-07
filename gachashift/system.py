@@ -618,7 +618,7 @@ def launch_and_click(open_launcher, launcher_exe, button, game_exe, wait_after=3
     known = updater.start_button(remember) if remember else None
     clicks, looked = 0, False
     last_look, clicked, different = None, None, 0
-    reopens, no_window_since = 0, None
+    reopens, no_window_since, held = 0, None, False
     while time.time() - start < timeout:
         pause(10)
         if process_running(game_exe):
@@ -666,6 +666,12 @@ def launch_and_click(open_launcher, launcher_exe, button, game_exe, wait_after=3
                 if different >= 6:
                     print(f"[{ts()}] {launcher_exe} isn't showing its start button; not clicking")
                     return False
+                if not held:
+                    # said once, so a launcher that keeps changing and is never clicked
+                    # doesn't leave minutes of silence in the log (7 Dec: 10 min)
+                    print(f"[{ts()}] {launcher_exe}'s button doesn't look like its start "
+                          "button; waiting before clicking")
+                    held = True
                 continue
             different, last_look = 0, None
         print(f"[{ts()}] clicking the start button in {launcher_exe}")

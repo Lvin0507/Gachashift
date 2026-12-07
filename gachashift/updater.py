@@ -535,6 +535,9 @@ class Updates:
             opener, key = game.open_launcher(), game.launcher_key()
             if not opener or not key:
                 continue
+            if not game.launcher_updates():
+                self.log(f"{game.id}: Steam updates it, not its launcher; launcher not checked")
+                continue
             if game.launcher_was_open():
                 # the player's: it may be on another game's page, where the button that looks
                 # like an update pauses that game's download (2 Dec, Star Rail in HoYoPlay)
@@ -590,7 +593,7 @@ class Updates:
     def start_in_run(self, game):
         """The game's launcher was left open without the game: start its update if it shows
         one. Returns the Update, or None."""
-        if game.id in self.pending:
+        if game.id in self.pending or not game.launcher_updates():
             return None
         self.log(f"{game.id}: the launcher was left open; looking for an update")
         update = LauncherUpdate(game.id, game.launcher_screen(), game.launcher_key(),
