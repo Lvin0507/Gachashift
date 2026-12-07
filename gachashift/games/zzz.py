@@ -127,6 +127,13 @@ class ZenlessZoneZero(Game):
     def launcher_exes(self):
         return (self.cfg.get("launcher_exe"),) if self.cfg.get("client") == "steam" else ()
 
+    def launcher_updates(self):
+        """On Steam, Steam updates the game; its HoYoPlay only starts it. A HoYoPlay button
+        that doesn't look like the learned start button was taken for an update four times
+        in a week (1, 4, 6, 7 Dec) with no update anywhere: once clicked it simply started
+        the game, and on 7 Dec careful mode kept from clicking it for 10 minutes."""
+        return self.cfg.get("client") != "steam"
+
     def steam_app(self):
         if self.cfg.get("client") != "steam":
             return None

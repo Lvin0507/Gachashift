@@ -167,6 +167,12 @@ class Game:
             return False
         return not self.launcher_was_open() or any(running_since_start(n) for n in names)
 
+    def launcher_updates(self):
+        """The launcher downloads the game's updates itself, so a launcher left open without
+        the game may be showing one. Not so where Steam updates the game (ZZZ on Steam: its
+        HoYoPlay only starts the game, 7 Dec)."""
+        return True
+
     def launcher_was_open(self):
         """The player had this game's launcher open before the run began."""
         return any(opened_before(n) for n in self.launcher_exes() if n)
@@ -174,7 +180,8 @@ class Game:
     def check_launcher(self):
         if self.launcher_running():
             self.launcher_left = not any(process_running(n) for n in self.game_exes() if n)
-        if self.launcher_left and self.updater and not stop_requested() and not self.game_started:
+        if (self.launcher_left and self.updater and self.launcher_updates()
+                and not stop_requested() and not self.game_started):
             # the launcher is still showing this game's page: start the update right here
             # (not after a stop: the player wants everything closed, not an update clicked).
             # A game this run started had no update waiting: its launcher simply stays open
@@ -211,9 +218,10 @@ class Game:
         return None
 
     def clicks_carefully(self):
-        """launch_and_click's careful mode: on when updates are handled, or when the launcher
-        was already open (it may be showing another game, whose button could pause a download)."""
-        return bool(self.updater) or self.launcher_was_open()
+        """launch_and_click's careful mode: on when updates are handled and the launcher is
+        where they come from, or when the launcher was already open (it may be showing
+        another game, whose button could pause a download)."""
+        return (bool(self.updater) and self.launcher_updates()) or self.launcher_was_open()
 
     def watch(self, log=None):
         """A StallWatch for this game's wait loop."""

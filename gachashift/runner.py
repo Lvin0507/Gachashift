@@ -488,6 +488,10 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
                     rep.note("note.skipped_game", game=game_name(gid, lang))
                     reports.append(rep)
                     continue
+                if updates:
+                    # an update out since the check before the run (Steam's: a launcher's
+                    # shows itself when the game is started)
+                    updates.steam_check(game_cls(game_cfg))
                 if updates and updates.blocking(game_cls(game_cfg)):
                     log(f"[{ts()}] " + t(lang, "log.after_update", game=game_name(gid, lang)))
                     placeholder = R.GameReport(gid)  # filled in once it has run
@@ -512,6 +516,9 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
                 failed = updates.failed.pop(gid, None) if updates else None
                 if failed:
                     reports[-1].notes.insert(0, ("note.update_failed", {"reason": failed}))
+                if not getattr(reports[-1], "update", None) and updates and not_started(reports[-1]):
+                    # the game didn't start: Steam may have an update it wanted first
+                    reports[-1].update = updates.steam_check(game_cls(game_cfg))
                 if getattr(reports[-1], "update", None):
                     later.append((len(reports) - 1, game_cls, game_cfg, 1))
                     live.updating(gid)
@@ -582,6 +589,11 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
             reports[index] = rep
             live.done(rep)
     return reports, False
+
+
+def not_started(rep):
+    """The game never started (its launcher or Steam didn't open it)."""
+    return any(key == "note.not_started" for key, _ in rep.notes)
 
 
 def carry_details(first, second):

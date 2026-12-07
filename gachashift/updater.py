@@ -515,25 +515,21 @@ class Updates:
         self.log = log
         self.pending = {}   # game id -> Update still downloading
         self.failed = {}    # game id -> why its update couldn't start (an i18n key)
+        self._steam_started = False
 
     # -- before the games --
     def before_run(self, games, open_wait=120, settle=20):
         """games: Game objects due in this run."""
-        from .system import kill, pause, process_running, start_steam_elevated
-        steam_started = False
+        from .system import kill, pause, process_running
         for game in games:
             game.updater = self
-            app = game.steam_app()
-            manifest = steam_manifest(*app) if app else None
-            if manifest and steam_state(_read(manifest))[0]:
-                self.log(f"{game.id}: Steam has an update waiting; letting Steam download it")
-                if not steam_started:
-                    start_steam_elevated()
-                    steam_started = True
-                self.pending[game.id] = SteamUpdate(game.id, manifest, app[0])
+            if self.steam_check(game):
                 continue
             opener, key = game.open_launcher(), game.launcher_key()
             if not opener or not key:
+                continue
+            if not game.launcher_updates():
+                self.log(f"{game.id}: Steam updates it, not its launcher; launcher not checked")
                 continue
             if game.launcher_was_open():
                 # the player's: it may be on another game's page, where the button that looks
@@ -573,6 +569,25 @@ class Updates:
             if any(process_running(n) for n in game.game_exes() if n):
                 pause(3)
 
+    def steam_check(self, game):
+        """Steam's record of the game says an update is waiting: let Steam download it (the
+        game then waits for it like any update). Checked before the run and again as the
+        game's turn comes, for an update that came out after the run began. Returns the
+        Update, or None."""
+        from .system import start_steam_elevated
+        if game.id in self.pending:
+            return None
+        app = game.steam_app()
+        manifest = steam_manifest(*app) if app else None
+        if not manifest or not steam_state(_read(manifest))[0]:
+            return None
+        self.log(f"{game.id}: Steam has an update waiting; letting Steam download it")
+        if not self._steam_started:
+            start_steam_elevated()
+            self._steam_started = True
+        update = self.pending[game.id] = SteamUpdate(game.id, manifest, app[0])
+        return update
+
     def _started(self, game, update, result):
         if result == "downloading":
             self.pending[game.id] = update
@@ -590,7 +605,7 @@ class Updates:
     def start_in_run(self, game):
         """The game's launcher was left open without the game: start its update if it shows
         one. Returns the Update, or None."""
-        if game.id in self.pending:
+        if game.id in self.pending or not game.launcher_updates():
             return None
         self.log(f"{game.id}: the launcher was left open; looking for an update")
         update = LauncherUpdate(game.id, game.launcher_screen(), game.launcher_key(),

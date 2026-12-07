@@ -416,6 +416,12 @@ class FakeUpdates:
     def before_run(self, games):
         pass
 
+    def steam_check(self, game):
+        new = self.appear.pop(game.id, None) if hasattr(self, "appear") else None
+        if new:
+            self.pending[game.id] = new
+        return new
+
     def blocking(self, game):
         own = self.pending.get(game.id)
         return own if own and own.result is None else None
@@ -435,7 +441,7 @@ class RunnerTest(unittest.TestCase):
         cfg["order"] = list(gids)
         return cfg
 
-    def make(self, gid, plays, update_first_time=False):
+    def make(self, gid, plays, update_first_time=False, not_started_first_time=False):
         class Fake(Game):
             id = gid
             calls = 0
@@ -444,7 +450,10 @@ class RunnerTest(unittest.TestCase):
                 type(self).calls += 1
                 plays.append(gid)
                 rep = self.new_report()
-                if update_first_time and type(self).calls == 1:
+                if not_started_first_time and type(self).calls == 1:
+                    rep.add("一条龙", R.FAIL)
+                    rep.note("note.not_started", hint="hint.steam")
+                elif update_first_time and type(self).calls == 1:
                     rep.add("task", R.FAIL)
                     self.update = FakeUpdate(gid)
                     self.updater.pending[gid] = self.update
@@ -477,6 +486,41 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(R.outcome(reports[0]), "ok")
         self.assertEqual(reports[0].notes[0][0], "note.updated")
         self.assertNotIn("note.retried", [k for k, _ in reports[0].notes])
+
+    def test_steam_update_out_after_the_check_before_the_run(self):
+        # 7 Dec question: an update that came out after 04:00 is found as the game's turn comes
+        plays = []
+        games = [self.make("zzz", plays), self.make("genshin", plays)]
+        updates = FakeUpdates()
+        updates.appear = {"zzz": FakeUpdate("zzz", "steam")}
+        reports, _ = self.play(games, updates)
+        self.assertEqual(plays, ["genshin", "zzz"])
+        self.assertEqual([r.game for r in reports], ["zzz", "genshin"])
+        self.assertEqual(reports[0].notes[0][0], "note.updated")
+
+    def test_game_that_did_not_start_waits_for_a_steam_update(self):
+        plays = []
+        games = [self.make("zzz", plays, not_started_first_time=True), self.make("genshin", plays)]
+        updates = FakeUpdates()
+        calls = []
+        real = updates.steam_check
+
+        def check(game):
+            calls.append(game.id)
+            if calls.count("zzz") == 2:        # not there as its turn came; there once it failed
+                updates.appear = {"zzz": FakeUpdate("zzz", "steam")}
+            return real(game)
+        updates.steam_check = check
+        reports, _ = self.play(games, updates)
+        self.assertEqual(plays, ["zzz", "genshin", "zzz"])
+        self.assertEqual(R.outcome(reports[0]), "ok")
+        self.assertEqual(reports[0].notes[0][0], "note.updated")
+
+    def test_game_that_did_not_start_without_an_update_is_left_as_it_is(self):
+        plays = []
+        reports, _ = self.play([self.make("zzz", plays, not_started_first_time=True)], FakeUpdates())
+        self.assertEqual(plays, ["zzz", "zzz"])   # the usual second try, no update waited for
+        self.assertNotIn("note.updated", [k for k, _ in reports[0].notes])
 
     def test_failed_update_is_reported(self):
         plays = []
@@ -548,6 +592,20 @@ class BeforeRunTest(unittest.TestCase):
             updates.before_run([self.game(steam=("1", ""), opened=opened)])
         self.assertEqual(updates.pending["bluearchive"].kind, "steam")
         self.assertEqual((self.steam, opened), ([1], []))
+
+    def test_steam_checked_again_at_the_games_turn(self):
+        manifest = Path(self.tmp.name, "appmanifest_1.acf")
+        manifest.write_text(ACF % (4, 0), encoding="utf-8")
+        updates = updater.Updates(log=lambda m: None)
+        game = self.game(steam=("1", ""))
+        with mock.patch.object(updater, "steam_manifest", lambda appid, path: str(manifest)):
+            self.assertIsNone(updates.steam_check(game))           # up to date
+            manifest.write_text(ACF % (6, 0), encoding="utf-8")    # an update came out
+            update = updates.steam_check(game)
+            self.assertEqual(update.kind, "steam")
+            self.assertIs(updates.pending["bluearchive"], update)
+            self.assertIsNone(updates.steam_check(game))           # already waited for
+        self.assertEqual(self.steam, [1])
 
     def test_launcher_with_an_update(self):
         updater.remember_start_button("bluearchive:bluearchive launcher.exe", BUTTON,

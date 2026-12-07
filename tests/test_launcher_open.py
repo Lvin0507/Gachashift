@@ -60,6 +60,32 @@ class AlreadyOpenTest(Processes):
         self.assertEqual(rep.notes, [("note.not_started", {"hint": "hint.launcher_busy"})])
         self.assertIn("already open", R.render_game(rep, "en"))
 
+    def test_steam_zzz_has_no_launcher_updates(self):
+        # 1, 4, 6 and 7 Dec: HoYoPlay's button, not looking like the learned start button,
+        # was taken for an update with none anywhere (Steam updates the game)
+        cfg = dict(DEFAULT_CONFIG["games"]["zzz"], client="steam", od_dir="od",
+                   launcher_exe="HYP.exe", steam_appid="4162040")
+        game = ZenlessZoneZero(cfg)
+        logs = []
+        updates = updater.Updates(log=logs.append)
+        game.updater = updates
+        self.assertFalse(game.launcher_updates())
+        self.assertFalse(game.clicks_carefully())      # the start button is simply clicked
+        self.assertIsNone(updates.start_in_run(game))
+        with mock.patch.object(updater, "steam_manifest", lambda *a: None), \
+                mock.patch.object(game, "open_launcher",
+                                  lambda: mock.Mock(side_effect=AssertionError("opened"))):
+            updates.before_run([game])
+        self.assertEqual(updates.pending, {})
+        self.assertIn("not its launcher", logs[-1])
+        game.launcher_left = True
+        with mock.patch.object(updates, "start_in_run", side_effect=AssertionError("looked")), \
+                mock.patch("gachashift.games.base.process_running", lambda n: n == "HYP.exe"):
+            game.check_launcher()
+        self.assertIsNone(game.update)
+        system.note_already_open(["HYP.exe"])
+        self.assertTrue(game.clicks_carefully())       # the player's may be on another game
+
     def test_official_zzz_has_no_launcher(self):
         system.note_already_open(["HYP.exe"])
         self.assertFalse(ZenlessZoneZero(dict(DEFAULT_CONFIG["games"]["zzz"])).launcher_was_open())
@@ -88,7 +114,9 @@ class UpdateCheckTest(Processes):
         game = ZenlessZoneZero(cfg)
         opened, logged = [], []
         system.note_already_open(["HYP.exe"])
+        # a launcher that updates its game (ZZZ on Steam has none: Steam updates it)
         with mock.patch.object(ZenlessZoneZero, "steam_app", lambda self: None), \
+                mock.patch.object(ZenlessZoneZero, "launcher_updates", lambda self: True), \
                 mock.patch.object(ZenlessZoneZero, "open_launcher", lambda self: lambda: opened.append(1)), \
                 mock.patch.object(updater, "start_button", lambda key: ((0.5, 0.5), "look")):
             updater.Updates(log=logged.append).before_run([game])
