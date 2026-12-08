@@ -85,7 +85,7 @@ Most likely that task's settings in the tool don't match what the game shows, or
 
 ### Blue Archive stuck on an event notice or 報酬獲得！
 
-BAAS stays put on a pop-up it doesn't know. Once the screen has been still for a minute, Gachashift looks for the pop-up's × and taps it; when BAAS stays on 報酬獲得！ for 10 seconds, it taps TOUCH. The report says so ("🧹 …").
+BAAS stays put on a pop-up it doesn't know. Once the screen has been still for a minute, Gachashift looks for the pop-up's × and taps it, and it also taps a × that has stayed in the same place for a minute while other things on the screen keep moving; when BAAS stays on 報酬獲得！ for 10 seconds, it taps TOUCH. The report says so ("🧹 …").
 
 If the report says "BAAS got stuck at … twice", that daily's settings in BAAS probably don't match what the game shows; open BAAS and check them. The dailies after it were still done: the stuck one was turned off for the run and turned back on afterwards. Also make sure BAAS's update at launch is on (`no_update` false in `setup.toml`).
 

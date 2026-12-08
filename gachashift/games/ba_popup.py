@@ -7,8 +7,10 @@ or reward is caught the same way:
   2026-11 the 同行実習 notice at login) or the notice it stopped on on 30 Nov. find_close()
   looks for a × anywhere in the upper right of the game, so the × may be in a different place
   on each pop-up (同行実習: outside the panel at 1117, 191; お知らせ: inside it at 909, 136).
-  It is only looked for once the screen has been still for a while: during a normal run BAAS
-  taps on, and a × on the screen is then none of Gachashift's business.
+  It is tapped once the screen has been still for a while, or once the same × has stayed in
+  its place for a minute while other things move (8 Dec: the 通知 about an event ending soon,
+  × inside the panel at 926, 120): during a normal run BAAS taps on, and a × on the screen
+  is then none of Gachashift's business.
 - The 報酬獲得！ reward screen BAAS sometimes stays on (closed by tapping TOUCH).
 
 Tapping where BAAS closes pop-ups (high up in the middle) lands on the game behind these, not

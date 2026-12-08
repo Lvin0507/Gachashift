@@ -35,6 +35,9 @@ POPUP_GAP = 20             # seconds between two taps on a pop-up (it takes a mo
 MAX_POPUP_TAPS = 8         # in one run; a pop-up still there after this isn't one a tap closes
 REWARD_WAIT = 10           # seconds a reward screen must stay before it counts as BAAS stuck
 CLOSE_AFTER = 60           # seconds of a still screen before Gachashift looks for a pop-up's ×
+CLOSE_LOOK = 30            # seconds between two looks for a × while the screen keeps moving
+CLOSE_STAYS = 60           # a × in the same place this long is a pop-up BAAS doesn't get past
+CLOSE_SAME = 0.012         # how far apart (fraction of the width) two sightings of one × may be
 POPUP_NOTES = {"close": "note.ba_popup_closed", "reward": "note.ba_reward_closed"}
 # where BAAS's own pop-up handler taps to close 報酬獲得 and rank-up pop-ups, as a fraction
 # of the 1280x720 window (core/picture.py, deal_with_pop_ups)
@@ -283,6 +286,38 @@ class BlueArchive(Game):
         print(f"[{ts()}] the game has stayed on 報酬獲得！; tapping TOUCH")
         return click_in_window(hwnd, *found[1])
 
+    cross_looked = 0.0   # when a × was last looked for while the screen was moving
+    cross_seen = None    # (first seen, x, y) of the × that has stayed in one place since
+
+    def close_staying(self):
+        """Tap a pop-up's × that has stayed in the same place for CLOSE_STAYS, whatever else
+        on the screen moves. True if it tapped.
+
+        8 Dec 2026: the 通知 about an event ending soon stopped BAAS for the whole hour and
+        the screen never counted as still, so the × was never looked for: the game moves
+        behind the pop-up, BAAS's own window keeps writing and a shop page was turning its
+        pictures. BAAS closes what it knows within seconds, so a × it leaves for a minute
+        is one it doesn't get past."""
+        now = time.time()
+        if now - self.cross_looked < CLOSE_LOOK:
+            return False
+        self.cross_looked = now
+        hwnd, picture = self.look_at_game(ba_popup.CLOSE_GRAB_WIDTH)
+        at = ba_popup.find_close(picture) if hwnd else None
+        seen = self.cross_seen
+        if at is None:
+            self.cross_seen = None
+            return False
+        if seen is None or abs(at[0] - seen[1]) > CLOSE_SAME or abs(at[1] - seen[2]) > CLOSE_SAME:
+            self.cross_seen = (now, at[0], at[1])
+            return False
+        if now - seen[0] < CLOSE_STAYS:
+            return False
+        self.cross_seen = None
+        print(f"[{ts()}] a pop-up's × has stayed at {at[0]:.3f}, {at[1]:.3f} for "
+              f"{int(now - seen[0])} s; tapping it")
+        return click_in_window(hwnd, *at)
+
     def tap_close(self):
         """Tap the × of a pop-up the game is showing (see ba_popup.find_close). True if it
         found one and tapped it."""
@@ -343,6 +378,10 @@ class BlueArchive(Game):
                 can_tap = len(popups) < MAX_POPUP_TAPS and (not popups or now - popups[-1][0] >= POPUP_GAP)
                 if can_tap and self.close_reward():
                     popups.append((now, "reward"))
+                    continue
+                if runner_up and can_tap and self.close_staying():
+                    # a × BAAS has left alone for a minute, even with the screen moving
+                    popups.append((now, "close"))
                     continue
                 if runner_up:
                     stuck = still.stuck()

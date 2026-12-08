@@ -79,6 +79,11 @@ class CloseTest(unittest.TestCase):
         self.near(self.found(picture(at=(0.71, 0.19), stroke=(70, 70, 75), panel=(236, 238, 240))),
                   (0.71, 0.19))
 
+    def test_8_dec_notice(self):
+        # 通知 "an event is ending soon": dark × inside the light panel at 926, 120
+        at = (926 / 1280, 120 / 720)
+        self.near(self.found(picture(at=at, stroke=(60, 70, 90), panel=(240, 241, 243))), at)
+
     def test_no_cross(self):
         self.assertIsNone(self.found(picture(cross=False)))
         self.assertIsNone(self.found(picture(cross=False, panel=(236, 238, 240))))
