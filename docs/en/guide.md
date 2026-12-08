@@ -66,7 +66,7 @@ Other pages:
 - **History**: past runs, with the report at the end. **Pack a problem report** puts the recent logs, screenshots, the end of each tool's log and your settings into one zip on the Desktop, with the Telegram token, Discord webhook, game UIDs and your Windows user name removed, ready to send to whoever helps you
 - **Settings**, by category down the left:
   - **General**: languages and the update check
-  - **While running**: mute / darken the screen / shut down, screenshots, the progress window; and for the phone (with Telegram or Discord on): whether the report lists every task or keeps each game's daily progress, pre-download and maintenance news (Genshin, Star Rail, ZZZ), and the run's progress message
+  - **While running**: mute / darken the screen / shut down (or, not shutting down, just turn the screen off at the end), screenshots, the progress window; and for the phone (with Telegram or Discord on): whether the report lists every task or keeps each game's daily progress, pre-download and maintenance news (Genshin, Star Rail, ZZZ), and the run's progress message
   - **Someone at the PC**: what to do when someone is using the PC at the scheduled time
   - **Telegram** and **Discord**: each with a test message and remote control
   - **Appearance**: a background image, panel opacity, accent colour, and an image for each game. Images are files on your PC; they stay there and are never uploaded or bundled

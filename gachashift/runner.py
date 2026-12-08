@@ -14,7 +14,7 @@ from .config import app_dir, load_config
 from .games import ordered
 from .i18n import game_name, t
 from .report import short_name as plain
-from .system import (KeepAwake, QuietMode, StopRequested, clear_stop, shutdown, ts,
+from .system import (KeepAwake, QuietMode, StopRequested, clear_stop, display_off, shutdown, ts,
                      wait_for_reset, wait_for_unlock)
 
 SCREENSHOT_DAYS = 14  # failure screenshots are kept this long under logs/screens
@@ -799,4 +799,8 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
     prune_screenshots()
     if not stopped and (shutdown_after or (allow_shutdown and opts.get("shutdown", True))):
         shutdown()
+    elif not stopped and allow_shutdown and opts.get("screen_off_after", False):
+        # the PC stays on (for tomorrow's run, say, while away), but nobody needs the screen lit:
+        # turn it off once the report is out; it comes back at the next touch of the mouse
+        display_off()
     return reports

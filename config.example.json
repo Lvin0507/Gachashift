@@ -20,6 +20,7 @@
     "dim_level": 30,
     "dim_manual": false,
     "shutdown": true,
+    "screen_off_after": false,
     "check_updates": true,
     "screenshots": true,
     "report_every_task": false,

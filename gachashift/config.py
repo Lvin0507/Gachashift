@@ -27,6 +27,7 @@ DEFAULT_CONFIG = {
         "dim_level": 30,         # screen brightness (%) while darkened
         "dim_manual": False,     # also darken a full run started from the Run page
         "shutdown": True,        # shut the PC down when everything is done
+        "screen_off_after": False,  # with shutdown off: turn the screens off when the scheduled run is done
         "check_updates": True,   # ask GitHub for a newer release when the app opens
         "screenshots": True,     # send a screenshot of a game that didn't go well
         "report_every_task": False,  # the phone report lists every task, not "the other 14 done"

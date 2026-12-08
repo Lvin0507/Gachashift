@@ -230,6 +230,21 @@ def sections(app):
             dim = dim_controls(app, options)
             inner.addWidget(dim)
             follow_switch(row.toggle, [dim])   # the brightness only matters while dimming
+        if key == "shutdown":
+            # the other choice for when the PC stays on: off, but with the screen dark
+            off_row = switch_row(app.tr("general.screen_off"), bool(options.get("screen_off_after", False)),
+                                 lambda on: app.set_option("screen_off_after", on), indent=SUB_INDENT)
+            inner.addLayout(off_row)
+            off_hint = label(app.tr("general.screen_off_hint"), "hint", wrap=True)
+            off_hint.setContentsMargins(SUB_INDENT, 0, 0, 0)
+            inner.addWidget(off_hint)
+            shut = row.toggle
+
+            def follow_shutdown(*_, shut=shut, widgets=(off_row.toggle, off_row.text, off_hint)):
+                for widget in widgets:   # only counts while shutting down is off
+                    widget.setEnabled(not shut.isChecked())
+            shut.toggled.connect(follow_shutdown)
+            follow_shutdown()
         if key == "screenshots":
             inner.addWidget(label(app.tr("general.screenshots_hint"), "hint", wrap=True))
         if key == "overlay":
