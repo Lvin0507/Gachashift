@@ -33,7 +33,7 @@ class Runs:
         notice: (from, to) seconds after the start during which the game shows a notice
         BAAS doesn't know; while it shows, nothing else moves. Tapping its × closes it,
         unless notice_stays. popup: "close" (a pop-up with a ×, found once the screen has been
-        still), "staying" (the same, but with notice_moves: things keep moving on the screen
+        still), "download" (the download asked about before the login), "staying" (the same, but with notice_moves: things keep moving on the screen
         around it) or "reward" (the 報酬獲得！ screen, checked on every look). can_skip: whether
         turning a daily off in event.json works (self.skipped: the dailies turned off, with
         the time; self.restored: how often they were turned back on)."""
@@ -88,6 +88,12 @@ class Runs:
                 return True
             return tap
 
+        def close_known(game):
+            if popup not in ("reward", "download") or not notice_up():
+                return None
+            self.closed.append(elapsed())
+            return popup
+
         def read_events(paths):
             return {"event.json": events(elapsed())} if events else {}
 
@@ -100,7 +106,7 @@ class Runs:
                                  read_events=read_events, skip_daily=skip_daily,
                                  restore_skipped=restore_skipped), \
                 mock.patch.object(bluearchive.BlueArchive, "tap_popup", tap), \
-                mock.patch.object(bluearchive.BlueArchive, "close_reward", close("reward")), \
+                mock.patch.object(bluearchive.BlueArchive, "close_known", close_known), \
                 mock.patch.object(bluearchive.BlueArchive, "tap_close", close("close")), \
                 mock.patch.object(bluearchive.BlueArchive, "close_staying", close("staying")), \
                 mock.patch.object(bluearchive.subprocess, "Popen",
@@ -117,7 +123,7 @@ MIN = 60
 
 
 class PopupTapTest(unittest.TestCase):
-    """What close_reward and tap_close tap, given what the game shows."""
+    """What close_known and tap_close tap, given what the game shows."""
 
     def game(self):
         return bluearchive.BlueArchive({"baas_dir": "C:/BAAS", "launcher_path": "C:/BA/launcher.exe"})
@@ -135,19 +141,30 @@ class PopupTapTest(unittest.TestCase):
                 clock[0] = at
                 found = ("reward", (0.5, 0.88)) if shown else None
                 with mock.patch.object(bluearchive.ba_popup, "find", lambda picture: found):
-                    results.append(game.close_reward())
+                    results.append(game.close_known())
         return results, taps
 
     def test_reward_is_left_to_baas_at_first(self):
         results, taps = self.rewards([True, True, True], [0, 2, 15])
-        self.assertEqual(results, [False, False, True])   # still there after REWARD_WAIT
+        self.assertEqual(results, [None, None, "reward"])   # still there after REWARD_WAIT
         self.assertEqual(taps, [(0.5, 0.88)])
 
     def test_reward_that_went_away_starts_over(self):
         # BAAS tapped the first one away; the next reward screen is a new one
         results, taps = self.rewards([True, False, True, True], [0, 2, 15, 17])
-        self.assertEqual(results, [False, False, False, False])
+        self.assertEqual(results, [None, None, None, None])
         self.assertEqual(taps, [])
+
+    def test_download_gets_its_ok(self):
+        # 10 Dec: 必要なコンポーネントをダウンロードします。 with キャンセル and OK
+        clock, taps, results, game = [0.0], [], [], self.game()
+        found = ("download", bluearchive.ba_popup.OK_AT)
+        with self.patched(taps), mock.patch.object(bluearchive.time, "time", lambda: clock[0]), \
+                mock.patch.object(bluearchive.ba_popup, "find", lambda picture: found):
+            for clock[0] in (0, 2, 15):
+                results.append(game.close_known())
+        self.assertEqual(results, [None, None, "download"])
+        self.assertEqual(taps, [bluearchive.ba_popup.OK_AT])
 
     def test_cross_is_tapped_where_it_is(self):
         taps, seen = [], []
@@ -202,7 +219,7 @@ class PopupTapTest(unittest.TestCase):
         def broken(hwnd, max_width):
             raise OSError("no screen")
         with mock.patch.multiple(bluearchive, main_window_of=lambda exe: 1, grab_client=broken):
-            self.assertFalse(self.game().close_reward())
+            self.assertIsNone(self.game().close_known())
             self.assertFalse(self.game().tap_close())
             with mock.patch.object(bluearchive.time, "time", lambda: 100.0):
                 self.assertFalse(self.game().close_staying())
@@ -274,6 +291,15 @@ class BlueArchiveTest(Runs, unittest.TestCase):
         self.assertEqual(self.taps, [])
         self.assertIn(("note.ba_reward_closed", {"count": 1}), rep.notes)
         self.assertNotIn("note.ba_popup_closed", [k for k, _ in rep.notes])
+
+    def test_download_before_the_login_gets_ok_not_the_cross(self):
+        # 10 Dec: the × (キャンセル) was tapped eight times and the game asked again each time
+        rep = self.play([BAAS] + [RUNNING] * 120 + [[]], notice=(30, 10 ** 6), popup="download")
+        self.assertEqual(len(self.closed), 1)
+        self.assertEqual(self.taps, [])
+        self.assertIn(("note.ba_download_ok", {"count": 1}), rep.notes)
+        self.assertNotIn("note.ba_popup_closed", [k for k, _ in rep.notes])
+        self.assertEqual(R.outcome(rep), "ok")
 
     def test_cross_that_wont_close_leaves_the_usual_handling(self):
         # something that only looks like a ×: one tap each time the screen stops, then the

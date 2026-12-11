@@ -12,6 +12,9 @@ or reward is caught the same way:
   × inside the panel at 926, 120): during a normal run BAAS taps on, and a × on the screen
   is then none of Gachashift's business.
 - The 報酬獲得！ reward screen BAAS sometimes stays on (closed by tapping TOUCH).
+- The download the game asks about before the login (お知らせ, one line of text, a box with the
+  size, キャンセル and OK): the one pop-up whose OK is tapped. Its × is キャンセル, and the game
+  asks again at once (10 Dec 2026: tapped eight times, and nothing got done).
 
 Tapping where BAAS closes pop-ups (high up in the middle) lands on the game behind these, not
 on the pop-up; OK on a notice would go to the event instead of closing it."""
@@ -179,8 +182,80 @@ def reward_shown(picture):
             and TOUCH_LETTERS[0] <= _strokes(picture, TOUCH, _white) <= TOUCH_LETTERS[1])
 
 
+# --- the download before the login -----------------------------------------------------------
+#
+# Its layout (2026-12-10, 必要なコンポーネントをダウンロードします。 274.54 MB): a light panel
+# with one line of text, under it a bordered box (容量 over the size, the size on a slightly
+# greyer row), and at the bottom キャンセル (pale blue) left of OK (bright blue). It is told by
+# all of these together, never by OK alone: OK on a notice goes to its event, and a pop-up
+# that asks about buying something has the same two buttons.
+
+OK_AT = (768 / 1280, 526 / 720)
+OK_BUTTON = (0.52, 0.705, 0.68, 0.76)       # inside OK
+CANCEL_BUTTON = (0.32, 0.705, 0.48, 0.76)   # inside キャンセル
+TEXT_LINE = (0.30, 0.325, 0.70, 0.385)      # the one line of text
+ABOVE_TEXT = (0.30, 0.285, 0.70, 0.32)      # plain panel above and below it
+BELOW_TEXT = (0.30, 0.39, 0.70, 0.45)
+SIZE_ROW = (0.405, 0.525, 0.595, 0.565)     # the greyer row with the size
+LEFT_OF_SIZE = (0.345, 0.525, 0.385, 0.565)  # plain panel on both sides of the box
+RIGHT_OF_SIZE = (0.615, 0.525, 0.655, 0.565)
+MIN_BUTTON = 0.55           # share of a button's box in its colour (the rest is its letters)
+MAX_INK_AROUND = 0.01       # dark pixels where the panel should be plain
+TEXT_INK = (0.02, 0.35)     # share of dark pixels in the line of text, and in the size
+MIN_PANEL = 0.95            # share of the panel's boxes that is its light, colourless grey
+SIZE_DARKER = (3, 30)       # how much darker the size's row is than the panel beside it
+
+
+def _bright_blue(c):        # OK
+    return c[0] < 170 and c[1] > 170 and c[2] > 215
+
+
+def _pale_blue(c):          # キャンセル
+    return c[0] > 175 and c[2] > 210 and 10 <= c[2] - c[0] <= 70
+
+
+def _ink(c):
+    return max(c) < 140
+
+
+def _panel(c):
+    return min(c) > 212 and max(c) - min(c) < 12
+
+
+def _light_mean(picture, box):
+    """Mean brightness of the box's light pixels (its background, without the letters)."""
+    pixels, width, _ = picture
+    xs, ys = _box(picture, box)
+    light = [sum(c) / 3 for c in (pixels[y * width + x] for y in ys for x in xs) if min(c) > 200]
+    return sum(light) / len(light) if light else 0.0
+
+
+def download_shown(picture):
+    """True when the game asks whether to download what it needs (キャンセル / OK)."""
+    if not picture or not picture[0]:
+        return False
+    if _share(picture, OK_BUTTON, _bright_blue) < MIN_BUTTON:
+        return False
+    if _share(picture, CANCEL_BUTTON, _pale_blue) < MIN_BUTTON:
+        return False
+    if any(_share(picture, box, _panel) < MIN_PANEL
+           for box in (ABOVE_TEXT, BELOW_TEXT, LEFT_OF_SIZE, RIGHT_OF_SIZE)):
+        return False
+    if any(_share(picture, box, _ink) > MAX_INK_AROUND for box in (ABOVE_TEXT, BELOW_TEXT)):
+        return False
+    low, high = TEXT_INK
+    if not (low <= _share(picture, TEXT_LINE, _ink) <= high
+            and low <= _share(picture, SIZE_ROW, _ink) <= high):
+        return False
+    beside = (_light_mean(picture, LEFT_OF_SIZE) + _light_mean(picture, RIGHT_OF_SIZE)) / 2
+    return SIZE_DARKER[0] <= beside - _light_mean(picture, SIZE_ROW) <= SIZE_DARKER[1]
+
+
 def find(picture):
-    """("reward", where to tap) when the reward screen shows, else None."""
+    """("reward", where to tap) when the reward screen shows, ("download", where OK is) when
+    the game asks about a download, else None."""
     if reward_shown(picture):
         return "reward", TOUCH_AT
+    if download_shown(picture):
+        return "download", OK_AT
     return None

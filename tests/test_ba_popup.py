@@ -48,6 +48,69 @@ def reward(header=True, touch=True, panel_under_touch=False):
     return pixels, W, H
 
 
+PANEL, INK = (241, 241, 239), (45, 70, 85)
+
+
+def download(ok=True, cancel=True, size_box=True, lines=1, text=True):
+    """The download asked about before the login (10 Dec 2026): a light panel on the title
+    picture, a line of text, a box with 容量 over the size on a greyer row, キャンセル and OK."""
+    pixels = [(150, 143, 139)] * (W * H)
+
+    def fill(x0, y0, x1, y1, colour):
+        for y in range(round(y0 * H / 720), round(y1 * H / 720)):
+            for x in range(round(x0 * W / 1280), round(x1 * W / 1280)):
+                pixels[y * W + x] = colour
+
+    def letters(x0, y0, x1, y1, count):
+        step = (x1 - x0) / count
+        for i in range(count):
+            fill(x0 + i * step, y0, x0 + i * step + step * 0.45, y1, INK)
+
+    fill(338, 108, 942, 610, PANEL)
+    for i in range(lines if text else 0):
+        letters(424, 243 + i * 40, 850, 267 + i * 40, 20)
+    if size_box:
+        fill(504, 332, 776, 412, (214, 215, 217))
+        fill(506, 334, 774, 370, PANEL)
+        fill(506, 370, 774, 410, (230, 234, 235))
+        letters(620, 342, 660, 362, 2)
+        letters(584, 380, 696, 402, 8)
+    if cancel:
+        fill(396, 494, 630, 562, (214, 234, 243))
+        letters(442, 514, 584, 540, 5)
+    if ok:
+        fill(652, 494, 886, 562, (120, 223, 255))
+        letters(746, 514, 792, 540, 2)
+    return pixels, W, H
+
+
+class DownloadTest(unittest.TestCase):
+    def test_download_is_seen(self):
+        self.assertEqual(ba_popup.find(download()), ("download", ba_popup.OK_AT))
+
+    def test_ok_is_inside_the_ok_button(self):
+        x, y = ba_popup.OK_AT
+        self.assertEqual(download()[0][int(y * H) * W + int(x * W) + 12], (120, 223, 255))
+
+    def test_a_notice_with_only_ok_is_not_it(self):
+        # 8 Dec: OK on the 通知 about an event would go to the event
+        self.assertIsNone(ba_popup.find(download(cancel=False, size_box=False, lines=3)))
+
+    def test_two_buttons_without_the_size_are_not_it(self):
+        # the same buttons ask about buying something
+        self.assertIsNone(ba_popup.find(download(size_box=False)))
+        self.assertIsNone(ba_popup.find(download(size_box=False, lines=2)))
+
+    def test_needs_every_part(self):
+        self.assertIsNone(ba_popup.find(download(ok=False)))
+        self.assertIsNone(ba_popup.find(download(cancel=False)))
+        self.assertIsNone(ba_popup.find(download(text=False)))
+        self.assertIsNone(ba_popup.find(download(lines=2)))
+
+    def test_no_picture(self):
+        self.assertFalse(ba_popup.download_shown(None))
+
+
 class RewardTest(unittest.TestCase):
     def test_reward_screen_is_seen(self):
         self.assertEqual(ba_popup.find(reward()), ("reward", ba_popup.TOUCH_AT))
