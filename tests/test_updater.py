@@ -106,6 +106,16 @@ class SteamTest(unittest.TestCase):
             self.assertIsNone(updater.steam_manifest(None, "D:/Other/game.exe", libraries=[common]))
             self.assertIsNone(updater.steam_manifest("1", libraries=[common]))
 
+    def test_wait_ends_when_the_run_must(self):
+        # 16 Dec 2026: Wuthering Waves was still updating when Windows ended the run
+        clock = [0.0]
+        update = updater.SteamUpdate("wuthering", "x.acf", "3513350", clock=lambda: clock[0],
+                                     sleep=lambda s: clock.__setitem__(0, clock[0] + s),
+                                     read=lambda path: ACF % (1030, int(clock[0])), open_url=lambda url: None)
+        self.assertEqual(update.wait(until=3 * 3600), updater.RUN_ENDING)
+        self.assertGreaterEqual(clock[0], 3 * 3600)
+        self.assertLess(clock[0], 3 * 3600 + 2 * updater.STEP)
+
     def wait(self, states):
         clock = [0.0]
         launched = []

@@ -14,6 +14,7 @@ from .config import app_dir, load_config
 from .games import ordered
 from .i18n import game_name, t
 from .report import short_name as plain
+from .winutil import RUN_LIMIT_HOURS
 from .system import (KeepAwake, QuietMode, StopRequested, clear_stop, display_off, shutdown, ts,
                      wait_for_reset, wait_for_unlock)
 
@@ -22,6 +23,31 @@ SCREENSHOT_DAYS = 14  # failure screenshots are kept this long under logs/screen
 # A game whose first attempt took longer than this isn't retried: it most likely hung until
 # its timeout, and a second hang would hold up the morning for as long again
 RETRY_MAX_MINUTES = 40
+
+# The scheduled task is ended by Windows after RUN_LIMIT_HOURS, and a run ended that way
+# sends no report and saves nothing (14 Dec 2026: the second attempt at Blue Archive began
+# at 08:59 of a run started at 04:00, and at 10:00 the run was gone). So the report is kept
+# clear of it: nothing is begun that wouldn't be done this long before the limit.
+LIMIT_MARGIN_MINUTES = 10
+REDO_MINUTES = 15        # what a redo of a game's unfinished tasks is taken to need
+SHORTEST_RETRY_MINUTES = 10
+AFTER_UPDATE_MINUTES = 20   # kept for playing a game once its client update is done
+
+
+def run_deadline(now=None):
+    """When the scheduled run must be over (seconds since the epoch): the limit of its task,
+    counted from when this program was started, less the margin."""
+    from .winutil import RUN_LIMIT_HOURS
+    try:
+        began = psutil.Process().create_time()
+    except psutil.Error:
+        began = now if now is not None else time.time()
+    return began + RUN_LIMIT_HOURS * 3600 - LIMIT_MARGIN_MINUTES * 60
+
+
+def fits(deadline, seconds, now=None):
+    """True when something that takes this long would be done by the deadline (None: no limit)."""
+    return deadline is None or (now if now is not None else time.time()) + seconds <= deadline
 
 
 def running_file():
@@ -456,13 +482,15 @@ def run_games(cfg, only, lang, opts, log, *args, **kwargs):
         forget_already_open()
 
 
-def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, updates=None, live=None):
+def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, updates=None, live=None,
+               deadline=None):
     """Run every game that is enabled and due today (or just `only`) and return their reports.
     In a full run, a game where nothing got done is tried once more after all the others.
     With updates handled ("Update games first"), a game whose client is updating is played
     after the others, once its update is done.
     status: called with a short line about what is running now (the tray icon).
-    live: the progress message on the phone (live.LiveMessage), told as each game starts and ends."""
+    live: the progress message on the phone (live.LiveMessage), told as each game starts and ends.
+    deadline: when the run must be over (run_deadline, the scheduled run), or None."""
     from .remote import skipped_games
     status = status or (lambda text: None)
     live = live or NoLive()
@@ -480,6 +508,15 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
             for number, game_cls in enumerate(todo, 1):
                 gid = game_cls.id
                 game_cfg = cfg["games"].get(gid, {})
+                if not fits(deadline, 0):
+                    # Windows is about to end the run: say so while a report can still go out
+                    left = ", ".join(game_name(g.id, lang) for g in todo[number - 1:])
+                    log(f"[{ts()}] " + t(lang, "log.out_of_time", games=left))
+                    rep = R.GameReport("system")
+                    rep.note("note.out_of_time", games=left, hours=RUN_LIMIT_HOURS)
+                    reports.append(rep)
+                    retry, later = [], []
+                    break
                 if not only and gid in skipped_games():
                     # /skip <game> from the phone (its servers down for maintenance, say);
                     # read again before each game, so it works for a run already going
@@ -530,7 +567,8 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
 
             while later:
                 index, game_cls, game_cfg, attempts = later.pop(0)
-                rep = after_update(game_cls, game_cfg, lang, updates, shots, status, log)
+                rep = after_update(game_cls, game_cfg, lang, updates, shots, status, log,
+                                   deadline=deadline)
                 if getattr(rep, "update", None) and attempts < 2:
                     # the launcher had another update once Steam's was done: wait for that too
                     later.append((index, game_cls, game_cfg, attempts + 1))
@@ -552,6 +590,11 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
             # the report says which
             why = second_try(game_cls, game_cfg, reports[index]) or "note.retried"
             redo = why == "note.redid"
+            needed = REDO_MINUTES * 60 if redo else max(reports[index].seconds, SHORTEST_RETRY_MINUTES * 60)
+            if not fits(deadline, needed):
+                log(f"[{ts()}] " + t(lang, "log.no_time_to_retry", game=game_name(game_cls.id, lang)))
+                reports[index].note("note.no_time_to_retry", hours=RUN_LIMIT_HOURS)
+                continue
             first_updates = [(k, p) for k, p in reports[index].notes if k in toolupdate.UPDATE_NOTES]
             log(f"[{ts()}] " + t(lang, RETRY_LOGS[why], game=game_name(game_cls.id, lang)))
             status(t(lang, "tray.retrying", game=plain(game_cls.id, lang)))
@@ -615,8 +658,14 @@ def played(reports):
     return [r for r in reports if not getattr(r, "waiting", False)]
 
 
-def after_update(game_cls, game_cfg, lang, updates, shots, status, log):
-    """Wait for the game's update (or the one in its launcher), then run the game."""
+def after_update(game_cls, game_cfg, lang, updates, shots, status, log, deadline=None):
+    """Wait for the game's update (or the one in its launcher), then run the game. With a
+    deadline (run_deadline), the wait ends in time for the game to be played before it; an
+    update still going then is left to go on, and the game isn't played today (16 Dec 2026:
+    the wait for Wuthering Waves' update lasted until Windows ended the run, and no report
+    came)."""
+    from .updater import RUN_ENDING
+    until = None if deadline is None else deadline - AFTER_UPDATE_MINUTES * 60
     game = game_cls(game_cfg)
     own = updates.take(game.id)
     other = updates.blocking(game)
@@ -624,7 +673,12 @@ def after_update(game_cls, game_cfg, lang, updates, shots, status, log):
     for update in (u for u in (own, other) if u):
         status(t(lang, "tray.waiting_update", game=plain(game.id, lang)))
         log(f"[{ts()}] " + t(lang, "log.waiting_update", game=game_name(game.id, lang)))
-        result = update.wait()
+        result = update.wait() if until is None else update.wait(until=until)
+        if result == RUN_ENDING:
+            log(f"[{ts()}] " + t(lang, "log.update_run_ending", game=game_name(game.id, lang)))
+            rep = game.new_report()
+            rep.note("note.update_run_ending", hours=RUN_LIMIT_HOURS)
+            return rep
         if update is own:
             source = "hint.update_steam" if update.kind == "steam" else "hint.update_launcher"
             note = (("note.updated", {"source": source, "minutes": update.minutes()})
@@ -755,7 +809,8 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             with KeepAwake():
                 reports, stopped = run_games(cfg, only, lang, opts, log, shots=shots,
                                              dim=dim or (ask_first and opts.get("dim_screen", False)),
-                                             status=status, live=live)
+                                             status=status, live=live,
+                                             deadline=run_deadline() if ask_first else None)
         finished = True
     except StopRequested:  # stopped while waiting for the lock screen to clear
         stopped = finished = True

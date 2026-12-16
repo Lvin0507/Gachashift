@@ -197,6 +197,7 @@ MAX_NUDGES = 3
 DONE_UNLEARNED = 300      # with no learned start button: the button frozen this long is done
 STUCK_AFTER = 20 * 60     # no progress at all for this long: give up
 MAX_HOURS = 8             # never wait longer than this for one update
+RUN_ENDING = "hint.update_run_ending"  # still updating when the run had to end
 DIALOG_AREA = (0.15, 0.2, 0.85, 0.92)
 
 
@@ -231,13 +232,16 @@ class SteamUpdate(Update):
         self.launched = False  # Steam was asked to start the game to get the update going
         self.started = clock()
 
-    def wait(self, deadline_hours=MAX_HOURS):
+    def wait(self, deadline_hours=MAX_HOURS, until=None):
+        """until: the time the run can wait to (see runner.run_deadline), or None."""
         last, last_move = None, self.clock()
         while True:
             needs, progress = steam_state(self.read(self.manifest))
             if not needs:
                 return self.finish("done")
             now = self.clock()
+            if until is not None and now >= until:
+                return self.finish(RUN_ENDING)
             if progress != last:
                 last, last_move = progress, now
             if now - last_move >= STUCK_AFTER / 2 and not self.launched and self.appid:
@@ -383,14 +387,17 @@ class LauncherUpdate(Update):
         self.screen.minimize(hwnd)
         return "downloading"
 
-    def wait(self, deadline_hours=MAX_HOURS):
-        """Wait until the button is the start button again. Returns "done" or why not."""
+    def wait(self, deadline_hours=MAX_HOURS, until=None):
+        """Wait until the button is the start button again. Returns "done" or why not.
+        until: the time the run can wait to (see runner.run_deadline), or None."""
         if self.result:
             return self.result
         last_look = last_area = gone_since = None
         button_since = all_since = unchanged_since = self.clock()
         while True:
             now = self.clock()
+            if until is not None and now >= until:
+                return self.finish(RUN_ENDING)
             if now - self.started >= deadline_hours * 3600:
                 return self.finish("hint.update_too_long")
             if self.screen.game_running():
