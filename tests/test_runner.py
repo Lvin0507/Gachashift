@@ -123,6 +123,113 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class TimeLimitTest(unittest.TestCase):
+    """14 Dec 2026: Windows ended the scheduled run at its 6 hours, an hour into the second
+    attempt at Blue Archive; no report came and nothing was saved."""
+
+    def play(self, deadline, first_seconds=3600, games=("bluearchive",)):
+        attempts = []
+
+        def fake(gid):
+            class Fake(Game):
+                id = gid
+
+                def run(self):
+                    attempts.append(gid)
+                    rep = self.new_report()
+                    rep.add("baas", R.FAIL)
+                    rep.seconds = first_seconds
+                    return rep
+            return Fake
+
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        for gid in cfg["games"]:
+            cfg["games"][gid] = {"enabled": gid in games, "days": list(range(7))}
+
+        def run_game(game_cls, game_cfg, lang, **kw):
+            rep = game_cls(game_cfg).run()
+            return rep
+        lines = []
+        with mock.patch.object(runner, "ordered", lambda cfg: [fake(g) for g in games]), \
+                mock.patch.object(runner, "run_game", run_game), \
+                mock.patch.object(runner, "second_try", lambda cls, cfg, rep: "note.retried"), \
+                mock.patch.object(runner.time, "time", lambda: 1000.0):
+            reports, _ = runner.run_games(cfg, None, "en", {"mute": False}, lines.append,
+                                          deadline=deadline)
+        return attempts, reports, lines
+
+    def test_second_attempt_that_fits_is_made(self):
+        attempts, reports, _ = self.play(deadline=1000 + 3600)
+        self.assertEqual(attempts, ["bluearchive"] * 2)
+        self.assertIn("note.retried", [k for k, _ in reports[0].notes])
+
+    def test_no_limit_outside_the_scheduled_run(self):
+        attempts, _, _ = self.play(deadline=None)
+        self.assertEqual(len(attempts), 2)
+
+    def test_second_attempt_that_wouldnt_be_done_is_left(self):
+        # 08:59, the first attempt took an hour, the run must be over by 09:50
+        attempts, reports, lines = self.play(deadline=1000 + 51 * 60)
+        self.assertEqual(attempts, ["bluearchive"])
+        self.assertEqual(reports[0].notes[-1][0], "note.no_time_to_retry")
+        self.assertIn("no second attempt", lines[-1])
+        self.assertIn("6 hours", R.render_all(reports, "en"))
+
+    def test_games_not_reached_are_named(self):
+        attempts, reports, _ = self.play(deadline=999, games=("arknights", "bluearchive"))
+        self.assertEqual(attempts, [])
+        key, params = reports[-1].notes[0]
+        self.assertEqual(key, "note.out_of_time")
+        self.assertIn("Blue Archive", params["games"])
+        self.assertIn("Arknights", R.render_all(reports, "zh") + R.render_all(reports, "en"))
+
+    def test_update_still_going_when_the_run_must_end(self):
+        # 16 Dec 2026: the wait for Wuthering Waves' client update lasted until Windows ended
+        # the run; no report came
+        from gachashift.updater import RUN_ENDING
+        played, waits, closed = [], [], []
+
+        class Fake(Game):
+            id = "wuthering"
+
+            def run(self):
+                played.append(1)
+                return self.new_report()
+
+        class Update:
+            kind = "launcher"
+
+            def wait(self, until=None):
+                waits.append(until)
+                return RUN_ENDING
+
+        updates = mock.Mock()
+        updates.take.return_value = Update()
+        updates.blocking.return_value = None
+        updates.failed = {}
+        lines = []
+        with mock.patch("gachashift.system.kill_and_wait", closed.append):
+            rep = runner.after_update(Fake, {}, "en", updates, None, lambda text: None, lines.append,
+                                      deadline=10000.0)
+        self.assertEqual(waits, [10000.0 - runner.AFTER_UPDATE_MINUTES * 60])
+        self.assertEqual(played, [])       # no time left to play it
+        self.assertEqual(closed, [])       # and the launcher is left to finish the update
+        self.assertEqual([k for k, _ in rep.notes], ["note.update_run_ending"])
+        self.assertIn("still updating", lines[-1])
+        self.assertIn("6", R.render_all([rep], "zh"))
+
+    def test_deadline_is_the_tasks_limit_less_a_margin(self):
+        from gachashift import winutil
+        with mock.patch.object(runner.psutil, "Process") as process:
+            process.return_value.create_time.return_value = 0.0
+            self.assertEqual(runner.run_deadline(), 6 * 3600 - runner.LIMIT_MARGIN_MINUTES * 60)
+        try:
+            xml = winutil.task_xml(4, 0)
+        except Exception:   # not on Windows: no user to name in the task
+            return
+        self.assertIn(f"<ExecutionTimeLimit>PT{winutil.RUN_LIMIT_HOURS}H</ExecutionTimeLimit>", xml)
+
+
 class OrderTest(unittest.TestCase):
     def ids(self, cfg):
         from gachashift.games import ordered

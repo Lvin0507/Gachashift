@@ -210,6 +210,11 @@ def launcher_of(gid, game_cfg):
 TASK_NAME = "Gachashift"
 
 
+# Windows ends the scheduled run after this long, without a word: no report, the game left
+# open (14 Dec 2026). The run keeps to it itself (runner.run_deadline).
+RUN_LIMIT_HOURS = 6
+
+
 def task_xml(hour, minute):
     """A Task Scheduler task: daily at hh:mm, highest privileges, wakes the PC, needs a
     logged-on user (the games need a real desktop), and never starts late after a missed time,
@@ -240,7 +245,7 @@ def task_xml(hour, minute):
     <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
     <StartWhenAvailable>false</StartWhenAvailable>
     <WakeToRun>true</WakeToRun>
-    <ExecutionTimeLimit>PT6H</ExecutionTimeLimit>
+    <ExecutionTimeLimit>PT{RUN_LIMIT_HOURS}H</ExecutionTimeLimit>
     <Enabled>true</Enabled>
   </Settings>
   <Actions Context="Author">
