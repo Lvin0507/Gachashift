@@ -20,7 +20,7 @@ class ShutdownAfterTest(unittest.TestCase):
                                  unfinished_run=lambda: None,
                                  shutdown=lambda: calls.append(1),
                                  display_off=lambda: screens.append(1)), \
-                mock.patch("gachashift.busy.someone_here", lambda o: []), \
+                mock.patch("gachashift.busy.someone_here", lambda o, **kw: []), \
                 mock.patch.object(runner, "running_file") as running, \
                 mock.patch.object(runner, "prune_screenshots", lambda: None), \
                 mock.patch.object(runner, "screenshot_folder", lambda: "shots"):
