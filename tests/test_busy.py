@@ -210,6 +210,52 @@ class SignalsTest(unittest.TestCase):
         self.assertTrue(busy.is_fullscreen("fullscreen") and busy.is_fullscreen(reasons[0]))
 
 
+class LeftOverTest(unittest.TestCase):
+    """17 and 18 Dec 2026: Blue Archive's launcher, left by a run Windows ended, was full screen
+    at 04:00 and the run waited for nobody."""
+    LAUNCHER = "BlueArchive_JP_Gamelauncher.exe"
+    OWN = {"bluearchive_jp_gamelauncher.exe", "BlueArchive.exe"}
+
+    def look(self, idle, full=None, sound=lambda: False):
+        return busy.someone_here(dict(busy.DEFAULTS), idle=lambda: idle,
+                                 full=full or (lambda: self.LAUNCHER), sound=sound, own=self.OWN)
+
+    def test_our_launcher_untouched_is_not_a_player(self):
+        self.assertEqual(self.look(idle=8 * 3600), [])
+        self.assertEqual(self.look(idle=8 * 3600, full=lambda: False, sound=lambda: "BlueArchive.exe"), [])
+
+    def test_someone_playing_it_is_still_seen(self):
+        recent = (busy.LEFT_OVER_MINUTES - 1) * MIN
+        self.assertEqual(self.look(idle=recent), [f"fullscreen:{self.LAUNCHER}"])
+
+    def test_other_programs_still_count(self):
+        self.assertEqual(self.look(idle=8 * 3600, full=lambda: "vlc.exe"), ["fullscreen:vlc.exe"])
+        self.assertEqual(self.look(idle=8 * 3600, full=lambda: True), ["fullscreen"])
+
+
+class StartByTest(unittest.TestCase):
+    def test_latest_time_kept_clear_of_the_run_limit(self):
+        m = Morning(lambda now: ["fullscreen:vlc.exe"])
+        result = busy.wait_for_free_pc(m.cfg, "en", log=lambda t: None, clock=lambda: m.now, wait=m.wait,
+                                       look=m.look, ask=m.ask, teller=m.teller, start_by=110 * MIN)
+        self.assertEqual(result, (busy.START, 110 * MIN))
+        self.assertEqual(m.teller.waits[0][2], 110 * MIN)
+
+    def test_start_by_already_past_starts_at_once(self):
+        m = Morning(lambda now: ["fullscreen:vlc.exe"])
+        result = busy.wait_for_free_pc(m.cfg, "en", log=lambda t: None, clock=lambda: m.now, wait=m.wait,
+                                       look=m.look, ask=m.ask, teller=m.teller, start_by=-5 * MIN)
+        self.assertEqual(result, (busy.START, 0))
+
+    def test_pc_kept_awake_while_waiting(self):
+        m = Morning(lambda now: ["fullscreen:vlc.exe"] if now < 20 * MIN else [])
+        states = []
+        with mock.patch("gachashift.system._execution_state", states.append):
+            m.run()
+        from gachashift.system import ES_CONTINUOUS, ES_SYSTEM_REQUIRED
+        self.assertEqual(states, [ES_CONTINUOUS | ES_SYSTEM_REQUIRED, ES_CONTINUOUS])
+
+
 class TextsTest(unittest.TestCase):
     def test_texts_exist(self):
         from gachashift.i18n import STRINGS
@@ -230,7 +276,7 @@ if __name__ == "__main__":
 class RunAllTest(unittest.TestCase):
     """The scheduled run with the busy check in front of it."""
 
-    def run_all(self, decision):
+    def run_all(self, decision, cut_off=None, closed=()):
         import copy
         from gachashift import runner
         from gachashift.config import DEFAULT_CONFIG
@@ -240,9 +286,11 @@ class RunAllTest(unittest.TestCase):
             seen["ran"] = True
             return [], False
         with mock.patch.multiple(runner, run_games=run_games, wait_for_unlock=lambda: True,
-                                 save_last_results=lambda r: None, mark_new_tasks=lambda r: None, unfinished_run=lambda: None,
-                                 shutdown=lambda: None), \
-                mock.patch("gachashift.busy.wait_for_free_pc", lambda cfg, lang, log: decision), \
+                                 save_last_results=lambda r: None, mark_new_tasks=lambda r: None,
+                                 unfinished_run=lambda: cut_off, shutdown=lambda: None,
+                                 save_game_runs=lambda r: None,
+                                 close_left_over=lambda cfg, log: list(closed)), \
+                mock.patch("gachashift.busy.wait_for_free_pc", lambda cfg, lang, log, **kw: decision), \
                 mock.patch.object(runner, "running_file") as running, \
                 mock.patch.object(runner, "prune_screenshots", lambda: None), \
                 mock.patch.object(runner, "screenshot_folder", lambda: "shots"):
@@ -267,3 +315,28 @@ class RunAllTest(unittest.TestCase):
         _, ran, notes = self.run_all((busy.START, 0))
         self.assertTrue(ran)
         self.assertNotIn("note.waited_for_pc", notes)
+
+
+class LeftOpenByACutOffRunTest(RunAllTest):
+    def test_closed_and_said_in_the_report(self):
+        result, ran, notes = self.run_all((busy.START, 0), cut_off="12-16 04:00",
+                                          closed=["BlueArchive_JP_Gamelauncher.exe"])
+        self.assertTrue(ran)
+        self.assertEqual(notes, ["note.previous_unfinished", "note.left_open_closed"])
+        self.assertEqual(result[0].notes[1][1], {"programs": "BlueArchive_JP_Gamelauncher.exe"})
+
+    def test_close_left_over(self):
+        from gachashift import runner
+        from gachashift.games import GAMES_BY_ID
+        cfg = {"games": {"bluearchive": {"enabled": True, "launcher_path": "C:/BA/BlueArchive_JP_Gamelauncher.exe"}},
+               "options": {}}
+        closed = []
+        with mock.patch("gachashift.games.ordered", lambda cfg: [GAMES_BY_ID["bluearchive"]]):
+            found = runner.close_left_over(cfg, lambda m: None, idle=lambda: 8 * 3600,
+                                           running=lambda n: n == "BlueArchive_JP_Gamelauncher.exe",
+                                           close=closed.extend)
+            self.assertEqual(found, ["BlueArchive_JP_Gamelauncher.exe"])
+            self.assertEqual(closed, found)
+            # someone at the keyboard: whatever is open may be theirs
+            self.assertEqual(runner.close_left_over(cfg, lambda m: None, idle=lambda: 60,
+                                                    running=lambda n: True, close=closed.extend), [])

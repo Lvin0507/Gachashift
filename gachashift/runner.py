@@ -32,6 +32,9 @@ LIMIT_MARGIN_MINUTES = 10
 REDO_MINUTES = 15        # what a redo of a game's unfinished tasks is taken to need
 SHORTEST_RETRY_MINUTES = 10
 AFTER_UPDATE_MINUTES = 20   # kept for playing a game once its client update is done
+# Waiting for someone at the PC ends in time for this long a run (17 Dec 2026: the wait went
+# on until 07:00, which left three hours of six)
+RUN_NEEDS_HOURS = 4
 
 
 def run_deadline(now=None):
@@ -455,6 +458,43 @@ class NoLive:
         return lambda *args, **kwargs: None
 
 
+def own_exes(cfg):
+    """The games and launchers of the enabled games: what a run opens."""
+    from .games import ordered
+    names = set()
+    for game_cls in ordered(cfg):
+        game_cfg = cfg["games"].get(game_cls.id, {})
+        if game_cfg.get("enabled"):
+            try:
+                game = game_cls(game_cfg)
+                names.update(n for n in (*game.game_exes(), *game.launcher_exes()) if n)
+            except Exception:
+                pass
+    return names
+
+
+def close_left_over(cfg, log, idle=None, running=None, close=None):
+    """After a run Windows ended, the games and launchers it had open are still there (16 Dec
+    2026: Blue Archive's launcher, stretched past the screen, which then counted as someone
+    playing full screen for two mornings). Closed before the next run, unless someone has
+    used the keyboard or mouse in the last half hour. Returns the names closed."""
+    from .busy import LEFT_OVER_MINUTES
+    from .system import kill_and_wait, process_running, seconds_since_input
+    idle, running = idle or seconds_since_input, running or process_running
+    close = close or kill_and_wait
+    try:
+        if idle() < LEFT_OVER_MINUTES * 60:
+            return []
+        found = sorted(n for n in own_exes(cfg) if running(n))
+        if found:
+            log(f"[{ts()}] left open by the run that never finished, closing: {', '.join(found)}")
+            close(found)
+        return found
+    except Exception as e:   # never in the way of the run
+        log(f"[{ts()}] could not close what the last run left open: {type(e).__name__}: {e}")
+        return []
+
+
 def launcher_names(cfg):
     """Every launcher the enabled games may open."""
     from .games import ordered
@@ -717,7 +757,10 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
     opts = cfg["options"]
     clear_stop()  # an old request must not stop this run
 
-    waited = 0
+    waited, left_closed = 0, []
+    cut_off = None if only else unfinished_run()
+    if cut_off and ask_first:
+        left_closed = close_left_over(cfg, log)
     if ask_first:
         from .busy import SKIP, wait_for_free_pc
         from .remote import wait_for_plan
@@ -728,7 +771,8 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
                 R.send_text(cfg, t(lang, "remote.skipped_note"))
             return []
         # /run from Telegram: asked for, so nobody at the PC is asked
-        choice, waited = (None, 0) if plan == "now" else wait_for_free_pc(cfg, lang, log)
+        choice, waited = (None, 0) if plan == "now" else wait_for_free_pc(
+            cfg, lang, log, own=own_exes(cfg), start_by=run_deadline() - RUN_NEEDS_HOURS * 3600)
         if choice == SKIP:
             log(f"[{ts()}] " + t(lang, "log.skipped_by_user"))
             return []
@@ -738,10 +782,11 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
         rep = R.GameReport("system")
         rep.note("note.waited_for_pc", minutes=round(waited / 60), at=datetime.datetime.now().strftime("%H:%M"))
         notices.append(rep)
-    cut_off = None if only else unfinished_run()
     if cut_off:
         rep = R.GameReport("system")
         rep.note("note.previous_unfinished", started=cut_off)
+        if left_closed:
+            rep.note("note.left_open_closed", programs=", ".join(left_closed))
         notices.append(rep)
     if send and not only and opts.get("game_news", True):
         # before the games, so a maintenance coming up can still be met with /skip <game>

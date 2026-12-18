@@ -23,6 +23,11 @@ Then:
 - Waiting looks again every few minutes, and never past the latest time: then it asks once
   more and starts without an answer (or starts, or skips, as chosen).
 - Ctrl+Alt+Shift+S, or Stop, while waiting skips today.
+- A game or launcher Gachashift itself runs, full screen or playing sound with nobody
+  touching the keyboard or mouse for half an hour, is what an earlier run left open, not a
+  player (17 and 18 Dec 2026: Blue Archive's launcher, left by a run Windows ended, made two
+  mornings wait for nobody).
+- While waiting, the PC is kept from going to sleep, so the latest time really comes.
 
 Nothing here may stop the morning run by itself failing: a signal that can't be read counts
 as "nobody there", and a window or message that can't be shown is skipped."""
@@ -33,7 +38,7 @@ import time
 
 from . import remote
 from .i18n import t
-from .system import StopRequested, clear_stop, pause, seconds_since_input, ts
+from .system import KeepAwake, StopRequested, clear_stop, pause, seconds_since_input, ts
 
 START, LATER, SKIP = "start", "later", "skip"
 
@@ -50,6 +55,7 @@ DEFAULTS = {
     "busy_notify": True,        # tell Telegram / Discord when it waits or skips
 }
 STEP = 5                        # seconds between two checks of the tray menu while waiting
+LEFT_OVER_MINUTES = 30          # one of our games untouched this long was left by a run
 
 
 def settings(cfg):
@@ -177,9 +183,22 @@ def sound_playing(samples=5, gap=0.2, sleep=time.sleep, peaks=None):
     return False
 
 
-def someone_here(o, idle=None, full=None, sound=None):
+def left_over(program, own, idle):
+    """True when the program is one of Gachashift's own games or launchers (own: exe names)
+    and nobody has touched the keyboard or mouse for LEFT_OVER_MINUTES: an earlier run left
+    it there. Someone playing that game themselves is seen by their input."""
+    if not isinstance(program, str) or program.lower() not in {n.lower() for n in own if n}:
+        return False
+    try:
+        return idle() >= LEFT_OVER_MINUTES * 60
+    except Exception:
+        return False
+
+
+def someone_here(o, idle=None, full=None, sound=None, own=()):
     """Why someone seems to be at the PC: a list of "input", "fullscreen", "sound" (the last
-    two as "fullscreen:<exe>" / "sound:<exe>" when the program is known)."""
+    two as "fullscreen:<exe>" / "sound:<exe>" when the program is known). own: the exe names
+    of the games and launchers Gachashift runs (left_over)."""
     idle, full, sound = idle or seconds_since_input, full or fullscreen_running, sound or sound_playing
     reasons = []
     try:
@@ -189,11 +208,11 @@ def someone_here(o, idle=None, full=None, sound=None):
         pass
     if o["busy_fullscreen"]:
         program = full()
-        if program:
+        if program and not left_over(program, own, idle):
             reasons.append(f"fullscreen:{program}" if isinstance(program, str) else "fullscreen")
     if o["busy_sound"]:
         program = sound()
-        if program:
+        if program and not left_over(program, own, idle):
             reasons.append(f"sound:{program}" if isinstance(program, str) else "sound")
     return reasons
 
@@ -330,17 +349,24 @@ def ask_window(lang, o, latest, at_latest):
 # --- deciding -----------------------------------------------------------------------------------
 
 def wait_for_free_pc(cfg, lang, log=print, clock=time.time, wait=pause, look=None, ask=None,
-                     teller=None):
-    """(START or SKIP, seconds waited) for the scheduled run."""
+                     teller=None, own=(), start_by=None):
+    """(START or SKIP, seconds waited) for the scheduled run.
+    own: exe names of the games and launchers Gachashift runs (left_over).
+    start_by: the latest the run can start and still be done before Windows ends it (seconds
+    since the epoch), or None. The latest time is never past it: on 17 Dec 2026 a run that
+    waited until 07:00 had three of its six hours left."""
     o = settings(cfg)
     if not o["busy_check"]:
         return START, 0
-    look = look or someone_here
+    look = look or (lambda o: someone_here(o, own=own))
     ask = ask or ask_window
     teller = teller or Teller(cfg, lang)
     began = clock()
     latest = began + o["busy_latest_hours"] * 3600
+    if start_by is not None:
+        latest = max(began, min(latest, start_by))
     reasons = []
+    awake = KeepAwake().__enter__()   # no sleep before the latest time comes
     try:
         while True:
             reasons = look(o)
@@ -379,5 +405,6 @@ def wait_for_free_pc(cfg, lang, log=print, clock=time.time, wait=pause, look=Non
         teller.skipped(reasons, by_hand=True)
         return SKIP, clock() - began
     finally:
+        awake.__exit__(None, None, None)
         remote.remove(remote.waiting_file())
         teller.close()
