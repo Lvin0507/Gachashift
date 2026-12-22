@@ -189,6 +189,9 @@ class StarRail(Game):
     def game_exes(self):
         return (GAME_EXE,)
 
+    def hoyoplay_path(self):
+        return self.cfg.get("game_path") or None
+
     def missing_settings(self):
         missing = super().missing_settings()
         if self.cfg.get("m7_path") and not os.path.isfile(self.cfg["m7_path"]):
@@ -257,6 +260,10 @@ class StarRail(Game):
         if stop:
             stop.report = rep
             raise stop
+        if R.outcome(rep) != "ok":
+            outdated = self.client_outdated()   # why it couldn't get in
+            if outdated:
+                rep.note("note.client_outdated", old=outdated[0], new=outdated[1])
         if reason == "timeout":
             rep.note("note.timeout", minutes=round(limit / 60))
         return rep

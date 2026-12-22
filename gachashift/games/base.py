@@ -213,6 +213,19 @@ class Game:
         """(app id or None, game exe path or "") when the game comes from Steam, else None."""
         return None
 
+    def hoyoplay_path(self):
+        """The game's exe when HoYoPlay installs its updates and its tool starts it without
+        HoYoPlay (see hoyoplay.py), else None."""
+        return None
+
+    def client_outdated(self):
+        """(installed, current version) when HoYoPlay has a newer client out, else None."""
+        path = self.hoyoplay_path()
+        if not path:
+            return None
+        from ..news import client_outdated
+        return client_outdated(self.id, path)
+
     def open_launcher(self):
         """Opens the game's launcher without starting the game, when Gachashift can (for the
         check before the run); None otherwise."""

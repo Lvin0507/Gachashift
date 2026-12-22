@@ -439,14 +439,13 @@ class Genshin(Game):
     id = "genshin"
     required = ("bgi_path",)
 
-    def client_outdated(self):
-        """(installed, current version) when the client needs an update, else None. Only the
-        global client: the China one has a launcher and versions of its own."""
+    def game_exes(self):
+        return tuple(GAME_EXES)
+
+    def hoyoplay_path(self):
+        """Only the global client: the China one has a launcher and versions of its own."""
         path = self.cfg.get("game_path") or ""
-        if os.path.basename(path).lower() != GAME_EXES[0].lower():
-            return None
-        from ..news import client_outdated
-        return client_outdated(self.id, path)
+        return path if os.path.basename(path).lower() == GAME_EXES[0].lower() else None
 
     @property
     def reset(self):

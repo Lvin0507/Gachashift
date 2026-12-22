@@ -103,7 +103,7 @@ Some commissions have no BetterGI script yet, or a fight was lost. The reward ca
 
 ### Genshin or Wuthering Waves doesn't get in after an update
 
-Gachashift doesn't update Genshin itself. It compares the installed version with the one HoYoPlay has out; when yours is older, Genshin is ended after two minutes, and the report says which version to update to, with a picture (global client only). Wuthering Waves downloads more inside the game after its launcher's update: when ok-ww gives up waiting and the game is still downloading, Gachashift waits for it to finish (90 minutes at most) and runs ok-ww again.
+With "Update games before running them" on, Gachashift updates Genshin and Star Rail in HoYoPlay before playing them. When that is off or didn't work, it still compares the installed version with the one HoYoPlay has out; when yours is older, Genshin is ended after two minutes, and the report says which version to update to, with a picture (global client only). Wuthering Waves downloads more inside the game after its launcher's update: when ok-ww gives up waiting and the game is still downloading, Gachashift waits for it to finish (90 minutes at most) and runs ok-ww again.
 
 ### A game is down for maintenance (or has a pre-download)
 

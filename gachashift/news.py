@@ -81,22 +81,32 @@ def predownloads(gids, get=requests.get):
     return branch_versions(gids, "pre_download", get)
 
 
-def _numbers(version):
+def numbers(version):
     return tuple(int(n) for n in re.findall(r"\d+", str(version)))
+
+
+def installed_version(game_path):
+    """The version HoYoPlay installed: it keeps it in config.ini, next to the game's exe."""
+    try:
+        text = (pathlib.Path(game_path).parent / "config.ini").read_text(encoding="utf-8", errors="replace")
+    except (OSError, TypeError):
+        return None
+    found = re.search(r"^game_version=([\d.]+)", text, re.M)
+    return found.group(1) if found else None
 
 
 def client_outdated(gid, game_path, get=requests.get):
     """(installed, current version) when a game installed through the global HoYoPlay is older
-    than what HoYoPlay has out now, else None (also when either can't be read). The launcher
-    keeps the installed version in config.ini, next to the game's exe."""
+    than what HoYoPlay has out now, else None (also when either can't be read)."""
+    installed = installed_version(game_path)
+    if not installed:
+        return None
     try:
-        text = (pathlib.Path(game_path).parent / "config.ini").read_text(encoding="utf-8", errors="replace")
-        installed = re.search(r"^game_version=([\d.]+)", text, re.M).group(1)
         current = branch_versions([gid], "main", get).get(gid)
-    except (OSError, AttributeError, TypeError, ValueError, requests.exceptions.RequestException) as e:
+    except (AttributeError, TypeError, ValueError, requests.exceptions.RequestException) as e:
         print(f"{gid}: client version not checked ({type(e).__name__})")
         return None
-    if current and _numbers(installed) < _numbers(current):
+    if current and numbers(installed) < numbers(current):
         return installed, current
     return None
 

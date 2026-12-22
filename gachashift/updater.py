@@ -530,7 +530,7 @@ class Updates:
         from .system import kill, pause, process_running
         for game in games:
             game.updater = self
-            if self.steam_check(game):
+            if self.steam_check(game) or self.hoyoplay_check(game):
                 continue
             opener, key = game.open_launcher(), game.launcher_key()
             if not opener or not key:
@@ -593,6 +593,44 @@ class Updates:
             start_steam_elevated()
             self._steam_started = True
         update = self.pending[game.id] = SteamUpdate(game.id, manifest, app[0])
+        return update
+
+    def hoyoplay_check(self, game):
+        """HoYoPlay has a newer version of a game it installs (Genshin, Star Rail): start the
+        update. One HoYoPlay updates one game at a time, so a second game's starts when its turn
+        comes. Returns the Update, or None when there is none or it couldn't be started."""
+        outdated = game.client_outdated()
+        if not outdated:
+            return None
+        from . import hoyoplay
+        from .news import installed_version
+        from .system import opened_before
+        self.log(f"{game.id}: version {outdated[0]} is installed, HoYoPlay has {outdated[1]}")
+        launcher = hoyoplay.launcher_path()
+        if not launcher:
+            self.log(f"{game.id}: HoYoPlay wasn't found; not updating it")
+            return None
+        path = game.hoyoplay_path()
+        theirs = opened_before(hoyoplay.LAUNCHER)
+        update = hoyoplay.HoyoUpdate(game.id, outdated[1], lambda: installed_version(path), launcher,
+                                     game_exes=game.game_exes(), watch_only=theirs)
+        if theirs and not update._under_way(2):
+            # the player's, and doing nothing: which page it is on isn't known
+            self.log(f"{game.id}: HoYoPlay was already open before the run; not updating in it")
+            self.failed[game.id] = "hint.update_hyp_open"
+            return None
+        if not theirs:
+            if any(isinstance(u, hoyoplay.HoyoUpdate) and u.result is None for u in self.pending.values()):
+                self.log(f"{game.id}: HoYoPlay is updating another game; this one starts after it")
+                update.queue()
+            else:
+                self.log(f"{game.id}: starting its update in HoYoPlay")
+                result = update.begin()
+                if result != "downloading":
+                    self.log(f"{game.id}: the update didn't start ({result})")
+                    self.failed[game.id] = result
+                    return None
+        self.pending[game.id] = update
         return update
 
     def _started(self, game, update, result):
