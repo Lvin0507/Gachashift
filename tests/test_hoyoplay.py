@@ -19,11 +19,12 @@ class Launcher:
     click that `starts_on` names and takes `seconds`."""
 
     def __init__(self, starts_on=1, seconds=1800, pause_at=None, window=True, starts_game=False,
-                 already=False):
+                 already=False, unpacks=0):
         self.now, self.version = 0.0, "7.2.0"
         self.starts_on, self.left, self.pause_at = starts_on, seconds, pause_at
         self.has_window, self.starts_game = window, starts_game
         self.downloading, self.clicks, self.opened, self.closed = already, 0, [], 0
+        self.unpacks, self.finished_at = unpacks, None
         self.written, self.game_exes = 0, ("GenshinImpact.exe",)
 
     def update(self, **more):
@@ -41,6 +42,10 @@ class Launcher:
                 self.downloading, self.pause_at = False, None
             if self.left <= 0:
                 self.version, self.downloading = "7.3.0", False
+        elif self.version == "7.3.0" and self.unpacks > 0:   # more, after the version is written
+            self.unpacks -= seconds
+            self.written += 6_000_000 * seconds
+            self.finished_at = self.now
 
     def close(self):
         self.closed += 1
@@ -119,6 +124,35 @@ class HoyoUpdateTest(unittest.TestCase):
         update.begin()
         self.assertEqual((update.wait(), hyp.clicks), ("done", 2))
 
+    def test_still_at_work_after_the_version_is_written(self):
+        hyp = Launcher(unpacks=600)
+        update = hyp.update()
+        update.begin()
+        self.assertEqual(update.wait(), "done")
+        self.assertLessEqual(hyp.unpacks, 0)
+        self.assertGreaterEqual(hyp.now - hyp.finished_at, hoyoplay.QUIET)
+
+    def test_files_changing_in_the_folder_count_as_work(self):
+        hyp, files = Launcher(starts_on=99), [0]
+        update = hyp.update(folder=lambda: files[0])
+        update.busy()
+        hyp.sleep(10)
+        self.assertFalse(update.busy())
+        hyp.sleep(10)
+        files[0] = 1
+        self.assertTrue(update.busy())
+
+    def test_the_helpers_that_draw_the_window_do_not_count(self):
+        def process(pid, name, written, children=()):
+            p = mock.Mock(pid=pid, info={"name": name})
+            p.name.return_value = name
+            p.io_counters.return_value = mock.Mock(read_bytes=0, write_bytes=written)
+            p.children.return_value = list(children)
+            return p
+        hyp = process(1, "HYP.exe", 5, [process(2, "HYPHelper.exe", 9), process(3, "HYPWorker.exe", 7)])
+        with mock.patch.object(hoyoplay.psutil, "process_iter", lambda attrs: [hyp]):
+            self.assertEqual(hoyoplay.transferred(), {1: (0, 5), 3: (0, 7)})
+
     def test_the_run_has_to_end(self):
         hyp = Launcher(seconds=10 ** 5)
         update = hyp.update()
@@ -194,6 +228,15 @@ class CheckTest(unittest.TestCase):
 
 
 class PathTest(unittest.TestCase):
+    def test_folder_state(self):
+        with tempfile.TemporaryDirectory() as folder:
+            before = hoyoplay.folder_state(folder)
+            (pathlib.Path(folder) / "data").mkdir()
+            (pathlib.Path(folder) / "data" / "a.pak").write_bytes(b"12345")
+            after = hoyoplay.folder_state(folder)
+        self.assertEqual((before, after[:2]), ((0, 0, 0), (1, 5)))
+        self.assertEqual(hoyoplay.folder_state("D:/nowhere"), (0, 0, 0))
+
     def test_installed_version(self):
         with tempfile.TemporaryDirectory() as folder:
             (pathlib.Path(folder) / "config.ini").write_text("[General]\ngame_version=7.3.0\nwpf_version=7.3.0.9\n")

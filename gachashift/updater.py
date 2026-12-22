@@ -613,7 +613,8 @@ class Updates:
         path = game.hoyoplay_path()
         theirs = opened_before(hoyoplay.LAUNCHER)
         update = hoyoplay.HoyoUpdate(game.id, outdated[1], lambda: installed_version(path), launcher,
-                                     game_exes=game.game_exes(), watch_only=theirs)
+                                     game_exes=game.game_exes(), watch_only=theirs,
+                                     folder=lambda: hoyoplay.folder_state(os.path.dirname(path)))
         if theirs and not update._under_way(2):
             # the player's, and doing nothing: which page it is on isn't known
             self.log(f"{game.id}: HoYoPlay was already open before the run; not updating in it")

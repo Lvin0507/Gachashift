@@ -3,9 +3,13 @@
 These games are started by their tools, not through HoYoPlay, so there is no start button to
 learn. Nothing here goes by the picture alone:
 - an update is waiting when the installed version (config.ini next to the game's exe) is older
-  than the one HoYoPlay's own API has out, and it is done when config.ini has the new one;
-- it is downloading when HoYoPlay's processes read or write a lot (22 Dec 2026, Genshin 7.3:
-  HYPHelper.exe wrote 6 MB/s).
+  than the one HoYoPlay's own API has out, and it is done when config.ini has the new one and
+  HoYoPlay has gone quiet: Genshin 7.3 (22 Dec 2026) still downloaded and unpacked 0.5 GB for
+  two minutes after config.ini said 7.3.0;
+- it is at work when files change in the game's folder (that update finished some nearly every
+  minute), or when HYP.exe or a program it started reads or writes a lot (it wrote 5 MB/s, and
+  0.05 or less when idle). HYPHelper.exe draws the window: it moves megabytes a second with
+  nothing to do, so it says nothing.
 The picture is only used to find the button to click. launcher.exe --game=<biz> opens a game's
 own page (HoYoPlay's shortcuts do the same)."""
 
@@ -19,15 +23,16 @@ from .updater import (MAX_HOURS, RUN_ENDING, SETTLE, STEP, STUCK_AFTER,
                       LauncherUpdate, WindowsScreen, look)
 
 LAUNCHER = "HYP.exe"
-PROCESSES = ("hyp.exe", "hyphelper.exe")
+DRAWS = "hyphelper.exe"
 BIZ = {"genshin": "hk4e_global", "starrail": "hkrpg_global"}
 BUTTON = (0.85, 0.86)       # where its button is, when the picture doesn't show one clearly
 WRITING = 1_000_000         # bytes a second written that count as downloading or installing
 READING = 5_000_000         # and read: checking the files writes nothing
 WINDOW_WAIT = 120           # seconds for its window to open
 PAGE_WAIT = 20              # and for the page to have loaded
-START_LOOKS = 6             # looks, 10 s apart, for the update to get going after a click
-NUDGE_IDLE = 10 * 60        # nothing read or written this long: paused, or asking something
+START_LOOKS = 12            # looks, 10 s apart, for the update to get going after a click
+NUDGE_IDLE = 12 * 60        # nothing done this long (9 min was seen): paused, or asking something
+QUIET = 90                  # nothing done this long, with the new version in: finished
 
 
 def launcher_path():
@@ -42,16 +47,43 @@ def launcher_path():
 
 
 def transferred():
-    """(bytes read, bytes written) so far by HoYoPlay's processes, by process."""
+    """(bytes read, bytes written) so far by HYP.exe and what it started, by process, without
+    the helpers that draw its window."""
     found = {}
-    for p in psutil.process_iter(["name"]):
-        if (p.info.get("name") or "").lower() in PROCESSES:
+    for hyp in psutil.process_iter(["name"]):
+        if (hyp.info.get("name") or "").lower() != LAUNCHER.lower():
+            continue
+        try:
+            family = [hyp] + hyp.children(recursive=True)
+        except (psutil.Error, OSError):
+            family = [hyp]
+        for p in family:
             try:
-                io = p.io_counters()
-                found[p.pid] = (io.read_bytes, io.write_bytes)
+                if p.name().lower() != DRAWS:
+                    io = p.io_counters()
+                    found[p.pid] = (io.read_bytes, io.write_bytes)
             except (psutil.Error, OSError):
                 pass
     return found
+
+
+def folder_state(folder):
+    """(files, their total size, the newest change) in the game's folder: something else after
+    every file an update finishes. 10,000 files take a twentieth of a second."""
+    files, size, newest, folders = 0, 0, 0, [folder]
+    while folders:
+        try:
+            with os.scandir(folders.pop()) as entries:
+                for entry in entries:
+                    if entry.is_dir(follow_symlinks=False):
+                        folders.append(entry.path)
+                    else:
+                        info = entry.stat(follow_symlinks=False)
+                        files, size = files + 1, size + info.st_size
+                        newest = max(newest, info.st_mtime)
+        except OSError:
+            pass   # moved or deleted while looking
+    return files, size, newest
 
 
 class HoyoUpdate(LauncherUpdate):
@@ -59,12 +91,13 @@ class HoyoUpdate(LauncherUpdate):
     it is waited for, and never clicked or closed."""
 
     def __init__(self, gid, target, installed, launcher, screen=None, game_exes=(), clock=time.time,
-                 sleep=None, usage=transferred, run=subprocess.Popen, close=None, watch_only=False):
+                 sleep=None, usage=transferred, run=subprocess.Popen, close=None, watch_only=False,
+                 folder=lambda: None):
         super().__init__(gid, screen or WindowsScreen(exe=LAUNCHER, game_exes=game_exes),
                          f"{gid}:{LAUNCHER.lower()}", LAUNCHER.lower(), clock=clock, sleep=sleep)
         self.target, self.installed, self.launcher = target, installed, launcher
         self.usage, self.run, self.close = usage, run, close or self._close
-        self.watch_only = watch_only
+        self.watch_only, self.folder = watch_only, folder
         self.begun = watch_only
         self._last = None
 
@@ -84,11 +117,13 @@ class HoyoUpdate(LauncherUpdate):
         return bool(version) and numbers(version) >= numbers(self.target)
 
     def busy(self):
-        """True when HoYoPlay read or wrote a lot since the last look."""
-        now, usage = self.clock(), self.usage()
-        last, self._last = self._last, (now, usage)
+        """True when HoYoPlay did something for a game since the last look."""
+        now, usage, folder = self.clock(), self.usage(), self.folder()
+        last, self._last = self._last, (now, usage, folder)
         if last is None or now <= last[0]:
             return False
+        if folder != last[2]:
+            return True
         read = sum(r - last[1][pid][0] for pid, (r, _) in usage.items() if pid in last[1])
         written = sum(w - last[1][pid][1] for pid, (_, w) in usage.items() if pid in last[1])
         seconds = now - last[0]
@@ -114,7 +149,8 @@ class HoyoUpdate(LauncherUpdate):
                 return self.finish("hint.update_no_window")
             self.sleep(5)
         self.sleep(PAGE_WAIT)
-        if self._under_way(2):
+        self.busy()
+        if all(self._look() for _ in range(3)):   # not just the page loading
             return self._downloading(self.screen.window())   # it went on by itself
         for again in (False, True):   # the second only when the first did nothing at all
             if not self._click(answer=again):
@@ -131,10 +167,13 @@ class HoyoUpdate(LauncherUpdate):
     def _under_way(self, looks):
         self.busy()
         for _ in range(looks):
-            self.sleep(10)
-            if self.busy() or self.done():
+            if self._look() or self.done():
                 return True
         return False
+
+    def _look(self):
+        self.sleep(10)
+        return self.busy()
 
     def _click(self, answer=False):
         """Click the game's button. HoYoPlay asks nothing after it (seen by the player, 22 Dec
@@ -165,16 +204,16 @@ class HoyoUpdate(LauncherUpdate):
         self.busy()
         while True:
             now = self.clock()
-            if self.done():
-                self.sleep(STEP)   # let it finish what it does after the version is written
+            busy = self.busy()
+            if busy:
+                moved_at = nudged_at = now
+            elif self.done() and now - moved_at >= QUIET:
                 return self.finish("done")
             if until is not None and now >= until:
                 return self.finish(RUN_ENDING)
             if now - self.started >= deadline_hours * 3600:
                 return self.finish("hint.update_too_long")
-            if self.busy():
-                moved_at = nudged_at = now
-            elif now - moved_at >= STUCK_AFTER:
+            if not busy and now - moved_at >= STUCK_AFTER:
                 return self.finish("hint.update_stuck")
             if not self.screen.pids():
                 gone_since = gone_since or now   # it restarts itself to update itself
@@ -182,7 +221,7 @@ class HoyoUpdate(LauncherUpdate):
                     return self.finish("hint.update_no_window")
             else:
                 gone_since = None
-                if not self.watch_only and now - nudged_at >= NUDGE_IDLE:
+                if not self.watch_only and not self.done() and now - nudged_at >= NUDGE_IDLE:
                     print(f"{self.gid}: HoYoPlay has done nothing for {NUDGE_IDLE // 60} min; "
                           "clicking its button")
                     nudged_at = now
