@@ -425,6 +425,8 @@ def needs_retry(rep):
         return True
     if not R.nothing_done(rep):
         return False
+    if any(key == "note.client_outdated" for key, _ in rep.notes):
+        return False   # it needs an update first
     # a setting that was never filled in won't fix itself on a second try
     return not any("missing settings" in str(params.get("error", "")) for _, params in rep.notes)
 

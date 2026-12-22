@@ -101,6 +101,10 @@ Look at the redo lines and the screenshot in the report first. Some failures, li
 
 Some commissions have no BetterGI script yet, or a fight was lost. The reward can still be claimed with Adventurer Rank points (the `使用历练点完成每日委托` script), or from Katheryne yourself. Turn on both updating subscribed scripts automatically and updating them before a command-line run in BetterGI's script settings, so the commission scripts are current every morning.
 
+### Genshin or Wuthering Waves doesn't get in after an update
+
+Gachashift doesn't update Genshin itself. It compares the installed version with the one HoYoPlay has out; when yours is older, Genshin is ended after two minutes, and the report says which version to update to, with a picture (global client only). Wuthering Waves downloads more inside the game after its launcher's update: when ok-ww gives up waiting and the game is still downloading, Gachashift waits for it to finish (90 minutes at most) and runs ok-ww again.
+
 ### A game is down for maintenance (or has a pre-download)
 
 Send `/skip <game>` from Telegram or Discord (`/skip zzz`, `/skip 星铁`, `/skip ba`): the run going on, or else the next one, leaves that game out and the report says so; `/cancel` undoes it. For Genshin, Star Rail and ZZZ, Gachashift also tells you ahead of time: before the morning run it checks HoYoPlay's own launcher API and sends one message when a pre-download opens or a maintenance is announced (Settings → While running → "Tell me about pre-downloads and maintenance"). Pre-downloading itself is left to you in HoYoPlay; Gachashift doesn't start downloads. The other games' launchers have no public source for this, so for them you hear of a maintenance from the game.

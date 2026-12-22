@@ -13,6 +13,7 @@ Anything that goes wrong here is printed and forgotten: news must never stop a r
 
 import datetime
 import json
+import pathlib
 import re
 
 import requests
@@ -57,8 +58,9 @@ def _data(response):
     return body.get("data") or {}
 
 
-def predownloads(gids, get=requests.get):
-    """{game id: coming version} for each game whose pre-download is open."""
+def branch_versions(gids, branch_name, get=requests.get):
+    """{game id: version} HoYoPlay has for this branch: "main" (what is out now) or
+    "pre_download" (what is coming, while its pre-download is open)."""
     params = [("launcher_id", LAUNCHER_ID), ("language", "en-us")]
     params += [("game_ids[]", HOYO_GAMES[g]) for g in gids]
     data = _data(get(f"{HYP_API}/getGameBranches", params=params, timeout=10))
@@ -68,10 +70,35 @@ def predownloads(gids, get=requests.get):
         if not isinstance(branch, dict):
             continue
         gid = by_hyp_id.get((branch.get("game") or {}).get("id"))
-        coming = branch.get("pre_download")
+        coming = branch.get(branch_name)
         if gid in gids and isinstance(coming, dict) and coming.get("tag"):
             found[gid] = str(coming["tag"])
     return found
+
+
+def predownloads(gids, get=requests.get):
+    """{game id: coming version} for each game whose pre-download is open."""
+    return branch_versions(gids, "pre_download", get)
+
+
+def _numbers(version):
+    return tuple(int(n) for n in re.findall(r"\d+", str(version)))
+
+
+def client_outdated(gid, game_path, get=requests.get):
+    """(installed, current version) when a game installed through the global HoYoPlay is older
+    than what HoYoPlay has out now, else None (also when either can't be read). The launcher
+    keeps the installed version in config.ini, next to the game's exe."""
+    try:
+        text = (pathlib.Path(game_path).parent / "config.ini").read_text(encoding="utf-8", errors="replace")
+        installed = re.search(r"^game_version=([\d.]+)", text, re.M).group(1)
+        current = branch_versions([gid], "main", get).get(gid)
+    except (OSError, AttributeError, TypeError, ValueError, requests.exceptions.RequestException) as e:
+        print(f"{gid}: client version not checked ({type(e).__name__})")
+        return None
+    if current and _numbers(installed) < _numbers(current):
+        return installed, current
+    return None
 
 
 def posts(gid, lang, get=requests.get):

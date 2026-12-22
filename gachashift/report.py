@@ -175,6 +175,11 @@ def actions(report, lang):
         return [t(lang, "action.update_failed", game=game)]
     if outcome(report) != "ok" and any(key == "note.maybe_update" for key, _ in report.notes):
         return [t(lang, "action.update_client", game=game)]
+    for key, params in report.notes:
+        if key == "note.client_outdated":
+            return [t(lang, "action.client_outdated", game=game, **params)]
+        if key == "note.ww_still_downloading":
+            return [t(lang, "action.finish_download", game=game)]
     if outcome(report) == "fail":
         missing = any("missing settings" in str(p.get("error", "")) for _, p in report.notes)
         return [t(lang, "action.setup" if missing else "action.nothing_done", game=game)]

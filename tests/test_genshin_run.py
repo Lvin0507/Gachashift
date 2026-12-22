@@ -34,7 +34,7 @@ EXIT_AT = 160
 
 
 class GenshinRunTest(unittest.TestCase):
-    def play(self, script=SCRIPT, exit_at=EXIT_AT):
+    def play(self, script=SCRIPT, exit_at=EXIT_AT, outdated=None):
         """Runs Genshin with BetterGI writing `script`; returns (report, game, pictures)."""
         with tempfile.TemporaryDirectory() as folder:
             log = genshin.log_path(folder, datetime.date.today())
@@ -61,9 +61,11 @@ class GenshinRunTest(unittest.TestCase):
                     mock.patch.object(genshin.time, "time", lambda: clock[0]), \
                     mock.patch.object(genshin.time, "sleep", lambda s: None), \
                     mock.patch.object(Game, "capture", lambda self, *a: None), \
+                    mock.patch.object(genshin.Genshin, "client_outdated", lambda self: outdated), \
                     mock.patch.object(Game, "stuck", lambda self, watch: False), \
                     mock.patch.object(Game, "snap", lambda self, key: snaps.append(key) or f"{key}.jpg"):
                 rep = game.run()
+            self.seconds = clock[0] - base
         return rep, game, snaps
 
     def test_failed_commission_gets_its_picture(self):
@@ -81,6 +83,30 @@ class GenshinRunTest(unittest.TestCase):
         self.assertIn("tool.bgi_finish", [key for key, _ in rep.notes])
         self.assertEqual(R.outcome(rep), "warn")
         self.assertIn("它的工具有个设定要改", R.actions(rep, "zh")[0])
+
+    def test_a_new_version_ends_it_early(self):
+        # 22 Dec: "发现新版本，请打开启动器获取最新游戏版本" for an hour, and the report didn't say
+        from gachashift import runner
+        waiting = [(6, entry("INF", "当前不在游戏主界面，等待进入主界面后执行任务..."))]
+        rep, _, _ = self.play(waiting, exit_at=10 ** 6, outdated=("7.2.0", "7.3.0"))
+        self.assertLess(self.seconds, 180)
+        self.assertEqual(R.outcome(rep), "fail")
+        self.assertFalse(runner.needs_retry(rep))
+        self.assertTrue(runner.end_shot_wanted(rep))
+        for lang in ("en", "zh"):
+            self.assertIn("7.2.0 → 7.3.0", R.actions(rep, lang)[0])
+            self.assertIn("HoYoPlay", R.actions(rep, lang)[0])
+            self.assertIn("7.2.0 → 7.3.0", R.render_game(rep, lang))
+
+    def test_a_game_that_gets_in_is_played(self):
+        # the version read wrong mustn't cost a morning that works
+        script = [(60, entry("INF", "一条龙任务执行: 1/2"))] + SCRIPT[4:]
+        rep, _, _ = self.play(script, outdated=("7.2.0", "7.3.0"))
+        self.assertNotIn("note.client_outdated", [key for key, _ in rep.notes])
+
+    def test_only_the_global_client_is_checked(self):
+        for path in ("", "D:/Genshin/YuanShen.exe"):
+            self.assertIsNone(genshin.Genshin({"game_path": path}).client_outdated())
 
     def test_tool_note_not_repeated(self):
         from gachashift import runner

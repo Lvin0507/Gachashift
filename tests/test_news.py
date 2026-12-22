@@ -36,6 +36,28 @@ def branches(*coming):
     return {"retcode": 0, "message": "OK", "data": {"game_branches": games}}
 
 
+class ClientVersionTest(unittest.TestCase):
+    def check(self, config, body=None):
+        with tempfile.TemporaryDirectory() as folder:
+            if config is not None:
+                (pathlib.Path(folder) / "config.ini").write_text(config, encoding="utf-8")
+            return news.client_outdated("genshin", str(pathlib.Path(folder) / "GenshinImpact.exe"),
+                                        lambda *a, **k: Answer(body or branches()))
+
+    def test_older_than_what_is_out(self):   # what is out is 3.7.0 here
+        self.assertEqual(self.check("[General]\ngame_version=3.6.0\nwpf_version=3.6.0.1\n"), ("3.6.0", "3.7.0"))
+        self.assertEqual(self.check("[General]\ngame_version=3.10.0\n"), None)
+        self.assertIsNone(self.check("[General]\ngame_version=3.7.0\n"))
+
+    def test_a_pre_download_is_not_out_yet(self):
+        self.assertIsNone(self.check("game_version=3.7.0\n", branches(("genshin", "3.8.0"))))
+
+    def test_what_cannot_be_read_says_nothing(self):
+        self.assertIsNone(self.check(None))
+        self.assertIsNone(self.check("[General]\n"))
+        self.assertIsNone(self.check("game_version=3.6.0\n", {"retcode": -1}))
+
+
 def content(*items):
     return {"retcode": 0, "data": {"content": {"posts": [
         {"id": str(i), "type": "POST_TYPE_ANNOUNCE", "title": title, "link": f"https://example.org/{i}",

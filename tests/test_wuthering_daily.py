@@ -359,6 +359,7 @@ class InGameDownloadTest(unittest.TestCase):
         self.assertEqual(starts, 1)
         self.assertIn("note.ww_still_downloading", [k for k, _ in rep.notes])
         self.assertNotIn("note.ww_still_downloading", R.INFO_NOTES)
+        self.assertIn("下载完", R.actions(rep, "zh")[0])
 
     def test_texts(self):
         for lang in ("en", "zh"):

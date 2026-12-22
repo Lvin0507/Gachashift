@@ -82,6 +82,12 @@ WIPED = "存在角色被击败"   # the party fell; BetterGI revives them and tr
 REWARD_MISSED = re.compile(r"^检查每日奖励结果：[\"“]?未领取")
 TASK_ENDED = '→ "任务结束"'
 
+# With a new version out, the game stops at "发现新版本，请打开启动器获取最新游戏版本" before the
+# login and BetterGI waits there without a word (21 and 22 Dec 2026: an hour each day). It is
+# known from HoYoPlay's version, not from the picture, which changes with every version. The
+# game is still opened, so that the report's picture shows it.
+UPDATE_SEEN_AFTER = 120   # seconds from the start, for the game to get to that message
+
 
 # --- every step of the one-dragon run ----------------------------------------------------------
 #
@@ -433,6 +439,15 @@ class Genshin(Game):
     id = "genshin"
     required = ("bgi_path",)
 
+    def client_outdated(self):
+        """(installed, current version) when the client needs an update, else None. Only the
+        global client: the China one has a launcher and versions of its own."""
+        path = self.cfg.get("game_path") or ""
+        if os.path.basename(path).lower() != GAME_EXES[0].lower():
+            return None
+        from ..news import client_outdated
+        return client_outdated(self.id, path)
+
     @property
     def reset(self):
         return (SERVER_UTC.get(self.cfg.get("server"), 8), 4)
@@ -448,6 +463,9 @@ class Genshin(Game):
         offset = log_size(log)
         start, reason, saw_bgi, ended_at, stop = time.time(), "timeout", False, None, None
         failures = None
+        outdated = self.client_outdated()
+        if outdated:
+            print(f"[{ts()}] genshin: version {outdated[0]} is installed, {outdated[1]} is out")
         try:
             print(f"[{ts()}] starting {exe} startOneDragon {config}")
             subprocess.Popen([exe, "startOneDragon", config], cwd=folder)
@@ -474,6 +492,10 @@ class Genshin(Game):
                 focus.check()
                 if rounds % 5:
                     continue
+                if (outdated and time.time() - start >= UPDATE_SEEN_AFTER
+                        and not STEP_START.search(read_since(log, offset))):
+                    reason = "client_update"
+                    break
                 if self.stuck(watch):
                     reason = "stalled"
                     break
@@ -511,6 +533,10 @@ class Genshin(Game):
         if reason == "not_started":
             rep.add("daily_reward", R.FAIL)
             rep.note("note.not_started", hint="hint.bgi")
+            return rep
+        if reason == "client_update":
+            rep.add("daily_reward", R.FAIL)
+            rep.note("note.client_outdated", old=outdated[0], new=outdated[1])
             return rep
         flow, groups = one_dragon(self.cfg)
         rep = parse_bgi_log(text, rep, minutes_since(start), reason, stopped=bool(stop),
