@@ -21,7 +21,7 @@ INFO_NOTES = ("note.finished", "note.retried", "note.retried_rest", "note.update
               "note.bgi_scripts", "note.ba_popup_closed",
               "note.ba_reward_closed", "note.ba_download_ok", "note.waited_for_pc",
               "note.client_update_waited", "note.window_resized",
-              "note.ww_restarted")  # notes that don't mean a problem
+              "note.ww_restarted", "note.ww_downloaded")  # notes that don't mean a problem
 
 
 @dataclass

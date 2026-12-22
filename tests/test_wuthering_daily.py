@@ -236,6 +236,15 @@ class RestartAfterUpdateTest(unittest.TestCase):
         # a run that got as far as a task and then failed is not this case
         self.assertFalse(W.never_got_in(FARMED + STUCK_AFTER_UPDATE))
 
+    def test_a_newer_ok_ww_logs_an_exception_too(self):
+        # 22 Dec, v3.8.37: the restart didn't happen because of the "exception stopped" line
+        text = (STUCK_AFTER_UPDATE + info("错误", "请在大世界并在队伍中开始!")
+                + line("exception stopped", "TaskExecutor") + "Exception: 请在大世界并在队伍中开始!\n")
+        self.assertTrue(W.never_got_in(text))
+        rep, attempts = self.play([text, FARMED])
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(R.outcome(rep), "ok")
+
     def test_closed_and_run_again_at_once(self):
         rep, attempts = self.play([STUCK_AFTER_UPDATE, FARMED])
         self.assertEqual(len(attempts), 2)
@@ -262,6 +271,99 @@ class RestartAfterUpdateTest(unittest.TestCase):
             for key in ("note.ww_restarted", "f.restart_after_update", "h.restart_after_update"):
                 self.assertIn(key, STRINGS[lang])
         self.assertIn("restart_after_update", [k for k, _, _ in FIELDS["wuthering"]])
+
+
+class InGameDownloadTest(unittest.TestCase):
+    """22 Dec: 12.58 GB inside the game, 3.39 GB of it done when ok-ww gave up."""
+
+    def wait(self, rates, deadline=None):
+        """wait_for_download with the game writing at these bytes a second (None: closed)."""
+        game = W.WutheringWaves(dict(DEFAULT_CONFIG["games"]["wuthering"]))
+        game.download, game.download_left, game.deadline = None, False, deadline
+        clock, total, left = [0.0], [10 ** 9], iter(rates)
+
+        def pause(seconds):
+            clock[0] += seconds
+            rate = next(left, 0)
+            total[0] = None if rate is None else total[0] + rate * seconds
+
+        with mock.patch.object(W.time, "time", lambda: clock[0]), mock.patch.object(W, "pause", pause), \
+                mock.patch.object(W, "written_by", lambda exe: total[0]):
+            return game.wait_for_download(), game
+
+    def test_not_downloading(self):
+        waited, game = self.wait([1000])
+        self.assertEqual((waited, game.download), (0, None))
+
+    def test_waits_until_it_is_done(self):
+        waited, game = self.wait([5_800_000] * 50)
+        self.assertEqual(waited, (50 + W.DOWNLOAD_QUIET) * W.DOWNLOAD_SAMPLE)
+        self.assertFalse(game.download_left)
+        self.assertEqual(game.download[1], 5_800_000 * 50 * W.DOWNLOAD_SAMPLE)
+
+    def test_a_short_pause_is_not_the_end(self):
+        waited, _ = self.wait([5_800_000] * 5 + [0, 0] + [5_800_000] * 5)
+        self.assertEqual(waited, (12 + W.DOWNLOAD_QUIET) * W.DOWNLOAD_SAMPLE)
+
+    def test_ends_in_time_for_the_run(self):
+        waited, game = self.wait([5_800_000] * 1000, deadline=W.DOWNLOAD_THEN + 600)
+        self.assertEqual(waited, 600)
+        self.assertTrue(game.download_left)
+        waited, game = self.wait([5_800_000] * 1000)
+        self.assertEqual(waited, W.DOWNLOAD_MAX)
+
+    def test_no_time_left_or_game_closed(self):
+        self.assertEqual(self.wait([5_800_000] * 9, deadline=0)[0], 0)
+        waited, game = self.wait([5_800_000] * 3 + [None])
+        self.assertEqual(waited, 4 * W.DOWNLOAD_SAMPLE)
+        self.assertFalse(game.download_left)
+
+    def attempt(self, logs, downloading, left=False):
+        """A whole _attempt with ok-ww's log given for each time it is started."""
+        game = W.WutheringWaves(dict(DEFAULT_CONFIG["games"]["wuthering"], steam_client=False,
+                                     okww_path="D:/ok-ww/ok-ww.exe", log_path="log", task="DailyTask"))
+        starts, killed = [], []
+
+        def wait():
+            if downloading:
+                game.download, game.download_left = (1500, 9 * 10 ** 9), left
+                return 1500
+            return 0
+
+        def play(*args):
+            starts.append(1)
+
+        with mock.patch.object(game, "_play", play), mock.patch.object(game, "wait_for_download", wait), \
+                mock.patch.object(game, "capture", lambda *a: None), \
+                mock.patch.object(W, "read_since", lambda log, offset: logs[len(starts) - 1]), \
+                mock.patch.object(W, "log_size", lambda log: 0), \
+                mock.patch.object(W, "processes_in", lambda folder: []), \
+                mock.patch.object(W, "wait_for_updaters", lambda folder: None), \
+                mock.patch.object(W, "kill", lambda names: killed.append(names)), \
+                mock.patch.object(W, "pause", lambda s: None), mock.patch.object(W.time, "sleep", lambda s: None):
+            return game.run(), len(starts), len(killed)
+
+    def test_played_after_the_download_without_closing_the_game(self):
+        rep, starts, killed = self.attempt([STUCK_AFTER_UPDATE, FARMED], True)
+        self.assertEqual((starts, killed), (2, 1))   # closed once, at the very end
+        self.assertEqual(R.outcome(rep), "ok")
+        self.assertIn(("note.ww_downloaded", {"gb": "9.0", "minutes": 25}), rep.notes)
+
+    def test_restarted_when_the_download_wants_it(self):
+        rep, starts, killed = self.attempt([STUCK_AFTER_UPDATE, STUCK_AFTER_UPDATE, FARMED], True)
+        self.assertEqual((starts, killed), (3, 2))
+        self.assertEqual(R.outcome(rep), "ok")
+
+    def test_still_downloading_is_said_and_not_restarted(self):
+        rep, starts, _ = self.attempt([STUCK_AFTER_UPDATE], True, left=True)
+        self.assertEqual(starts, 1)
+        self.assertIn("note.ww_still_downloading", [k for k, _ in rep.notes])
+        self.assertNotIn("note.ww_still_downloading", R.INFO_NOTES)
+
+    def test_texts(self):
+        for lang in ("en", "zh"):
+            for key in ("note.ww_downloaded", "note.ww_still_downloading"):
+                self.assertIn("9.0", STRINGS[lang][key].format(gb="9.0", minutes=25))
 
 
 if __name__ == "__main__":

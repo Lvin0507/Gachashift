@@ -228,13 +228,16 @@ def screenshot_folder():
 LIVE_TASKS = None   # live.LiveTasks while a run is going on
 
 
-def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None, redo=None):
+def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None, redo=None,
+             deadline=None):
     """Run one game, turning any unexpected error into a report instead of a crash.
     shots: folder for the screenshot taken before cleanup, or None for no screenshot.
     redo: the game's first report, for a second run that only does what it left unfinished.
     updates: the run's updater.Updates when updates are handled; an update the game's
-    launcher started is attached to the report as rep.update."""
+    launcher started is attached to the report as rep.update.
+    deadline: when the run must be over (run_deadline), or None."""
     game = game_cls(game_cfg)
+    game.deadline = deadline
     game.shot_dir = shots
     game.updater = updates
     if redo is not None:
@@ -582,7 +585,7 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
                 # a single-game test run shouldn't sit waiting for a reset
                 try:
                     reports.append(run_game(game_cls, game_cfg, lang, wait_reset=not only,
-                                            shots=shots, updates=updates))
+                                            shots=shots, updates=updates, deadline=deadline))
                 except StopRequested as stop:
                     # the game closed its own tool and game on the way out and, where it could,
                     # attached what it finished before the stop; keep that and earlier reports
@@ -641,7 +644,7 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
             live.running(game_cls.id, again=True)
             try:
                 rep = run_game(game_cls, game_cfg, lang, wait_reset=False, shots=shots,
-                               redo=reports[index] if redo else None)
+                               redo=reports[index] if redo else None, deadline=deadline)
             except StopRequested as stop:
                 if getattr(stop, "report", None):
                     if not redo:  # a redo's report already says what was redone
@@ -729,7 +732,8 @@ def after_update(game_cls, game_cfg, lang, updates, shots, status, log, deadline
         from .system import kill_and_wait
         kill_and_wait(list(game.launcher_exes()) + list(game.game_exes()))
     status(t(lang, "tray.running_after_update", game=plain(game.id, lang)))
-    rep = run_game(game_cls, game_cfg, lang, wait_reset=False, shots=shots, updates=updates)
+    rep = run_game(game_cls, game_cfg, lang, wait_reset=False, shots=shots, updates=updates,
+                   deadline=deadline)
     if note:
         rep.notes.insert(0, note)
     failed = updates.failed.pop(game.id, None)

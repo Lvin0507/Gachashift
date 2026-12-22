@@ -18,6 +18,8 @@ import re
 import subprocess
 import time
 
+import psutil
+
 from .. import report as R
 from ..system import (StopRequested, kill, kill_processes, launch_and_click, log_size, pause,
                       processes_in, read_since, open_steam_game, ts)
@@ -44,6 +46,15 @@ EXCEPTION = re.compile(r"^Exception: (.+)$", re.M)
 LOGIN_TIMEOUT = "quit after login timeout"
 
 DAILY = "DailyTask"
+
+# The download inside the game, before the login (22 Dec 2026: 12.58 GB after the launcher's own
+# update). ok-ww gives up after 10 minutes, and closing the game then stops the download. The
+# game is known to be downloading by how much it writes to the disk.
+DOWNLOAD_SAMPLE = 30             # seconds between two looks
+DOWNLOAD_RATE = 500_000          # bytes a second that count as downloading
+DOWNLOAD_QUIET = 4               # looks in a row below that before it counts as done
+DOWNLOAD_MAX = 90 * 60           # the longest wait
+DOWNLOAD_THEN = 20 * 60          # kept before the run's deadline for playing afterwards
 
 
 def _line_end(words):
@@ -202,13 +213,29 @@ def parse_daily_log(text, rep):
 
 
 def never_got_in(text):
-    """ok-ww waited for the game to reach the world and gave up before any task began."""
-    return LOGIN_TIMEOUT in text and not ended(text, DAILY) and not any(
+    """ok-ww waited for the game to reach the world and gave up before any task began. Newer
+    versions also log the task as "exception stopped" then (v3.8.37, 22 Dec 2026), so that
+    line says nothing here."""
+    return LOGIN_TIMEOUT in text and not DAILY_DONE.search(text) and not any(
         pattern.search(text) for pattern in STEP.values())
 
 
 def parse_log(text, rep, task="GardenTask"):
     return parse_daily_log(text, rep) if is_daily(task) else parse_ww_log(text, rep)
+
+
+def written_by(exe_name):
+    """Bytes the processes of this name have written so far, or None when it isn't running or
+    can't be read."""
+    total = None
+    for p in psutil.process_iter(["name"]):
+        if (p.info.get("name") or "").lower() != exe_name.lower():
+            continue
+        try:
+            total = (total or 0) + p.io_counters().write_bytes
+        except (psutil.Error, OSError):
+            pass
+    return total
 
 
 class WutheringWaves(Game):
@@ -245,15 +272,58 @@ class WutheringWaves(Game):
         """One ok-ww run; when the game never got past its start (most often a small update that
         finished and asks for a restart), the game is closed and ok-ww runs once more at once."""
         start = time.time()
+        self.download = None      # (seconds waited, bytes) for a download inside the game
+        self.download_left = False   # it was still going when the wait had to end
         rep, text = self._attempt(timeout)
+        if self.download_left:
+            return self._note_download(rep)   # a restart now wouldn't get in either
         if not (self.cfg.get("restart_after_update", True) and never_got_in(text)):
-            return rep
+            return self._note_download(rep)
         print(f"[{ts()}] {self.id}: the game never got past its start screen (often a finished "
               f"update asking for a restart); closed it, starting it again")
         pause(10)
         rep, _ = self._attempt(max(timeout - (time.time() - start), 600))
         rep.note("note.ww_restarted")
+        return self._note_download(rep)
+
+    def _note_download(self, rep):
+        if self.download:
+            seconds, size = self.download
+            rep.note("note.ww_still_downloading" if self.download_left else "note.ww_downloaded",
+                     gb=f"{size / 1e9:.1f}", minutes=max(1, round(seconds / 60)))
         return rep
+
+    def wait_for_download(self):
+        """Seconds spent waiting for the game's own download, 0 when it isn't downloading. The
+        wait ends once the game has all but stopped writing, closes, or time is up."""
+        start = time.time()
+        until = start + DOWNLOAD_MAX
+        if self.deadline is not None:
+            until = min(until, self.deadline - DOWNLOAD_THEN)
+        first = last = written_by(GAME_EXE)
+        quiet, seen, looked = 0, False, start
+        while last is not None and time.time() < until:
+            pause(DOWNLOAD_SAMPLE)
+            now, written = time.time(), written_by(GAME_EXE)
+            if written is None:
+                break
+            busy = written - last >= DOWNLOAD_RATE * max(now - looked, 1)
+            last, looked = written, now
+            if busy and not seen:
+                seen = True
+                print(f"[{ts()}] {self.id}: the game is downloading its update; waiting for it")
+            quiet = 0 if busy else quiet + 1
+            if not seen or quiet >= DOWNLOAD_QUIET:
+                break
+        else:
+            self.download_left = seen
+        if not seen:
+            return 0
+        waited = time.time() - start
+        self.download = (waited, last - first)
+        print(f"[{ts()}] {self.id}: waited {round(waited / 60)} min for the download"
+              + (", which is still going" if self.download_left else ""))
+        return waited
 
     def _attempt(self, timeout):
         """(report, ok-ww's log of this attempt). The game and ok-ww are closed afterwards."""
@@ -269,25 +339,14 @@ class WutheringWaves(Game):
                 rep.add(first, R.FAIL)
                 rep.note("note.not_started", hint="hint.steam")
                 return rep, ""
-            print(f"[{ts()}] starting {path}")
-            subprocess.Popen([path, "-t", task, "-e"], cwd=folder)
-            pause(15)
-            ended_at, watch = None, self.watch(log)
-            self.live = lambda: parse_log(read_since(log, offset), self.new_report(), task)
-            # ok-ww's launcher brings ok-ww up to date before starting it and may start itself
-            # again to do so; once the task's end is in the log, ok-ww closing is the real end
-            alive = ToolAlive(lambda: bool(processes_in(folder)),
-                              settled=lambda: ended(read_since(log, offset), task), name="ok-ww")
-            while not alive.gone() and time.time() - start < timeout:
-                pause(10)
-                if self.stuck(watch):
-                    break
-                text = read_since(log, offset)
-                if ended_at is None and ended(text, task):
-                    ended_at = time.time()
-                # give ok-ww a minute to exit on its own after the task ends, then close it
-                if ended_at and time.time() - ended_at > 60:
-                    break
+            self._play(path, task, folder, log, offset, start, timeout)
+            if (is_daily(task) and never_got_in(read_since(log, offset)) and not self.download
+                    and self.wait_for_download() and not self.download_left):
+                # the game stays open: closing it would stop at the title screen again
+                wait_for_updaters(folder)
+                kill_processes(processes_in(folder))
+                offset, start = log_size(log), time.time()
+                self._play(path, task, folder, log, offset, start, timeout)
         except StopRequested as e:
             stop = e
         finally:
@@ -308,3 +367,25 @@ class WutheringWaves(Game):
             stop.report = rep
             raise stop
         return rep, text
+
+    def _play(self, path, task, folder, log, offset, start, timeout):
+        """Start ok-ww on the open game and wait for the end of its task."""
+        print(f"[{ts()}] starting {path}")
+        subprocess.Popen([path, "-t", task, "-e"], cwd=folder)
+        pause(15)
+        ended_at, watch = None, self.watch(log)
+        self.live = lambda: parse_log(read_since(log, offset), self.new_report(), task)
+        # ok-ww's launcher brings ok-ww up to date before starting it and may start itself
+        # again to do so; once the task's end is in the log, ok-ww closing is the real end
+        alive = ToolAlive(lambda: bool(processes_in(folder)),
+                          settled=lambda: ended(read_since(log, offset), task), name="ok-ww")
+        while not alive.gone() and time.time() - start < timeout:
+            pause(10)
+            if self.stuck(watch):
+                break
+            text = read_since(log, offset)
+            if ended_at is None and ended(text, task):
+                ended_at = time.time()
+            # give ok-ww a minute to exit on its own after the task ends, then close it
+            if ended_at and time.time() - ended_at > 60:
+                break
