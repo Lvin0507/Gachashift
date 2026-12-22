@@ -13,7 +13,8 @@ from gachashift import tooltasks
 def write(path, data):
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    path.write_text(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False), encoding="utf-8",
+                    newline="")   # as given: on Windows "\r\n" would be written as "\r\r\n"
     return str(path)
 
 
