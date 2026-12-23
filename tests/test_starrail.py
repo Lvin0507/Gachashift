@@ -204,7 +204,7 @@ class AgreementTest(unittest.TestCase):
     """23 Dec 2026: after 4.8 the game asked to accept its updated user agreement. March7th
     Assistant doesn't know that notice; Gachashift says so and never clicks it."""
 
-    def run_game(self, shown_from):
+    def run_game(self, shown_from, deadline=None, stuck_from=40 * 60):
         clock, clicks = [1000.0], []
 
         class Proc:
@@ -217,6 +217,7 @@ class AgreementTest(unittest.TestCase):
         def shown(picture):
             return clock[0] - 1000 >= shown_from
         game = GAMES_BY_ID["starrail"](dict(DEFAULT_CONFIG["games"]["starrail"], m7_path="C:/M7/March7th Assistant.exe"))
+        game.deadline, self.game = deadline, game
         with mock.patch.multiple(starrail, pause=pause, processes_in=lambda folder: ["m7"],
                                  kill_processes=lambda procs: None, kill=lambda names: None,
                                  log_size=lambda path: 0, read_since=lambda path, offset: "",
@@ -229,7 +230,7 @@ class AgreementTest(unittest.TestCase):
                 mock.patch.object(starrail.time, "sleep", lambda s: None), \
                 mock.patch.object(type(game), "capture", lambda self, *a: None), \
                 mock.patch.object(type(game), "client_outdated", lambda self: None), \
-                mock.patch.object(type(game), "stuck", lambda self, watch: clock[0] - 1000 >= 40 * 60):
+                mock.patch.object(type(game), "stuck", lambda self, watch: clock[0] - 1000 >= stuck_from):
             rep = game.run()
         return rep, clock[0] - 1000
 
@@ -240,6 +241,25 @@ class AgreementTest(unittest.TestCase):
         self.assertLess(seconds, 3 * 60)              # not March7th Assistant's whole wait
         self.assertIn("decide yourself", R.actions(rep, "en")[0])
         self.assertFalse(runner.needs_retry(rep))
+
+    def test_its_four_hours_end_when_the_scheduled_run_must(self):
+        # 240 min counted from its own start: begun at 08:30 of a run that Windows ends at
+        # 10:00, it was still going then and no report came
+        from gachashift import runner
+        rep, seconds = self.run_game(shown_from=10 ** 9, deadline=1000 + 50 * 60, stuck_from=10 ** 9)
+        self.assertLess(abs(seconds - 50 * 60), 120)
+        self.assertEqual(self.game.cut_at, 1000 + 50 * 60)
+        self.assertIn(("note.timeout", {"minutes": 50}), rep.notes)
+        with mock.patch("builtins.print", lambda *a, **k: None):
+            self.assertTrue(runner.cut_for_limit(rep, self.game, now=1000 + 50 * 60))
+        self.assertEqual([key for key, _ in rep.notes if key in ("note.timeout", "note.cut_for_limit")],
+                         ["note.cut_for_limit"])
+
+    def test_with_time_enough_it_keeps_its_own_limit(self):
+        rep, seconds = self.run_game(shown_from=10 ** 9, deadline=1000 + 6 * 3600, stuck_from=10 ** 9)
+        self.assertLess(abs(seconds - 240 * 60), 120)
+        self.assertIsNone(self.game.cut_at)
+        self.assertIn(("note.timeout", {"minutes": 240}), rep.notes)
 
     def test_without_it_nothing_changes(self):
         rep, seconds = self.run_game(shown_from=10 ** 9)

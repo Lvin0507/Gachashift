@@ -362,6 +362,7 @@ class BlueArchive(Game):
         return click_in_window(hwnd, *at)
 
     def run(self, start_timeout=300, timeout=3600):
+        timeout = self.time_for(timeout)   # less when the scheduled run must be over sooner
         baas_dir = self.cfg["baas_dir"]
         baas_exe = self.cfg.get("baas_exe") or os.path.join(baas_dir, "BlueArchiveAutoScript.exe")
         launcher = self.cfg["launcher_path"]

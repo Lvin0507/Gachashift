@@ -44,6 +44,7 @@ EXCEPTION = re.compile(r"^Exception: (.+)$", re.M)
 # (it only handles "游戏即将重启" + 确认). The patch is in place by then, so the game only needs
 # to be closed and started again.
 LOGIN_TIMEOUT = "quit after login timeout"
+RESTART_NEEDS = 300   # seconds a second start of the game is worth trying in
 
 DAILY = "DailyTask"
 
@@ -274,6 +275,7 @@ class WutheringWaves(Game):
         start = time.time()
         self.download = None      # (seconds waited, bytes) for a download inside the game
         self.download_left = False   # it was still going when the wait had to end
+        timeout = self.time_for(timeout)   # less when the scheduled run must be over sooner
         rep, text = self._attempt(timeout)
         if self.download_left:
             return self._note_download(rep)   # a restart now wouldn't get in either
@@ -282,7 +284,10 @@ class WutheringWaves(Game):
         print(f"[{ts()}] {self.id}: the game never got past its start screen (often a finished "
               f"update asking for a restart); closed it, starting it again")
         pause(10)
-        rep, _ = self._attempt(max(timeout - (time.time() - start), 600))
+        again = self.time_for(max(timeout - (time.time() - start), 600))
+        if again < RESTART_NEEDS:
+            return self._note_download(rep)   # the scheduled run is all but over
+        rep, _ = self._attempt(again)
         rep.note("note.ww_restarted")
         return self._note_download(rep)
 

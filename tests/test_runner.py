@@ -127,7 +127,7 @@ class TimeLimitTest(unittest.TestCase):
     """14 Dec 2026: Windows ended the scheduled run at its 6 hours, an hour into the second
     attempt at Blue Archive; no report came and nothing was saved."""
 
-    def play(self, deadline, first_seconds=3600, games=("bluearchive",)):
+    def play(self, deadline, first_seconds=3600, games=("bluearchive",), notes=()):
         attempts = []
 
         def fake(gid):
@@ -139,6 +139,8 @@ class TimeLimitTest(unittest.TestCase):
                     rep = self.new_report()
                     rep.add("baas", R.FAIL)
                     rep.seconds = first_seconds
+                    for key in notes:
+                        rep.note(key, hours=6)
                     return rep
             return Fake
 
@@ -174,6 +176,20 @@ class TimeLimitTest(unittest.TestCase):
         self.assertEqual(reports[0].notes[-1][0], "note.no_time_to_retry")
         self.assertIn("no second attempt", lines[-1])
         self.assertIn("6 hours", R.render_all(reports, "en"))
+
+    def test_a_game_is_not_begun_only_to_be_closed(self):
+        # four minutes left: it would be opened, closed, and shown as failed
+        attempts, reports, _ = self.play(deadline=1000 + 4 * 60)
+        self.assertEqual(attempts, [])
+        self.assertEqual(reports[-1].notes[0][0], "note.out_of_time")
+        attempts, _, _ = self.play(deadline=1000 + 6 * 60)
+        self.assertEqual(attempts[:1], ["bluearchive"])
+
+    def test_a_game_ended_for_the_limit_says_so_once(self):
+        # "ended, the run's time was up" and then "not tried again, no time" said it twice
+        attempts, reports, _ = self.play(deadline=1000 + 6 * 60, notes=("note.cut_for_limit",))
+        self.assertEqual(attempts, ["bluearchive"])
+        self.assertEqual([key for key, _ in reports[0].notes], ["note.cut_for_limit"])
 
     def test_games_not_reached_are_named(self):
         attempts, reports, _ = self.play(deadline=999, games=("arknights", "bluearchive"))
@@ -306,3 +322,93 @@ class OrderTest(unittest.TestCase):
             runner.run_games(cfg, None, "en", {"mute": False}, lambda m: None)
         self.assertEqual(ran[:2], ["genshin", "zzz"])
         self.assertEqual(len(ran), 7)
+
+
+class GameTimeTest(unittest.TestCase):
+    """16 Dec 2026 and the review of 23 Dec: each game's longest time was counted from its own
+    start (Star Rail 240 min, Wuthering Waves 90 and a restart). Late in the morning that
+    reached past the 6 hours Windows gives the scheduled run, and a run ended by Windows
+    sends no report."""
+
+    def game(self, deadline):
+        game = Game({})
+        game.deadline = deadline
+        return game
+
+    def test_a_games_own_time_when_there_is_enough(self):
+        with mock.patch.object(runner.time, "time", lambda: 1000.0):
+            for deadline in (None, 1000 + 3600, 1000 + 7200):
+                game = self.game(deadline)
+                self.assertEqual(game.time_for(3600), 3600)
+                self.assertIsNone(game.cut_at)
+
+    def test_only_what_the_run_has_left(self):
+        with mock.patch.object(runner.time, "time", lambda: 1000.0):
+            game = self.game(1000 + 1500)
+            self.assertEqual(game.time_for(3600), 1500)
+            self.assertEqual(game.cut_at, 2500)
+            self.assertEqual(self.game(900).time_for(3600), 0)   # never less than nothing
+
+    def test_every_game_asks(self):
+        import pathlib
+        folder = pathlib.Path(runner.__file__).parent / "games"
+        for name in ("arknights", "bluearchive", "custom", "endfield", "genshin", "starrail", "wuthering", "zzz"):
+            self.assertIn("self.time_for(", (folder / f"{name}.py").read_text(encoding="utf-8"), name)
+
+    def cut(self, status=R.PARTIAL, now=2500.0, notes=(("note.timeout", {"minutes": 25}),)):
+        game = self.game(2500.0)
+        game.cut_at = 2500.0
+        rep = R.GameReport("starrail")
+        rep.add("main", status)
+        for key, params in notes:
+            rep.note(key, **params)
+        with mock.patch("builtins.print", lambda *a, **k: None):
+            return runner.cut_for_limit(rep, game, now=now), rep
+
+    def test_the_report_says_time_ran_out_not_that_it_hung(self):
+        said, rep = self.cut()
+        self.assertTrue(said)
+        self.assertEqual(rep.notes, [("note.cut_for_limit", {"hours": 6})])
+        for lang, words, todo in (("en", "6 hours", "by hand"), ("zh", "6 小时", "手动")):
+            self.assertIn(words, R.render_game(rep, lang))
+            self.assertIn(todo, R.actions(rep, lang)[0])
+        self.assertTrue(runner.end_shot_wanted(rep))   # the picture of where it was goes along
+
+    def test_a_game_that_finished_is_left_as_it_is(self):
+        said, rep = self.cut(status=R.OK, notes=())
+        self.assertFalse(said)
+        self.assertEqual(rep.notes, [])
+
+    def test_one_that_ended_long_before_was_not_cut(self):
+        said, rep = self.cut(now=2500.0 - 600)
+        self.assertFalse(said)
+        self.assertEqual([key for key, _ in rep.notes], ["note.timeout"])
+
+    def test_a_game_with_time_enough_is_never_said_to_be_cut(self):
+        rep = R.GameReport("starrail")
+        rep.add("main", R.FAIL)
+        self.assertFalse(runner.cut_for_limit(rep, self.game(None), now=10 ** 10))
+
+    def test_run_game_says_it(self):
+        clock = {"now": 1000.0}
+
+        class Late(Game):
+            id = "starrail"
+
+            def missing_settings(self):
+                return []
+
+            def run(self):
+                clock["now"] += self.time_for(240 * 60)   # goes on for as long as it may
+                rep = self.new_report()
+                rep.add("main", R.PARTIAL)
+                rep.note("note.timeout", minutes=30)
+                return rep
+        with mock.patch.object(runner.time, "time", lambda: clock["now"]), \
+                mock.patch.object(runner.toolupdate, "read_version", lambda gid, cfg: None), \
+                mock.patch.object(runner, "explain", lambda rep, cfg, game: rep), \
+                mock.patch("builtins.print", lambda *a, **k: None):
+            rep = runner.run_game(Late, {}, "en", wait_reset=False, deadline=1000 + 30 * 60)
+        self.assertEqual(clock["now"], 1000 + 30 * 60)   # ended as the run had to, not 4 hours on
+        self.assertEqual([key for key, _ in rep.notes], ["note.cut_for_limit"])
+

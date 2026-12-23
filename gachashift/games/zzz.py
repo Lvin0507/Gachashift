@@ -153,6 +153,7 @@ class ZenlessZoneZero(Game):
         return self.game_started
 
     def run(self, timeout=3600):
+        timeout = self.time_for(timeout)   # less when the scheduled run must be over sooner
         od_dir = self.cfg["od_dir"]
         # The runtime launcher pulls the latest code first when auto_update_code is on (the
         # default) and runs it in the same process, without an update prompt; the older full

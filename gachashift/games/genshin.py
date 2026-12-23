@@ -452,6 +452,7 @@ class Genshin(Game):
         return (SERVER_UTC.get(self.cfg.get("server"), 8), 4)
 
     def run(self, start_timeout=180, timeout=3600):
+        timeout = self.time_for(timeout)   # less when the scheduled run must be over sooner
         exe = self.cfg["bgi_path"]
         folder = os.path.dirname(exe)
         config = self.cfg.get("onedragon_config") or "默认配置"

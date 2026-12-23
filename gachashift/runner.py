@@ -29,6 +29,8 @@ RETRY_MAX_MINUTES = 40
 # at 08:59 of a run started at 04:00, and at 10:00 the run was gone). So the report is kept
 # clear of it: nothing is begun that wouldn't be done this long before the limit.
 LIMIT_MARGIN_MINUTES = 10
+BEGIN_MINUTES = 5        # a game isn't begun with less than this left: it would only be opened and closed
+CUT_SLACK = 60           # seconds: a game that ended this close to the limit was ended for it
 REDO_MINUTES = 15        # what a redo of a game's unfinished tasks is taken to need
 SHORTEST_RETRY_MINUTES = 10
 AFTER_UPDATE_MINUTES = 20   # kept for playing a game once its client update is done
@@ -275,6 +277,7 @@ def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None
             rep.screenshot = game.shot or ""
             rep.failure_shots = list(game.failure_shots)
         note_tool_update(rep, game.id, before, game_cfg)
+        cut_for_limit(rep, game)
         if game.stalled:
             rep.note("note.stalled", minutes=game.stalled)
         rep.update = game.update
@@ -287,6 +290,19 @@ def run_game(game_cls, game_cfg, lang, wait_reset=True, shots=None, updates=None
         rep.screenshot = game.shot or ""
         rep.failure_shots = list(game.failure_shots)
         return explain(rep, game_cfg, game)
+
+
+def cut_for_limit(rep, game, now=None):
+    """Say so when the game was ended because the scheduled run had to be over, not because
+    its own longest time had passed: "timed out after 37 min" read as a game that hung."""
+    cut_at = getattr(game, "cut_at", None)
+    now = now if now is not None else time.time()
+    if cut_at is None or now < cut_at - CUT_SLACK or R.outcome(rep) == "ok":
+        return False
+    rep.notes = [(key, params) for key, params in rep.notes if key != "note.timeout"]
+    rep.note("note.cut_for_limit", hours=RUN_LIMIT_HOURS)
+    print(f"[{ts()}] {game.id}: ended before its own longest time, the scheduled run's time is nearly up")
+    return True
 
 
 def note_tool_update(rep, gid, before, game_cfg):
@@ -323,7 +339,7 @@ def remove_file(path):
 
 
 # Notes that say the run itself ended badly: the screen at the end shows why
-END_SHOT_NOTES = ("note.error", "note.stalled", "note.timeout", "note.not_started", "note.no_records",
+END_SHOT_NOTES = ("note.error", "note.stalled", "note.timeout", "note.cut_for_limit", "note.not_started", "note.no_records",
                   "note.no_done_marker", "note.maybe_update", "note.update_failed",
                   "note.baas_not_started", "note.baas_stopped_after_work", "note.baas_stuck_at",
                   "note.baas_stopped_at", "note.baas_closed_with_dailies", "note.baas_stuck_twice",
@@ -585,7 +601,7 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
             for number, game_cls in enumerate(todo, 1):
                 gid = game_cls.id
                 game_cfg = cfg["games"].get(gid, {})
-                if not fits(deadline, 0):
+                if not fits(deadline, BEGIN_MINUTES * 60):
                     # Windows is about to end the run: say so while a report can still go out
                     # with the games still waiting for an update: the place kept for one is
                     # empty, and read as "nothing got done" in a game that was never begun
@@ -675,7 +691,8 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
             needed = REDO_MINUTES * 60 if redo else max(reports[index].seconds, SHORTEST_RETRY_MINUTES * 60)
             if not fits(deadline, needed):
                 log(f"[{ts()}] " + t(lang, "log.no_time_to_retry", game=game_name(game_cls.id, lang)))
-                reports[index].note("note.no_time_to_retry", hours=RUN_LIMIT_HOURS)
+                if not any(key == "note.cut_for_limit" for key, _ in reports[index].notes):
+                    reports[index].note("note.no_time_to_retry", hours=RUN_LIMIT_HOURS)   # it says so already
                 continue
             first_updates = [(k, p) for k, p in reports[index].notes if k in toolupdate.UPDATE_NOTES]
             log(f"[{ts()}] " + t(lang, RETRY_LOGS[why], game=game_name(game_cls.id, lang)))

@@ -258,6 +258,7 @@ class Endfield(Game):
         return (None, path) if in_library or self.cfg.get("via_steam") else None
 
     def run(self, timeout=5400):
+        timeout = self.time_for(timeout)   # less when the scheduled run must be over sooner
         path = self.cfg["maaend_path"]
         folder = os.path.dirname(path)
         log = os.path.join(self.cfg["log_dir"], "go-service.log")

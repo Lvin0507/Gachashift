@@ -132,6 +132,7 @@ class Game:
 
     def __init__(self, cfg):
         self.cfg = cfg
+        self.cut_at = None    # when the game is ended for the run's limit, before its own longest time
         self.shot_dir = None  # set by the runner when failure screenshots are on
         self.shot = None      # the screenshot taken before cleanup, if any
         self.stalled = 0      # minutes without progress, if the game was ended for that
@@ -145,6 +146,21 @@ class Game:
         # set by run() once the tool's log can be read: a report of the log so far, for the
         # App's list of tasks while the game runs (see live.task_states)
         self.live = None
+
+    def time_for(self, seconds):
+        """How long the game may take: its own longest time, or only what is left before the
+        scheduled run must be over (16 Dec 2026: Star Rail's 240 min and Wuthering Waves'
+        90 min were counted from the game's start, wherever in the morning that was; a game
+        late in the run was still going when Windows ended the task, and no report came).
+        self.cut_at is then when it is ended."""
+        deadline = getattr(self, "deadline", None)
+        if deadline is None:
+            return seconds
+        left = deadline - time.time()
+        if left >= seconds:
+            return seconds
+        self.cut_at = deadline
+        return max(left, 0)
 
     def progress(self):
         """A report parsed from what the tool has logged so far, or None when there is nothing

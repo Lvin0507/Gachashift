@@ -225,6 +225,7 @@ class StarRail(Game):
             limit = max(30, int(self.cfg.get("time_limit") or 240)) * 60
         except (TypeError, ValueError):
             limit = 240 * 60
+        limit = self.time_for(limit)   # less when the scheduled run must be over sooner
         log = log_path(m7_path)
         offset = log_size(log)
         rep = self.new_report()

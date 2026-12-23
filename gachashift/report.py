@@ -181,6 +181,8 @@ def actions(report, lang):
     for key, params in report.notes:
         if key == "note.client_outdated":
             return [t(lang, "action.client_outdated", game=game, **params)]
+        if key == "note.cut_for_limit":
+            return [t(lang, "action.cut_for_limit", game=game)]
         if key == "note.update_run_ending":
             return [t(lang, "action.update_unfinished", game=game)]
         if key == "note.terms":

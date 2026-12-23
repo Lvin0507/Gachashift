@@ -194,6 +194,7 @@ class Arknights(Game):
         return WindowsScreen(processes=gryphlink_processes, game_exes=self.game_exes())
 
     def run(self, timeout=1800):
+        timeout = self.time_for(timeout)   # less when the scheduled run must be over sooner
         path, log = self.cfg["maa_path"], self.cfg["maa_log"]
         offset = log_size(log)
         folder = os.path.dirname(path)

@@ -327,6 +327,7 @@ class CustomGame(Game):
             limit = max(1, int(c.get("max_minutes") or DEFAULTS["max_minutes"])) * 60
         except (TypeError, ValueError):
             limit = DEFAULTS["max_minutes"] * 60
+        limit = self.time_for(limit)   # less when the scheduled run must be over sooner
         folder = os.path.dirname(program)
         log = LogSource(c.get("log") or "")
         log.start()

@@ -216,8 +216,10 @@ STUCK_AFTER_UPDATE = (
 
 
 class RestartAfterUpdateTest(unittest.TestCase):
-    def play(self, texts, **cfg):
+    def play(self, texts, left=None, **cfg):
         game = W.WutheringWaves(dict(DEFAULT_CONFIG["games"]["wuthering"], **cfg))
+        if left is not None:
+            game.deadline = W.time.time() + left   # the scheduled run must be over then
         logs = iter(texts)
         attempts = []
 
@@ -251,6 +253,19 @@ class RestartAfterUpdateTest(unittest.TestCase):
         self.assertIn(("note.ww_restarted", {}), rep.notes)
         self.assertEqual(R.outcome(rep), "ok")
         self.assertIn("note.ww_restarted", R.INFO_NOTES)
+
+    def test_no_longer_than_the_scheduled_run_has_left(self):
+        # 90 min and then at least 10 more for the restart, wherever in the morning it began
+        rep, attempts = self.play([FARMED], left=40 * 60)
+        self.assertLess(abs(attempts[0] - 40 * 60), 5)
+        rep, attempts = self.play([STUCK_AFTER_UPDATE, FARMED], left=20 * 60)
+        self.assertEqual(len(attempts), 2)
+        self.assertLessEqual(attempts[1], 20 * 60)
+
+    def test_no_restart_with_the_run_all_but_over(self):
+        rep, attempts = self.play([STUCK_AFTER_UPDATE, FARMED], left=200)
+        self.assertEqual(len(attempts), 1)
+        self.assertNotIn("note.ww_restarted", [k for k, _ in rep.notes])
 
     def test_only_once(self):
         rep, attempts = self.play([STUCK_AFTER_UPDATE, STUCK_AFTER_UPDATE, FARMED])
