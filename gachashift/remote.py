@@ -236,13 +236,14 @@ def wait_for_plan(log=print, now=datetime.datetime.now, wait=None):
     """Before the scheduled run: "skip" after /skip, "now" after /run (start without asking
     whoever is at the PC), else "go", once a /later time has come. /run, /cancel or a new
     /later sent while waiting are seen within half a minute."""
-    from .system import StopRequested, clear_stop, pause, ts
+    from .system import KeepAwake, StopRequested, clear_stop, pause, ts
     wait = wait or pause
     day = now().date()
     if read_plan(day) is None:
         return "go"
     write_json(waiting_file(), dict(own_process(), kind="later", day=day.isoformat()))
     told = None
+    awake = KeepAwake().__enter__()   # a PC that went to sleep here would start at no time at all
     try:
         while True:
             plan = read_plan(day)
@@ -273,10 +274,18 @@ def wait_for_plan(log=print, now=datetime.datetime.now, wait=None):
         clear_plan()
         return "skip"
     finally:
+        awake.__exit__(None, None, None)
         remove(waiting_file())
 
 
 # ---------- the commands ----------
+
+def latest_later(scheduled_start):
+    """The latest a postponed run can begin. It waits inside the scheduled task, which Windows
+    ends RUN_LIMIT_HOURS after the scheduled time whatever it is doing: a run put off past that
+    never started, and nothing said so."""
+    from .winutil import RUN_LIMIT_HOURS
+    return scheduled_start + datetime.timedelta(hours=RUN_LIMIT_HOURS - 1)
 
 def next_run(scheduled, now):
     """When the scheduled task next fires, from its "HH:MM"; None without a schedule."""
@@ -455,7 +464,11 @@ class Remote:
         if kind == "busy":
             return self.tr("remote.later_busy")
         if kind == "later":
-            set_plan(datetime.date.fromisoformat(info["day"]), at=at)
+            day = datetime.date.fromisoformat(info["day"])
+            began = self.scheduled()
+            if parse_time(began or "") and at_time(day, at) > latest_later(at_time(day, began)):
+                return self.too_late(at_time(day, began))
+            set_plan(day, at=at)
             return self.tr("remote.postponed", day=self.tr("remote.today"), at=at)
         now = self.now()
         when = next_run(self.scheduled(), now)
@@ -463,8 +476,15 @@ class Remote:
             return self.tr("remote.status_no_schedule")
         if at_time(when.date(), at) <= when:
             return self.tr("remote.later_earlier", at=f"{when:%H:%M}")
+        if at_time(when.date(), at) > latest_later(when):
+            return self.too_late(when)
         set_plan(when.date(), at=at)
         return self.tr("remote.postponed", day=day_word(when, now, self.lang), at=at)
+
+    def too_late(self, scheduled_start):
+        from .winutil import RUN_LIMIT_HOURS
+        return self.tr("remote.later_too_late", at=f"{scheduled_start:%H:%M}", hours=RUN_LIMIT_HOURS,
+                       latest=f"{latest_later(scheduled_start):%H:%M}", prefix=self.prefix)
 
     def do_run(self, args):
         """Through the scheduled task, which has the admin rights the games need. It is told

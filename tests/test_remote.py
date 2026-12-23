@@ -135,6 +135,18 @@ class CommandsTest(Folder):
         self.running(started="05:00:00")
         self.assertEqual(self.ask("/later 08:00"), RM.t("en", "remote.already_running"))
 
+    def test_later_than_windows_lets_the_run_live(self):
+        # the run waits inside the 05:00 task, which Windows ends at 11:00
+        self.assertIn("10:00 at the latest", self.ask("/later 10:30"))
+        self.assertIsNone(self.note("plan.json"))
+        self.assertIn("10:00", self.ask("/later 10:00"))
+        self.assertEqual(self.note("plan.json")["at"], "10:00")
+        self.running("later", day=DAY.isoformat())
+        self.assertIn("!skip", self.remote().__class__(copy.deepcopy(DEFAULT_CONFIG), "zh", self.bot,
+                                                       now=lambda: self.now, scheduled=lambda: "05:00",
+                                                       prefix="!").handle("!later 11:30"))
+        self.assertEqual(self.note("plan.json")["at"], "10:00")
+
     def test_run(self):
         RM.set_plan(DAY, skip=True)
         self.assertEqual(self.ask("/run"), RM.t("en", "remote.starting"))
