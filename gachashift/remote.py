@@ -99,8 +99,18 @@ def remove(path):
 
 
 def pid_alive(info):
+    """True while the process a pid file names is running. With "created" in it, another
+    process that got the same number (after a restart of the PC, say) doesn't count."""
     try:
-        return bool(info) and psutil.pid_exists(int(info.get("pid", -1)))
+        pid = int(info.get("pid", -1)) if info else -1
+        if not psutil.pid_exists(pid):
+            return False
+        created = info.get("created")
+        return created is None or abs(psutil.Process(pid).create_time() - created) < 2
+    except psutil.NoSuchProcess:
+        return False
+    except psutil.Error:
+        return True
     except (TypeError, ValueError):
         return False
 
@@ -597,8 +607,9 @@ def claim(pid_path=None):
     other = read_json(pid_path)
     if pid_alive(other) and other.get("pid") != os.getpid():
         return False
-    write_json(pid_path, {"pid": os.getpid()})
-    atexit.register(lambda: read_json(pid_path) == {"pid": os.getpid()} and remove(pid_path))
+    mine = {"pid": os.getpid(), "created": psutil.Process().create_time()}
+    write_json(pid_path, mine)
+    atexit.register(lambda: (read_json(pid_path) or {}).get("pid") == mine["pid"] and remove(pid_path))
     return True
 
 
@@ -713,10 +724,13 @@ def listen(load=load_config, make_bot=Bot, make_discord=DiscordBot, sleep=time.s
 # ---------- starting and stopping the listener (the App's switch) ----------
 
 def listener_command():
-    """The command line that starts the listener without a window."""
+    """The command line that starts the listener without a window, from any folder: Windows
+    runs it at login outside Gachashift's, where `python -m gachashift` finds nothing and ends
+    without a word (23 Dec 2026: no command was answered after a restart)."""
     from .winutil import self_command
     program, arguments = self_command("--listen")
     if not getattr(sys, "frozen", False):
+        arguments = f'"{app_dir() / "Gachashift.py"}" run --listen'
         quiet = os.path.join(os.path.dirname(program), "pythonw.exe")
         if os.path.exists(quiet):
             program = quiet
@@ -740,6 +754,18 @@ def set_autostart(on):
     except OSError as e:
         print(f"Could not change the start at login: {e}")
         return False
+
+
+def refresh_autostart():
+    """Put right a start at login written before 23 Dec 2026, which only worked from
+    Gachashift's folder. True when it was changed."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as key:
+            now = winreg.QueryValueEx(key, RUN_VALUE)[0]
+    except (ImportError, OSError):
+        return False   # off, or not Windows
+    return "-m gachashift" in now and set_autostart(True)
 
 
 def listener_running():

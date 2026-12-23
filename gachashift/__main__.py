@@ -70,7 +70,8 @@ def main():
 
     if args.listen:
         start_run_log(name="remote")
-        from .remote import listen
+        from .remote import listen, refresh_autostart
+        refresh_autostart()
         listen()
         return
     start_run_log()

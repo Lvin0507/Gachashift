@@ -6,9 +6,13 @@ import datetime
 import json
 import os
 import pathlib
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
+
+import psutil
 
 from gachashift import remote as RM
 from gachashift.config import DEFAULT_CONFIG
@@ -437,6 +441,39 @@ class TextsTest(unittest.TestCase):
         self.assertEqual(RM.next_run("05:00", at(4, 0)), at(5, 0))
         self.assertEqual(RM.next_run("05:00", at(6, 0)), at(5, 0, DAY + datetime.timedelta(days=1)))
         self.assertIsNone(RM.next_run(None, at(6, 0)))
+
+
+class StartAtLoginTest(unittest.TestCase):
+    def test_the_command_works_from_any_folder(self):
+        # 23 Dec: Windows starts it at login outside Gachashift's folder
+        program, arguments = RM.listener_command()
+        script = arguments.split('"')[1]
+        self.assertTrue(os.path.isabs(script) and os.path.isfile(script))
+        with tempfile.TemporaryDirectory() as elsewhere:
+            done = subprocess.run([sys.executable, script, "run", "--help"], cwd=elsewhere,
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("--listen", done.stdout)
+        self.assertTrue(arguments.endswith("run --listen"))
+
+    def refresh(self, value):
+        winreg = mock.MagicMock()
+        winreg.QueryValueEx.return_value = (value, 1)
+        with mock.patch.dict(sys.modules, winreg=winreg), \
+                mock.patch.object(RM, "set_autostart", return_value=True) as wrote:
+            return RM.refresh_autostart(), wrote.call_count
+
+    def test_an_old_start_is_put_right(self):
+        self.assertEqual(self.refresh('"C:/py/pythonw.exe" -m gachashift --listen'), (True, 1))
+        program, arguments = RM.listener_command()
+        self.assertEqual(self.refresh(f'"{program}" {arguments}'), (False, 0))
+
+    def test_a_reused_process_number_is_not_the_listener(self):
+        now = psutil.Process().create_time()
+        self.assertTrue(RM.pid_alive({"pid": os.getpid(), "created": now}))
+        self.assertFalse(RM.pid_alive({"pid": os.getpid(), "created": now - 3600}))
+        self.assertTrue(RM.pid_alive({"pid": os.getpid(), "started": "04:00:00"}))   # running.json
+        self.assertFalse(RM.pid_alive(None))
 
 
 if __name__ == "__main__":
