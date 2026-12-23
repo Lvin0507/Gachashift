@@ -1,0 +1,30 @@
+{"level":"info","task":"LaunchGamePC","time":"2026-12-23T04:02:48+08:00","message":"Pretask succeeded"}
+{"level":"debug","task_id":200000001,"entry":"StashBackpackEntry","time":"2026-12-23T04:02:53+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000002,"entry":"DijiangRewards","time":"2026-12-23T04:04:00+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"info","component":"AddItemData","item_id":"item_spaceship_credit","item_name":"信用","delta":400,"time":"2026-12-23T04:04:29+08:00","message":"item quantity added from recognition"}
+{"level":"debug","task_id":200000003,"entry":"OutpostTradingSchedule","time":"2026-12-23T04:05:16+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000004,"entry":"AutoStockStapleSchedule","time":"2026-12-23T04:06:36+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000005,"entry":"AutoStockpileMain","time":"2026-12-23T04:07:48+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000006,"entry":"DeliveryJobsMain","time":"2026-12-23T04:07:58+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"error","component":"AutoDeliveryResolveDestinationAction","destination":"deliver_target_map02_lv005_02","depot":"domain_2_lv005_depot_1","time":"2026-12-23T04:08:29+08:00","message":"delivery destination is zipline-only but navigation is configured to walk"}
+{"level":"info","task_id":200000006,"entry":"DeliveryJobsMain","time":"2026-12-23T04:08:30+08:00","message":"Task failed, showing feedback hint"}
+{"level":"debug","task_id":200000007,"entry":"OutpostTradingSchedule","time":"2026-12-23T04:08:30+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000008,"entry":"AutoStockStapleSchedule","time":"2026-12-23T04:09:44+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000009,"entry":"AutoStockpileMain","time":"2026-12-23T04:11:38+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000010,"entry":"AutoSellMain","time":"2026-12-23T04:11:48+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000011,"entry":"DeliveryJobsMain","time":"2026-12-23T04:12:41+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"error","component":"AutoDeliveryResolveDestinationAction","destination":"deliver_target_map02_lv005_02","depot":"domain_2_lv005_depot_1","time":"2026-12-23T04:13:14+08:00","message":"delivery destination is zipline-only but navigation is configured to walk"}
+{"level":"info","task_id":200000011,"entry":"DeliveryJobsMain","time":"2026-12-23T04:13:14+08:00","message":"Task failed, showing feedback hint"}
+{"level":"debug","task_id":200000012,"entry":"EnvironmentMonitoringMain","time":"2026-12-23T04:13:14+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000013,"entry":"TrialOfSwordmancyMain","time":"2026-12-23T04:14:42+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000014,"entry":"SeizeDeliveryJobsCheckOngoingJob","time":"2026-12-23T04:17:35+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"info","component":"AutoDeliveryResolveDestinationAction","requestedDestination":"","areaText":"试验园区","destinationText":"把货物尽可能完整地交给裴令容","destination":"deliver_target_map02_lv005_02","depot":"domain_2_lv005_depot_1","matchedArea":"试验园区","matchedDestination":"裴令容","matchedObjective":"裴令容","similarity":1,"runnerUpSimilarity":0,"areaSimilarity":1,"areaRunnerUpSimilarity":0.25,"area":"TestArea","zip":true,"walkOnly":false,"verifyName":false,"routeNode":"AutoDeliveryRouteDestinationDeliverTargetMap02Lv00502WithZipline","retryRouteNode":"AutoDeliveryRouteDestinationRetryDeliverTargetMap02Lv00502","time":"2026-12-23T04:17:49+08:00","message":"resolved delivery job destination"}
+{"level":"info","component":"CharacterSearchAction","time":"2026-12-23T04:18:42+08:00","message":"target not found after circle search"}
+{"level":"debug","task_id":200000014,"entry":"SeizeDeliveryJobsCheckOngoingJob","time":"2026-12-23T04:18:43+08:00","message":"Task failed but entry is not in feedback hint list, skip feedback hint"}
+{"level":"debug","task_id":200000015,"entry":"VisitFriendsMain","time":"2026-12-23T04:18:43+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000016,"entry":"VisitFriendsMain","time":"2026-12-23T04:23:05+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000017,"entry":"CreditShoppingMain","time":"2026-12-23T04:23:29+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"info","component":"AddItemData","item_id":"item_spaceship_credit","item_name":"信用","delta":300,"time":"2026-12-23T04:23:45+08:00","message":"item quantity added from recognition"}
+{"level":"debug","task_id":200000018,"entry":"GiftOperatorMain","time":"2026-12-23T04:24:23+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000019,"entry":"DailyRewardStart","time":"2026-12-23T04:26:06+08:00","message":"Checking aspect ratio before task execution"}
+{"level":"debug","task_id":200000020,"entry":"MXU_KILLPROC","time":"2026-12-23T04:27:37+08:00","message":"Checking aspect ratio before task execution"}

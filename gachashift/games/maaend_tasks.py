@@ -20,6 +20,10 @@ REDO_NAME, REDO_ID = "Gachashift 补做", "gachashift-redo"
 REDO_STATUSES = (R.FAIL, R.PARTIAL, R.SKIPPED, R.WARN)
 # run again with any redo: it claims the rewards for what the redo finishes (delivery rewards)
 REDO_ALWAYS = ("DailyRewards",)
+# A delivery MaaEnd can't make (see endfield.ZIPLINE_ONLY). The redo leaves the delivery tasks
+# alone then, so the first run's note about them is still true after it
+ZIPLINE_NOTE = "note.endfield_zipline"
+KEPT_NOTES = (ZIPLINE_NOTE,)
 # A leading emoji in MaaEnd's labels ("🎁赠送礼物") is left out of the report
 LEADING_SYMBOLS = re.compile(r"^[^\w぀-ヿ㐀-鿿]+")
 
@@ -168,6 +172,17 @@ def plan(cfg, aliases=None, instance_name=None):
     return entries, labels
 
 
+def recipient_names(folder, destination):
+    """{"zh": name, "en": name} of a delivery's recipient, from MaaEnd's own list of them
+    (data/AutoDelivery/catalog.json), or {} when it isn't there."""
+    catalog = load_jsonc(os.path.join(folder, "data", "AutoDelivery", "catalog.json"))
+    for entry in (catalog.get("destinations") if isinstance(catalog, dict) else None) or []:
+        if isinstance(entry, dict) and destination and entry.get("id") == destination:
+            names = entry.get("name") if isinstance(entry.get("name"), dict) else {}
+            return {lang: names[key] for lang, key in (("zh", "zh_cn"), ("en", "en_us")) if names.get(key)}
+    return {}
+
+
 def unfinished(rep):
     """The entries of a run worth running again: failed, half done, or never reached."""
     return [t.key for t in rep.tasks if t.status in REDO_STATUSES and t.key not in (LAUNCH, CLOSE)]
@@ -247,8 +262,11 @@ def merge_redo(first, redo, entries):
         else:
             task.status, task.detail = new.status, new.detail
     merged.labels.update(redo.labels)
-    # the first run's problem notes are about what the redo just did again; keep its news
-    merged.notes = [n for n in merged.notes if n[0] in R.INFO_NOTES] + list(redo.notes)
+    # the first run's problem notes are about what the redo just did again; keep its news, and
+    # what it says about tasks the redo left alone
+    said_again = {key for key, _ in redo.notes}
+    merged.notes = [n for n in merged.notes
+                    if n[0] in R.INFO_NOTES or (n[0] in KEPT_NOTES and n[0] not in said_again)] + list(redo.notes)
     if redone:
         merged.note("note.redid", count=redone)
     else:
