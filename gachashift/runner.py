@@ -587,8 +587,12 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
                 game_cfg = cfg["games"].get(gid, {})
                 if not fits(deadline, 0):
                     # Windows is about to end the run: say so while a report can still go out
-                    left = ", ".join(game_name(g.id, lang) for g in todo[number - 1:])
+                    # with the games still waiting for an update: the place kept for one is
+                    # empty, and read as "nothing got done" in a game that was never begun
+                    waiting = [g for index, g, _, _ in later if getattr(reports[index], "waiting", False)]
+                    left = ", ".join(game_name(g.id, lang) for g in waiting + todo[number - 1:])
                     log(f"[{ts()}] " + t(lang, "log.out_of_time", games=left))
+                    reports = played(reports)
                     rep = R.GameReport("system")
                     rep.note("note.out_of_time", games=left, hours=RUN_LIMIT_HOURS)
                     reports.append(rep)

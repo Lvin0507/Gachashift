@@ -183,6 +183,36 @@ class TimeLimitTest(unittest.TestCase):
         self.assertIn("Blue Archive", params["games"])
         self.assertIn("Arknights", R.render_all(reports, "zh") + R.render_all(reports, "en"))
 
+    def test_a_game_still_waiting_for_its_update_is_named_too(self):
+        # its place in the report was empty, which read as "nothing got done"
+        clock = {"now": 1000.0}
+
+        def fake(gid):
+            class Fake(Game):
+                id = gid
+            return Fake
+        games = ("wuthering", "arknights")
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        for gid in cfg["games"]:
+            cfg["games"][gid] = {"enabled": gid in games, "days": list(range(7))}
+        updates = mock.Mock()
+        updates.failed = {}
+        updates.steam_check.return_value = updates.hoyoplay_check.return_value = None
+
+        def blocking(game):
+            clock["now"] += 100   # the limit comes between the two games
+            return object() if game.id == "wuthering" else None
+        updates.blocking.side_effect = blocking
+        with mock.patch.object(runner, "ordered", lambda cfg: [fake(g) for g in games]), \
+                mock.patch.object(runner.time, "time", lambda: clock["now"]):
+            reports, _ = runner.run_games(cfg, None, "en", {"mute": False}, lambda m: None,
+                                          updates=updates, deadline=1050)
+        self.assertEqual([rep.game for rep in reports], ["system"])
+        games_left = reports[0].notes[0][1]["games"]
+        self.assertIn("Wuthering Waves", games_left)
+        self.assertIn("Arknights", games_left)
+        self.assertNotIn("nothing got done", R.render_all(reports, "en", compact=True))
+
     def test_update_still_going_when_the_run_must_end(self):
         # 16 Dec 2026: the wait for Wuthering Waves' client update lasted until Windows ended
         # the run; no report came
