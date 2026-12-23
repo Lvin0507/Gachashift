@@ -449,6 +449,15 @@ class FakeUpdates:
         self.finished = True
 
 
+class SteamLibraryTest(unittest.TestCase):
+    def test_a_game_in_steams_library_is_updated_by_steam(self):
+        from gachashift.games.endfield import Endfield
+        path = "D:\\SteamLibrary\\steamapps\\common\\Endfield\\Endfield.exe"
+        self.assertEqual(Endfield({"game_path": path, "via_steam": False}).steam_app(), (None, path))
+        self.assertIsNone(Endfield({"game_path": "D:\\GRYPHLINK\\games\\Endfield.exe"}).steam_app())
+        self.assertIsNone(Endfield({}).steam_app())
+
+
 class RunnerTest(unittest.TestCase):
     def config(self, *gids):
         cfg = copy.deepcopy(DEFAULT_CONFIG)

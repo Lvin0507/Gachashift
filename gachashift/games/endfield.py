@@ -251,8 +251,11 @@ class Endfield(Game):
         return WindowsScreen(processes=gryphlink_processes, game_exes=self.game_exes())
 
     def steam_app(self):
-        # MaaEnd's Steam option: found by the folder of the game's exe
-        return (None, self.cfg.get("game_path") or "") if self.cfg.get("via_steam") else None
+        # found by the folder of the game's exe. Steam updates the game in its library also
+        # when MaaEnd starts it without Steam
+        path = self.cfg.get("game_path") or ""
+        in_library = "/steamapps/common/" in path.replace("\\", "/").lower()
+        return (None, path) if in_library or self.cfg.get("via_steam") else None
 
     def run(self, timeout=5400):
         path = self.cfg["maaend_path"]

@@ -12,6 +12,18 @@ from gachashift.games.starrail import StarRail
 from gachashift.i18n import STRINGS
 
 PICTURE = ([(20, 20, 20)] * (48 * 27), 48, 27)
+YELLOW = (255, 217, 41)
+
+
+def page(*boxes):
+    """HoYoPlay's page at 480x270 with yellow boxes (left, top, right, bottom), as laid out in
+    the player's pictures of Star Rail 4.8 (23 Dec 2026)."""
+    return [YELLOW if any(l <= x < r and t <= y < b for l, t, r, b in boxes) else (20, 20, 20)
+            for y in range(270) for x in range(480)], 480, 270
+
+
+UPDATE_GAME = page((345, 226, 433, 247))      # "Update Game" and "Start Game" look the same
+DOWNLOADING = page((352, 258, 372, 266))      # the button is dark; something yellow in the art
 
 
 class Launcher:
@@ -25,6 +37,7 @@ class Launcher:
         self.has_window, self.starts_game = window, starts_game
         self.downloading, self.clicks, self.opened, self.closed = already, 0, [], 0
         self.unpacks, self.finished_at = unpacks, None
+        self.pictures = [PICTURE]   # by the number of clicks so far
         self.written, self.game_exes = 0, ("GenshinImpact.exe",)
 
     def update(self, **more):
@@ -64,7 +77,7 @@ class Launcher:
         pass
 
     def picture(self, hwnd):
-        return PICTURE
+        return self.pictures[min(self.clicks, len(self.pictures) - 1)]
 
     def dialogs(self, hwnd):
         return []
@@ -111,6 +124,39 @@ class HoyoUpdateTest(unittest.TestCase):
         self.assertEqual(hyp.update().begin(), "hint.update_no_progress")
         self.assertEqual((hyp.clicks, hyp.closed), (2, 1))
         self.assertEqual(Launcher(window=False).update().begin(), "hint.update_no_window")
+
+    def test_the_button_in_the_players_pictures(self):
+        update = Launcher().update()
+        self.assertEqual(update._button(UPDATE_GAME)[1], "seen")
+        self.assertEqual(update._button(DOWNLOADING), (hoyoplay.BUTTON, "gone"))
+
+    def test_a_button_that_turned_dark_is_not_clicked_again(self):
+        hyp = Launcher(starts_on=99)      # nothing read or written yet: slow to get going
+        hyp.pictures = [UPDATE_GAME, DOWNLOADING]
+        self.assertEqual(hyp.update().begin(), "downloading")
+        self.assertEqual(hyp.clicks, 1)
+        hyp = Launcher(starts_on=2)       # still there: the click didn't take
+        hyp.pictures = [UPDATE_GAME]
+        self.assertEqual(hyp.update().begin(), "downloading")
+        self.assertEqual(hyp.clicks, 2)
+
+    def test_the_check_before_the_version_is_written(self):
+        # Star Rail 4.8: 7 minutes of reading, no file changed, config.ini last
+        hyp, read = Launcher(), [0]
+        update = hyp.update()
+        update.usage = lambda: {1: (read[0], 0)}
+        end = 420
+
+        def sleep(seconds):
+            hyp.now += seconds
+            if hyp.now <= end:
+                read[0] += 300_000_000 * seconds
+            else:
+                hyp.version = "7.3.0"
+        update.sleep = sleep
+        update.begun = True
+        self.assertEqual((update.wait(), hyp.clicks), ("done", 0))
+        self.assertGreater(hyp.now, end)
 
     def test_the_click_started_the_game(self):
         hyp = Launcher(starts_on=99, starts_game=True)

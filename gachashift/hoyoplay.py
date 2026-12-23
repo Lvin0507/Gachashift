@@ -9,7 +9,8 @@ learn. Nothing here goes by the picture alone:
 - it is at work when files change in the game's folder (that update finished some nearly every
   minute), or when HYP.exe or a program it started reads or writes a lot (it wrote 5 MB/s, and
   0.05 or less when idle). HYPHelper.exe draws the window: it moves megabytes a second with
-  nothing to do, so it says nothing.
+  nothing to do, so it says nothing. The check of the files before config.ini is written changes
+  none of them for minutes (Star Rail 4.8, 23 Dec: 7), but HYP.exe reads the whole game in it.
 The picture is only used to find the button to click. launcher.exe --game=<biz> opens a game's
 own page (HoYoPlay's shortcuts do the same)."""
 
@@ -26,6 +27,8 @@ LAUNCHER = "HYP.exe"
 DRAWS = "hyphelper.exe"
 BIZ = {"genshin": "hk4e_global", "starrail": "hkrpg_global"}
 BUTTON = (0.85, 0.86)       # where its button is, when the picture doesn't show one clearly
+NEAR = 0.08                 # a button seen further from there is something in the art: while it
+                            # downloads the button is dark, and a yellow scrap was found instead
 WRITING = 1_000_000         # bytes a second written that count as downloading or installing
 READING = 5_000_000         # and read: checking the files writes nothing
 WINDOW_WAIT = 120           # seconds for its window to open
@@ -100,6 +103,7 @@ class HoyoUpdate(LauncherUpdate):
         self.watch_only, self.folder = watch_only, folder
         self.begun = watch_only
         self._last = None
+        self.seen = False   # its button was in the picture at the last click
 
     @staticmethod
     def _close():
@@ -160,9 +164,19 @@ class HoyoUpdate(LauncherUpdate):
                 from .system import kill
                 kill(self.screen.game_exes)
                 return self.finish("hint.update_no_progress")
-            if self._under_way(START_LOOKS):
+            if self._under_way(START_LOOKS) or (self.seen and self._button()[1] == "gone"):
+                # the bright button turned into the dark progress: a second click would pause it
                 return self._downloading(self.screen.window())
         return self.finish("hint.update_no_progress")
+
+    def _button(self, pic=None):
+        """(where the game's button is, "seen"), or (where it should be, "gone")."""
+        from .buttonfind import far_apart, find_button
+        pic = pic or self._picture()[1]
+        if pic is None:
+            return BUTTON, "no picture"
+        spot = find_button(*pic)
+        return (spot, "seen") if spot and not far_apart(spot, BUTTON, NEAR) else (BUTTON, "gone")
 
     def _under_way(self, looks):
         self.busy()
@@ -178,11 +192,11 @@ class HoyoUpdate(LauncherUpdate):
     def _click(self, answer=False):
         """Click the game's button. HoYoPlay asks nothing after it (seen by the player, 22 Dec
         2026), so a question is only looked for, with answer, when a click did nothing."""
-        from .buttonfind import find_button
         hwnd, pic = self._picture()
         if pic is None:
             return False
-        self.position = find_button(*pic) or BUTTON
+        self.position, state = self._button(pic)
+        self.seen = state == "seen"
         before = look(pic, self.position)
         dialogs = set(self.screen.dialogs(hwnd))
         self.screen.click(hwnd, *self.position)
