@@ -34,6 +34,10 @@ Yes, from Telegram: turn on Settings → Telegram → "Control from Telegram", t
 
 From Discord it works the same with a bot of your own (the report's webhook can only post): turn on Settings → Discord (the switch at the top, then "Control from Discord"), paste the bot's token and the channel's ID, and type the commands in that channel starting with `!` (`!status`, `!later 07:30`; `/` works too). The bot needs Message Content Intent turned on in the Developer Portal, or every message reaches it empty; it says so in the channel if that's the case. The steps are under the switch.
 
+### After a restart of the PC, commands from Telegram / Discord aren't answered
+
+The listener starts by itself whenever Windows logs in, so the PC has to be on and logged in (it doesn't answer from the sign-in screen). Earlier versions failed to start it after a restart; this one puts the start at login right by itself. If commands still aren't answered after a restart: open the Gachashift app once. It starts the listener when it finds it isn't running, and restarts are fine from then on. If that doesn't help, check that the remote control switch under Settings → Telegram / Discord is on, and look at `logs/remote_<date>.log`.
+
 ## The morning report
 
 ### A quiet message that keeps changing during the run
@@ -53,6 +57,29 @@ When Gachashift itself fails, it still sends "Gachashift stopped with an error".
 - Does **Send a test message** under Settings → Telegram (or Discord) arrive?
 
 When a run is cut off by a power cut or the PC turning off, the next report starts with "The run that started … never finished".
+
+### The report says "⏳ Not tried again", or names games it didn't get to
+
+Windows ends a scheduled run 6 hours after it started, and then not even the report is sent. So Gachashift wraps up before that: a second attempt that wouldn't finish in time is left out, games not reached by then aren't started, a game still running when time is up is closed ("⏳ Ended before it was done"), and the report says so. Usually one game was stuck for a long time, or was waiting for a big update. To run the games that were left out, use **Test one game** on the Run page. If it happens often, move the schedule earlier, or see which game takes so long every day.
+
+### The report says "📜 The game is asking to accept its updated terms" or "🛠️ The game is closed for maintenance"
+
+- **Terms** (Star Rail's updated user agreement, Blue Archive's terms of use): Gachashift knows the screen but never accepts for you; that is your own decision. The game is ended early with no second try, and "Needs you" says so. Open the game, read and decide, then run it with **Test one game**.
+- **Maintenance** (Blue Archive's メンテナンス中 notice): the game is ended early and the report says it was maintenance. Run it by hand once the maintenance is over.
+
+Other games' terms or maintenance screens aren't recognised yet; they come out as "nothing got done", and the screenshot with the report shows why.
+
+### The report says "⬇️ Not played today"
+
+That game's client was still updating when the run had to end. The update isn't interrupted and goes on downloading; run the game yourself with **Test one game** once it is done, or leave it to the next morning.
+
+### Why did the 04:00 run start before the "latest time" I set?
+
+With someone at the PC, the run waits until the latest time under Settings → Someone at the PC. But a scheduled run has 6 hours in all and keeps 4 of them for the games, so in practice it starts about 1 hour 50 minutes after the scheduled time at the latest, even when the setting says 3 hours. The same goes for `/later`: when the time is too late it tells you the latest it can be; for a later start, send `/skip` now and `/run` when you want it.
+
+### What is the "Last run" card on a game's page?
+
+Under its task list, each game's page shows how its last run went: what failed or needs a look, and what to do about it. The seven dots under it are the last seven days; click one for that day's run, and "Full log" opens History. When Home shows a game in yellow or red, clicking that line brings you here. It shows once the game has run.
 
 ### "Windows was on the lock screen"
 
@@ -99,11 +126,44 @@ Look at the redo lines and the screenshot in the report first. Some failures, li
 
 ### Genshin: the daily commission reward wasn't claimed
 
-Some commissions have no BetterGI script yet, or a fight was lost. The reward can still be claimed with Adventurer Rank points (the `使用历练点完成每日委托` script), or from Katheryne yourself. Turn on both updating subscribed scripts automatically and updating them before a command-line run in BetterGI's script settings, so the commission scripts are current every morning.
+Some commissions have no BetterGI script yet, or a fight was lost. The reward can still be claimed with Adventurer Rank points (the `使用历练点完成每日委托` script), or from Katheryne yourself.
+
+To get all four commissions done more often, the commission script's own notes suggest this (written from the script's notes; not yet checked on my own account):
+
+- In the game, set the daily commission region to **Nod-Krai**: its commissions are all fights, which the script can do; ones like Mondstadt's gliding challenge aren't supported.
+- Use a party that wins reliably: a lost fight is a failed commission.
+- Unlock the teleport waypoints near the commission spots; the script gets there by teleporting.
+ Turn on both updating subscribed scripts automatically and updating them before a command-line run in BetterGI's script settings, so the commission scripts are current every morning.
 
 ### Genshin or Wuthering Waves doesn't get in after an update
 
 With "Update games before running them" on, Gachashift updates Genshin and Star Rail in HoYoPlay before playing them. When that is off or didn't work, it still compares the installed version with the one HoYoPlay has out; when yours is older, Genshin is ended after two minutes, and the report says which version to update to, with a picture (global client only). Wuthering Waves downloads more inside the game after its launcher's update: when ok-ww gives up waiting and the game is still downloading, Gachashift waits for it to finish (90 minutes at most) and runs ok-ww again.
+
+### Which games does "Update games before running them" update?
+
+The switch is under Settings → While running, off by default, and experimental. With it on:
+
+| Game | Updated by Gachashift? |
+|---|---|
+| Wuthering Waves, Zenless Zone Zero (Steam versions) | Yes, Steam downloads it |
+| Endfield (installed in Steam's library) | Yes, Steam downloads it |
+| Blue Archive | Yes, with the update button in its launcher |
+| Genshin Impact, Star Rail (global clients) | Yes, in HoYoPlay; this part is the newest and hasn't yet gone through by itself with nobody at the PC |
+| Wuthering Waves, Zenless Zone Zero (official launchers) | No, update them yourself |
+| Arknights | Big updates of its launcher are yours to do |
+
+A game being updated runs after the others. When Steam doesn't start the download, the report reminds you to set the game's updates to "always keep updated" in its Steam properties.
+
+### The top of the report mentions HoYoPlay (closed, at work, left alone)
+
+Before a full run, Gachashift looks whether you left HoYoPlay open, and the top of the report says what it did:
+
+- "🧹 HoYoPlay was left open and doing nothing, so it was closed before the run": an idle one is closed, because one left open keeps Zenless Zone Zero on Steam from starting and Genshin's and Star Rail's updates from being started in it. This is only for your information.
+- "⬇️ HoYoPlay was left open and at work": one that is downloading, checking files or installing is never closed; its games wait for it.
+- "⚠️ HoYoPlay was left open and couldn't be closed", or "HoYoPlay was already open before the run, so it was left alone": it stayed open, so Genshin or Star Rail wasn't updated that day. Close HoYoPlay completely before bed (quit its tray icon too).
+
+A test of one game never closes HoYoPlay, since you may be using it.
+
 
 ### A game is down for maintenance (or has a pre-download)
 
