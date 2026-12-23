@@ -31,6 +31,7 @@ named in the report: an agreement is theirs to accept."""
 
 import glob
 import json
+import ntpath
 import os
 import re
 import subprocess
@@ -392,7 +393,7 @@ class GryphlinkUpdate(LauncherUpdate):
         if self.log:
             self._follower = Follower(self.log)
         try:
-            self.run([self.launcher, f"--game={self.name}", "--reason=4"], cwd=os.path.dirname(self.launcher))
+            self.run([self.launcher, f"--game={self.name}", "--reason=4"], cwd=ntpath.dirname(self.launcher))   # a Windows path, wherever this runs
         except OSError as e:
             print(f"{self.gid}: could not open GRYPHLINK: {e}")
             return False
