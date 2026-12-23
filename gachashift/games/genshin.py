@@ -396,9 +396,14 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False, flow=None, groups=(
         rep.add("commissions", R.OK if done == total else R.PARTIAL, f"{done}/{total}")
         if done < total:
             # which ones, and why: the reward isn't given until they are done by hand
-            for name, why in commissions_left(text):
+            left = commissions_left(text)
+            # only: nothing is left but what the script has no route for. Nothing went wrong
+            # then, and doing it by hand is up to the player, so the report explains it here
+            # and doesn't ask for it under "Needs you" every morning (see report.actions)
+            only = done + len(left) >= total and all(why == "unsupported" for _, why in left)
+            for name, why in left:
                 if why == "unsupported":
-                    rep.note("note.bgi_commission_unsupported", name=name)
+                    rep.note("note.bgi_commission_unsupported", name=name, only=only)
                 else:
                     rep.note("note.bgi_commission_gave_up", name=name, tries=why)
 

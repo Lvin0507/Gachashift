@@ -224,13 +224,54 @@ class GenshinTest(unittest.TestCase):
         rep = self.parse("bettergi_2026-12-23_unsupported.log")
         self.assertEqual(tasks(rep)["commissions"], (R.PARTIAL, "3/4"))
         self.assertEqual(tasks(rep)["daily_reward"][0], R.FAIL)
-        self.assertEqual(note(rep, "note.bgi_commission_unsupported"), {"name": "冒险家测验·（摘星崖）"})
+        self.assertEqual(note(rep, "note.bgi_commission_unsupported"),
+                         {"name": "冒险家测验·（摘星崖）", "only": True})
         self.assertIsNone(note(rep, "note.bgi_commission_gave_up"))
         zh = R.render_compact(rep, "zh")
         self.assertIn("ℹ️ 没做的委托：冒险家测验·（摘星崖）。BetterGI 的委托脚本不支持这个委托", zh)
         self.assertIn("Commission not done: 冒险家测验·（摘星崖）", R.render_compact(rep, "en"))
-        # "Needs you" points at the report for which one; now it is there
-        self.assertIn("战报里有写是哪个", R.actions(rep, "zh")[0])
+        self.assertIn("今天的每日委托奖励自动领不到。想领的话，手动做完这一条再去凯瑟琳那里领", zh)
+
+    def test_what_the_script_cant_do_is_not_asked_of_the_player(self):
+        # the same commission most mornings: explained in the game's notes, not under "Needs you"
+        rep = self.parse("bettergi_2026-12-23_unsupported.log")
+        self.assertEqual(R.actions(rep, "zh"), [])
+        self.assertEqual(R.outcome(rep), "warn")   # the game's section still shows, with the note
+        text = R.render_all([rep], "zh", compact=True)
+        self.assertTrue(text.startswith("✅ 今天没有需要你处理的事"), text[:80])
+        self.assertIn("每日委托奖励：❌失败 (未领取)", text)
+
+    def test_a_commission_that_failed_is_still_asked(self):
+        # 2/4: the script gave up on two it does have a route for
+        rep = self.parse("bettergi_2026-11-28_no_domain.log")
+        self.assertTrue(any("每日委托奖励没领到" in line for line in R.actions(rep, "zh")))
+        # one it can't do next to one it gave up on: the reward is still worth a look
+        text = "\n".join([
+            "委托 1 | 邪恶的扩张 | 已完成 | Basic | - | - | 坐标: -",
+            "委托 2 | 圆滚滚的易爆品 | 已完成 | Basic | - | - | 坐标: -",
+            "委托 3 | 攀高危险 | 未完成 | Basic | 蒙德 | 奔狼领 | 坐标: (-1, 2)",
+            "委托 4 | 冒险家测验· | 未完成 | 未支持 | 蒙德 | 摘星崖 | 坐标: (-1516, 2325)",
+            '委托 "攀高危险" 共 2 次尝试后仍未完成，跳过该委托',
+            '检查每日奖励结果："未领取"，请手动检查！',
+            "一条龙和配置组任务结束",
+        ])
+        mixed = parse_bgi_log(text, R.GameReport("genshin"), 10, "exited")
+        self.assertEqual(tasks(mixed)["commissions"], (R.PARTIAL, "2/4"))
+        self.assertEqual(note(mixed, "note.bgi_commission_unsupported")["only"], False)
+        self.assertIn("每日委托奖励没领到", R.actions(mixed, "zh")[0])
+
+    def test_an_unread_commission_is_not_taken_for_one_it_cant_do(self):
+        # 3 listed as done or unsupported, but only 2 of 4 counted: something else is missing
+        text = "\n".join([
+            "委托 1 | 邪恶的扩张 | 已完成 | Basic | - | - | 坐标: -",
+            "委托 2 | 圆滚滚的易爆品 | 已完成 | Basic | - | - | 坐标: -",
+            "委托 3 | 攀高危险 | 未完成 | Basic | 蒙德 | 奔狼领 | 坐标: (-1, 2)",
+            "委托 4 | 冒险家测验· | 未完成 | 未支持 | 蒙德 | 摘星崖 | 坐标: (-1516, 2325)",
+            '检查每日奖励结果："未领取"，请手动检查！',
+        ])
+        rep = parse_bgi_log(text, R.GameReport("genshin"), 10, "exited")
+        self.assertEqual(note(rep, "note.bgi_commission_unsupported")["only"], False)
+        self.assertIn("每日委托奖励没领到", R.actions(rep, "zh")[0])
 
     def test_an_older_misread_one(self):
         self.assertEqual(commissions_left(log("bettergi_2026-11-27_mondstadt.log")),

@@ -169,6 +169,14 @@ def short_name(game, lang):
     return name.split(" ", 1)[1] if " " in name and not name[0].isalnum() else name
 
 
+def out_of_the_scripts_reach(report):
+    """True when Genshin's commission reward was missed only because of commissions BetterGI's
+    script has no route for (the same one came up 12 days out of 15 in December 2026). The
+    game's notes say which and that it can be done by hand; it isn't asked of the player."""
+    said = [params for key, params in report.notes if key == "note.bgi_commission_unsupported"]
+    return bool(said) and all(params.get("only") for params in said)
+
+
 def actions(report, lang):
     """What the player has to do by hand after this game's run, one sentence each."""
     if report.game == "system":
@@ -206,6 +214,8 @@ def actions(report, lang):
             line = t(lang, "action.endfield_zipline", game=game, **zipline)
             if line not in found:
                 found.append(line)
+            continue
+        if report.game == "genshin" and task.key == "daily_reward" and out_of_the_scripts_reach(report):
             continue
         # a few failures have a known fix; the rest get the general sentence
         special = f"action.{report.game}.{task.key}"
