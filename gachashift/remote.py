@@ -10,6 +10,8 @@ only from there (on Discord they can also start with "!"):
     /later 07:30     today's run starts at 07:30 instead
     /run             start a full run now
     /cancel          undo /skip or /later
+    /update          get Gachashift's newest code from GitHub and start again with it
+    /rollback        go back to the code from before the last /update
 
 The listener never runs games itself. It leaves notes in Gachashift's folder that the run
 reads: stop.request (like the Stop button), plan.json (/skip, /later) and remote_choice.json
@@ -19,7 +21,13 @@ the admin rights the games need; the listener itself has none.
 
 Discord has no way to hand messages to a program on a home PC except its gateway, so the
 listener asks for the channel's newest messages every few seconds instead. That needs the
-bot's Message Content Intent (Developer Portal → Bot), or every message arrives empty."""
+bot's Message Content Intent (Developer Portal → Bot), or every message arrives empty.
+
+/update and /rollback change the code the PC runs, so they are taken only from the owner's own
+private chat with the Telegram bot: not from a group, and not from Discord. They wait for a
+run going on to end. The code is changed by gitupdate.py; then this listener hands over to a
+new one that runs the new code, and stays (with the old code put back) if that one can't
+reach Telegram within a minute and a half."""
 
 import atexit
 import datetime
@@ -40,12 +48,16 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_VALUE = "Gachashift remote"
 # the commands, in the order /help and Telegram's menu list them; (name, example arguments)
 COMMANDS = [("status", ""), ("shot", ""), ("stop", ""), ("skip", ""), ("later", "07:30"),
-            ("run", ""), ("cancel", ""), ("help", "")]
+            ("run", ""), ("cancel", ""), ("update", ""), ("rollback", ""), ("help", "")]
 POLL_SECONDS = 50          # Telegram holds each request open this long when nothing comes
 DISCORD_SECONDS = 5        # how often the Discord channel is looked at
 DISCORD_API = "https://discord.com/api/v10"
 PREFIXES = ("/", "!")      # Discord's own "/" menu only lists registered commands
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+TAKEOVER = "GACHASHIFT_TAKEOVER"   # set for a listener started to take over from this pid
+HANDOVER_SECONDS = 90      # how long a new listener gets to reach Telegram after /update
+PENDING_HOURS = 24         # an /update waiting for a run to end is dropped after this long
+SOON_MINUTES = 3           # this close to the scheduled run, /update waits for it instead
 
 
 # ---------- notes shared with the run ----------
@@ -72,6 +84,16 @@ def pid_file():
 
 def running_file():
     return app_dir() / "running.json"
+
+
+def pending_file():
+    """/update or /rollback sent during a run: done when the run has ended."""
+    return app_dir() / "update_pending.json"
+
+
+def ready_file():
+    """Written by a listener that took over after /update, once it has reached its chat."""
+    return app_dir() / "remote_ready.json"
 
 
 def read_json(path):
@@ -143,10 +165,22 @@ def set_plan(day, **fields):
 
 
 def clear_plan():
-    had = plan_file().exists() or skip_games_file().exists()
+    had = plan_file().exists() or skip_games_file().exists() or pending_file().exists()
     remove(plan_file())
     remove(skip_games_file())
+    remove(pending_file())
     return had
+
+
+def pending_update(clock=time.time):
+    """"update" or "rollback" waiting for a run to end, or None."""
+    data = read_json(pending_file())
+    if not data:
+        return None
+    if data.get("what") not in ("update", "rollback") or clock() - float(data.get("at", 0)) > PENDING_HOURS * 3600:
+        remove(pending_file())
+        return None
+    return data["what"]
 
 
 # /skip <game>: for the run going on, or else the next one; a note older than this is stale
@@ -327,9 +361,13 @@ class Remote:
     """Answers one command. The parts that touch Windows are parameters, for the tests."""
 
     def __init__(self, cfg, lang, bot, now=datetime.datetime.now, scheduled=default_scheduled,
-                 start_task=default_start_task, shot=default_shot, prefix="/"):
+                 start_task=default_start_task, shot=default_shot, prefix="/", owner=False,
+                 updater=None):
         self.cfg, self.lang, self.bot, self.now, self.prefix = cfg, lang, bot, now, prefix
         self.scheduled, self.start_task, self.shot = scheduled, start_task, shot
+        # owner: sent from the owner's private Telegram chat, which /update and /rollback need
+        self.owner, self.updater = owner, updater
+        self.undo = None   # after /update or /rollback changed the code: where it was before
 
     def tr(self, key, **kwargs):
         return t(self.lang, key, **kwargs)
@@ -384,9 +422,15 @@ class Remote:
             from .i18n import game_name
             lines.append(self.tr("remote.status_skip_games",
                                  games=", ".join(game_name(g, self.lang) for g in left_out)))
+        waiting = pending_update()
+        if waiting:
+            lines.append(self.tr(f"remote.status_{waiting}_waiting"))
         last = self.last_run()
         if last:
             lines.append(last)
+        version = self.version_line()
+        if version:
+            lines.append(version)
         return "\n".join(lines)
 
     def last_run(self):
@@ -508,6 +552,70 @@ class Remote:
 
     def do_cancel(self, args):
         return self.tr("remote.cancelled" if clear_plan() else "remote.nothing_planned")
+
+    # ----- /update and /rollback -----
+
+    def git(self):
+        if self.updater is None:
+            from . import gitupdate
+            self.updater = gitupdate
+        return self.updater
+
+    def version_line(self):
+        """"Version: abc1234 Its title" for a copy run from source; "" otherwise."""
+        try:
+            if not self.git().from_source(app_dir()):
+                return ""
+            return self.tr("remote.status_version", version=self.git().describe(app_dir()))
+        except Exception:
+            return ""
+
+    def run_soon(self):
+        when = next_run(self.scheduled(), self.now())
+        return when is not None and (when - self.now()).total_seconds() < SOON_MINUTES * 60
+
+    def change_code(self, what):
+        """/update or /rollback: refused, put off until the run has ended, or done now."""
+        if not self.owner:
+            return self.tr("remote.update_owner_only")
+        try:
+            if not self.git().from_source(app_dir()):
+                return self.tr("remote.update_not_git")
+        except Exception as e:
+            return self.tr("remote.update_git_failed", detail=said(e))
+        kind, _ = self.state()
+        if kind != "idle" or self.run_soon():
+            write_json(pending_file(), {"what": what, "at": time.time()})
+            return self.tr(f"remote.{what}_queued")
+        return self.change_code_now(what)
+
+    def change_code_now(self, what):
+        """The answer; self.undo is set when the code changed and the listener must restart."""
+        git = self.git()
+        folder = app_dir()
+        try:
+            result = git.pull(folder) if what == "update" else git.rollback(folder)
+        except git.GitError as e:
+            return self.tr(f"remote.update_{e.code}", detail=e.detail)
+        if not result["commits"]:
+            return self.tr("remote.update_latest", version=git.describe(folder))
+        self.undo = result["before"]
+        shown = result["commits"][:git.MAX_COMMITS]
+        lines = [self.tr(f"remote.{what}_done", old=git.short(folder, result["before"]),
+                         new=git.short(folder, result["after"]), count=len(shown))]
+        lines += [f"• {line}" for line in shown]
+        if len(result["commits"]) > len(shown):
+            lines.append("• …")
+        if result.get("requirements"):
+            lines.append(self.tr("remote.update_requirements"))
+        lines.append(self.tr("remote.update_restarting"))
+        return "\n".join(lines)
+
+    def do_update(self, args):
+        return self.change_code("update")
+
+    def do_rollback(self, args):
+        return self.change_code("rollback")
 
 
 # ---------- Telegram ----------
@@ -642,12 +750,26 @@ def claim(pid_path=None):
     """True for the only listener; False when another one is already running."""
     pid_path = pid_path or pid_file()
     other = read_json(pid_path)
-    if pid_alive(other) and other.get("pid") != os.getpid():
+    if pid_alive(other) and other.get("pid") not in (os.getpid(), taking_over()):
         return False
-    mine = {"pid": os.getpid(), "created": psutil.Process().create_time()}
-    write_json(pid_path, mine)
+    mine = hold(pid_path)
     atexit.register(lambda: (read_json(pid_path) or {}).get("pid") == mine["pid"] and remove(pid_path))
     return True
+
+
+def hold(pid_path=None):
+    """Write this process into the pid file as the listener."""
+    mine = {"pid": os.getpid(), "created": psutil.Process().create_time()}
+    write_json(pid_path or pid_file(), mine)
+    return mine
+
+
+def taking_over():
+    """The pid of the listener this one was started to take over from (/update), or None."""
+    try:
+        return int(os.environ.get(TAKEOVER, ""))
+    except ValueError:
+        return None
 
 
 class Channel:
@@ -685,8 +807,16 @@ def telegram_commands(channel, discord_too):
             continue   # only the chat in General may give commands
         text = message.get("text") or ""
         if text.startswith("/"):
-            found.append(text)
+            found.append((text, from_owner(message, channel.key[1])))
     return found
+
+
+def from_owner(message, chat_id):
+    """True for a message the owner wrote in their own private chat with the bot: there the
+    chat's id is the person's. In a group anyone in it could have written it."""
+    chat, sender = message.get("chat") or {}, message.get("from") or {}
+    return (chat.get("type") == "private" and not sender.get("is_bot")
+            and str(sender.get("id")) == str(chat.get("id")) == str(chat_id))
 
 
 def discord_commands(channel, lang):
@@ -698,7 +828,7 @@ def discord_commands(channel, lang):
             continue   # its own answers, and other bots
         text = (message.get("content") or "").strip()
         if text.startswith(PREFIXES):
-            found.append(text)
+            found.append((text, False))
         elif not text and not message.get("attachments") and not channel.warned:
             # a message with nothing in it: the bot isn't allowed to read messages
             channel.warned = True
@@ -715,7 +845,7 @@ def said(error):
 
 
 def listen(load=load_config, make_bot=Bot, make_discord=DiscordBot, sleep=time.sleep, rounds=None,
-           clock=time.time, **remote_parts):
+           clock=time.time, hand_over=None, restart_app=None, **remote_parts):
     """The listener's loop. Settings are read again every round, so a new token, chat or
     channel takes effect without a restart, and turning the switches off ends it."""
     from .system import ts
@@ -723,6 +853,8 @@ def listen(load=load_config, make_bot=Bot, make_discord=DiscordBot, sleep=time.s
         print(f"[{ts()}] another listener is already running")
         return
     print(f"[{ts()}] listening for commands")
+    took_over = taking_over() is not None   # after /update: the old listener waits to hear
+    restart = (hand_over or globals()["hand_over"], restart_app or globals()["restart_app"])
     telegram, discord = Channel("Telegram", make_bot), Channel("Discord", make_discord)
     while rounds is None or rounds > 0:
         if rounds is not None:
@@ -757,19 +889,165 @@ def listen(load=load_config, make_bot=Bot, make_discord=DiscordBot, sleep=time.s
                 print(f"[{ts()}] {channel.name} unreachable ({said(e)}); trying again in a minute")
                 channel.drop(clock())
                 continue
-            for text in texts:
+            if took_over:
+                took_over = False
+                write_json(ready_file(), {"pid": os.getpid()})
+                print(f"[{ts()}] took over after an update")
+            for text, owner in texts:
                 print(f"[{ts()}] {channel.name} command: {text.split()[0]}")
+                remote = Remote(cfg, lang, channel.bot, prefix=prefix, owner=owner, **remote_parts)
                 try:
-                    answer = Remote(cfg, lang, channel.bot, prefix=prefix, **remote_parts).handle(text)
+                    answer = remote.handle(text)
                 except Exception as e:   # one bad command mustn't end the listener
                     answer = f"⚠️ {said(e)}"
                 if answer:
                     channel.bot.reply(answer)
+                if remote.undo and code_changed(remote, *restart):
+                    return
+            what = pending_update(clock) if channel is telegram else None
+            if what:
+                # /update or /rollback sent during a run: now, if the run has ended
+                remote = Remote(cfg, lang, channel.bot, prefix=prefix, owner=True, **remote_parts)
+                if remote.state()[0] == "idle" and not remote.run_soon():
+                    remove(pending_file())
+                    print(f"[{ts()}] the run has ended: /{what} now")
+                    try:
+                        answer = remote.change_code_now(what)
+                    except Exception as e:
+                        answer = f"⚠️ {said(e)}"
+                    channel.bot.reply(answer)
+                    if remote.undo and code_changed(remote, *restart):
+                        return
         if not active:
             sleep(60)
         elif not polled:
             # Telegram's long request is the wait; without it, wait here
             sleep(DISCORD_SECONDS)
+
+
+# ---------- after /update or /rollback: the new code takes over ----------
+
+def code_changed(remote, hand_over, restart_app):
+    """The code in Gachashift's folder is new: a new listener is started on it, and the App
+    too if it is open. True when the new listener has taken over and this one should end. If
+    it doesn't come up, the code is put back and this listener stays."""
+    from .system import ts
+    git, folder = remote.git(), app_dir()
+    if hand_over():
+        print(f"[{ts()}] a new listener has taken over; this one ends")
+        lines = [remote.tr("remote.update_restarted", version=_try(lambda: git.describe(folder), "?"))]
+        app = _try(restart_app, False)
+        if app is not None:
+            lines.append(remote.tr("remote.update_app_restarted" if app else "remote.update_app_not_restarted"))
+        remote.bot.reply("\n".join(lines))
+        return True
+    print(f"[{ts()}] the new listener didn't come up; putting the code back")
+    put_back = _try(lambda: git.put_back(folder, remote.undo) or True, False)
+    hold()   # the pid file may name the one that didn't make it
+    remote.bot.reply(remote.tr("remote.update_restart_failed" if put_back else "remote.update_restart_failed_kept",
+                               version=_try(lambda: git.describe(folder), "?")))
+    return False
+
+
+def _try(action, otherwise):
+    try:
+        return action()
+    except Exception as e:
+        print(f"{type(e).__name__}: {e}")
+        return otherwise
+
+
+def listener_args():
+    """listener_command() as a list of arguments."""
+    program, _ = listener_command()
+    if getattr(sys, "frozen", False):
+        return [program, "run", "--listen"]
+    return [program, str(app_dir() / "Gachashift.py"), "run", "--listen"]
+
+
+def hand_over(wait=HANDOVER_SECONDS, sleep=time.sleep, clock=time.time, command=None):
+    """Start a new listener to take this one's place, and wait until it has reached its chat.
+    True once it has; False (and it is ended) when it hasn't within `wait` seconds. While
+    waiting this listener asks Telegram nothing: two asking at once are both refused."""
+    remove(ready_file())
+    env = dict(os.environ, **{TAKEOVER: str(os.getpid())})
+    try:
+        started = subprocess.Popen(command or listener_args(), cwd=str(app_dir()), env=env,
+                                   creationflags=NO_WINDOW, close_fds=True)
+    except OSError as e:
+        print(f"Could not start the new listener: {e}")
+        return False
+
+    def successor():
+        holder = read_json(pid_file())
+        return holder if holder and holder.get("pid") != os.getpid() and pid_alive(holder) else None
+
+    until = clock() + wait
+    while clock() < until:
+        new, ready = successor(), read_json(ready_file())
+        if new and ready and ready.get("pid") == new.get("pid"):
+            remove(ready_file())
+            return True
+        if started.poll() is not None and not new:
+            break   # it ended without ever listening
+        sleep(1)
+    new = successor()
+    for pid in {started.pid, new.get("pid") if new else None} - {None, os.getpid()}:
+        try:
+            psutil.Process(pid).kill()
+        except psutil.Error:
+            pass
+    try:
+        started.wait(timeout=10)
+    except subprocess.SubprocessError:
+        pass
+    remove(ready_file())
+    return False
+
+
+def app_processes():
+    """The App's processes, when it is open from this folder (python -m gachashift.ui)."""
+    here = os.path.normcase(str(app_dir()))
+    found = []
+    for process in psutil.process_iter(["pid", "cmdline"]):
+        try:
+            if "gachashift.ui" not in (process.info["cmdline"] or []) or process.pid == os.getpid():
+                continue
+            try:
+                if os.path.normcase(process.cwd()) != here:
+                    continue   # another copy of Gachashift
+            except psutil.AccessDenied:
+                pass
+            found.append(process)
+        except psutil.Error:
+            continue
+    return found
+
+
+def restart_app():
+    """Close the App and open it again, so its window shows the new code too. None when it
+    isn't open (it is left closed), True when it was opened again, False when it couldn't be."""
+    open_now = app_processes()
+    if not open_now:
+        return None
+    try:
+        for process in open_now:
+            process.terminate()
+        _, left = psutil.wait_procs(open_now, timeout=10)
+        for process in left:
+            process.kill()
+        bat = app_dir() / "Gachashift App.bat"
+        flags = NO_WINDOW | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        if os.name == "nt" and bat.exists():
+            subprocess.Popen(["cmd", "/c", str(bat)], cwd=str(app_dir()), creationflags=flags, close_fds=True)
+        else:
+            program, _ = listener_command()
+            subprocess.Popen([program, "-m", "gachashift.ui"], cwd=str(app_dir()), creationflags=flags,
+                             close_fds=True)
+        return True
+    except (OSError, psutil.Error) as e:
+        print(f"Could not restart the App: {e}")
+        return False
 
 
 # ---------- starting and stopping the listener (the App's switch) ----------

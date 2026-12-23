@@ -40,6 +40,10 @@ The listener starts by itself whenever Windows logs in, so the PC has to be on a
 
 ## The morning report
 
+### Can I update it from my phone?
+
+If you run Gachashift from source (a git clone, started with `Gachashift App.bat`): yes, send `/update` from Telegram. The PC fetches the newest code from GitHub, and only moves forward to it: if Gachashift's own files were changed on the PC, or the PC has commits GitHub doesn't have, nothing is touched and the answer says why. The new code is checked before it is used (it must compile and load); then the listener starts again with it, and the App too if it was open. You get one message with the changes and a second one once it is running again. If the new code can't start and reach Telegram within a minute and a half, the PC goes back to the code it had by itself. `/rollback` goes back to the code from before the last `/update`. Sent during a run, both wait until the run has ended (`/cancel` calls them off); the next run uses the new code. `/status` shows the version in use. Both are taken only from your own private chat with the bot, not from a group and not from Discord. The packaged Gachashift.exe updates from the App's update button instead.
+
 ### A quiet message that keeps changing during the run
 
 That's the run's progress: it shows each game waiting, running (since when) and done (how long it took), and ends with "Done at …, the report follows". It is sent without a sound and only edited after that, so it doesn't wake you; the report itself arrives as a new message. Turn it off under Settings → While running → "Show the run's progress on the phone".

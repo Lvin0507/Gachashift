@@ -113,6 +113,8 @@ Going to bed with it set up? [Before bed](docs/en/notes.md#before-bed) has the f
   | `/later 07:30` | Starts today's run later, at the time given |
   | `/run` | Starts a full run now, without asking whoever is at the PC |
   | `/cancel` | Undoes `/skip` or `/later` |
+  | `/update` | Run from source only: gets the newest code from GitHub and starts again with it (from your own private chat only) |
+  | `/rollback` | Goes back to the code from before the last `/update` |
   | `/help` | This list |
 - **Pre-download and maintenance news** for Genshin, Star Rail and ZZZ: before the morning run, the phone gets one message when HoYoPlay opens a pre-download or announces a maintenance, so you can `/skip` that game on the day.
 - **A see-through progress window** shows the game being run, how many of its tasks are done and which one it is on, the time and the last log lines. Clicks go through it and screenshots can't see it, so the tools aren't bothered.
