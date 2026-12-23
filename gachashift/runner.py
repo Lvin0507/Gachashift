@@ -651,6 +651,7 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
                 failed = updates.failed.pop(gid, None) if updates else None
                 if failed:
                     reports[-1].notes.insert(0, ("note.update_failed", {"reason": failed}))
+                launcher_notes(reports[-1], updates, gid)
                 if not getattr(reports[-1], "update", None) and updates and not_started(reports[-1]):
                     # the game didn't start: Steam may have an update it wanted first
                     reports[-1].update = updates.steam_check(game_cls(game_cfg))
@@ -781,10 +782,15 @@ def after_update(game_cls, game_cfg, lang, updates, shots, status, log, deadline
         if update is own:
             source = "hint.update_steam" if update.kind == "steam" else "hint.update_launcher"
             versions = getattr(update, "was", None) and getattr(update, "target", None)
-            done = (("note.updated_to", {"old": update.was, "new": update.target, "minutes": update.minutes()})
+            where = getattr(update, "where", None)   # a launcher other than HoYoPlay
+            done = (("note.updated_to_in", {"where": where, "old": update.was, "new": update.target,
+                                            "minutes": update.minutes()}) if versions and where
+                    else ("note.updated_to", {"old": update.was, "new": update.target, "minutes": update.minutes()})
                     if versions else ("note.updated", {"source": source, "minutes": update.minutes()}))
             note = (done
                     if result == "done" else ("note.update_failed", {"reason": result}))
+            if result != "done" and getattr(update, "asked", "") and hasattr(updates, "notes"):
+                updates.notes.setdefault(game.id, []).append(("note.launcher_asks", {"text": update.asked}))
         # close what the update left open (the launcher, or the game Steam started after
         # updating), so the game starts the usual way
         # and wait until they are gone: one still closing looks open to the next start
@@ -798,7 +804,16 @@ def after_update(game_cls, game_cfg, lang, updates, shots, status, log, deadline
     failed = updates.failed.pop(game.id, None)
     if failed:
         rep.notes.insert(0, ("note.update_failed", {"reason": failed}))
+    launcher_notes(rep, updates, game.id)
     return rep
+
+
+def launcher_notes(rep, updates, gid):
+    """What the check of the game's launcher has to say in its report (see Updates.notes)."""
+    notes = getattr(updates, "notes", None) or {}
+    for note in reversed(notes.pop(gid, [])):
+        if note not in rep.notes:
+            rep.notes.insert(0, note)
 
 
 def stopped_report():

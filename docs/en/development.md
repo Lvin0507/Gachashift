@@ -20,6 +20,7 @@ gachashift/           The program
   report.py           Structured results, the Telegram and Discord messages
   updates.py          Asks GitHub whether a newer release is out
   updater.py          "Update games first": Steam and launcher updates, before and during a run
+  gryphlink.py        GRYPHLINK read from its own log: the open page, the button's state, Arknights' update
   finder.py           Finds each game's tool on the PC
   selfupdate.py       One-click update of the packaged exe
   health.py           Windows settings that would stop the morning run

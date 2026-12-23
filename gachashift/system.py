@@ -207,6 +207,31 @@ GRYPHLINK_FOLDERS = ("gryphlink", "hypergryph")
 GRYPHLINK_NAMES = ("launcher.exe", "games.exe")
 
 
+def elevated():
+    """True when this process runs with administrator rights (the scheduled run does). A
+    launcher that runs elevated can't be clicked without them, and starting it brings up
+    Windows' own "allow this app?" question."""
+    try:
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except (AttributeError, OSError):
+        return False
+
+
+def gryphlink_launcher(game_path):
+    """GRYPHLINK's Launcher.exe, from the path of a game it installed
+    (D:\\GRYPHLINK\\games\\Arknights_TC\\Arknights.exe -> D:\\GRYPHLINK\\Launcher.exe), or ""."""
+    folder = os.path.dirname(os.path.abspath(game_path)) if game_path else ""
+    for _ in range(3):
+        parent = os.path.dirname(folder)
+        if not folder or parent == folder:
+            break
+        folder = parent
+        launcher = os.path.join(folder, "Launcher.exe")
+        if any(name in folder.lower() for name in GRYPHLINK_FOLDERS) and os.path.isfile(launcher):
+            return launcher
+    return ""
+
+
 def gryphlink_processes():
     found = []
     for p in psutil.process_iter(["exe", "name"]):

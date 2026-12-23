@@ -524,6 +524,8 @@ class Updates:
         self.log = log
         self.pending = {}   # game id -> Update still downloading
         self.failed = {}    # game id -> why its update couldn't start (an i18n key)
+        self.notes = {}     # game id -> [(note key, params)] for its report
+        self._gryphlink_open = set()   # GRYPHLINK's processes that were the player's
         self._steam_started = False
 
     # -- before the games --
@@ -532,7 +534,7 @@ class Updates:
         from .system import kill, pause, process_running
         for game in games:
             game.updater = self
-            if self.steam_check(game) or self.hoyoplay_check(game):
+            if self.steam_check(game) or self.hoyoplay_check(game) or self.gryphlink_check(game):
                 continue
             opener, key = game.open_launcher(), game.launcher_key()
             if not opener or not key:
@@ -641,6 +643,79 @@ class Updates:
         self.pending[game.id] = update
         return update
 
+    # -- GRYPHLINK, read from its log (see gryphlink.py) --
+    def _gryphlink(self, game, path):
+        from . import gryphlink
+        from .system import gryphlink_launcher
+        log = gryphlink.log_file()
+        if not log:
+            self.log(f"{game.id}: GRYPHLINK's log wasn't found; not checking it for an update")
+            return None
+        return gryphlink.GryphlinkUpdate(game.id, path, gryphlink_launcher(path), log, game.launcher_screen())
+
+    def gryphlink_check(self, game, make=None):
+        """Before the games: open GRYPHLINK on the game's page and start the update it shows.
+        True when the game is GRYPHLINK's, whatever came of it."""
+        from .system import elevated, gryphlink_processes, process_running
+        path = game.gryphlink_game()
+        if not path:
+            return False
+        open_now = {p.pid for p in gryphlink_processes()}
+        if open_now:
+            # the player's: it may be downloading another game, and would be closed afterwards
+            self._gryphlink_open |= open_now
+            self.log(f"{game.id}: GRYPHLINK was already open before the run; not checking it for an update")
+            return True
+        if not elevated():
+            self.log(f"{game.id}: not running as administrator, which GRYPHLINK needs; not checking it for an update")
+            return True
+        update = (make or self._gryphlink)(game, path)
+        if update is None:
+            return True
+        self.log(f"{game.id}: opening GRYPHLINK on its page to check for an update")
+        playing = any(process_running(n) for n in game.game_exes() if n)
+        if not update.open():
+            self.notes[game.id] = [("note.launcher_unread", {})]
+            return True
+        self._gryphlink_look(game, update, playing=playing)
+        return True
+
+    def _gryphlink_look(self, game, update, opened=True, playing=True, **waits):
+        """Read what GRYPHLINK shows and act on it. Returns the Update when one is going.
+        opened: this check opened the launcher, and closes it. playing: the game was running
+        before that."""
+        found = update.check(**waits)
+        if found in ("update", "question", "working", "paused"):
+            versions = f" ({update.was} -> {update.target})" if update.was and update.target else ""
+            self.log(f"{game.id}: GRYPHLINK shows an update{versions}; starting it")
+            result = update.begin()
+            if result == "downloading":
+                self.pending[game.id] = update
+                return update
+            if result != "done":
+                self.log(f"{game.id}: the update didn't start ({result})")
+                self.failed[game.id] = result
+                if update.asked:
+                    self.notes[game.id] = [("note.launcher_asks", {"text": update.asked})]
+            return None
+        if found in ("no_update", "started"):
+            self.log(f"{game.id}: no update (GRYPHLINK has {update.target or update.was or 'the same version'})")
+            if found == "started" and opened and not playing:
+                # opened the way its own shortcut does, the launcher may start the game too:
+                # it wouldn't with an update waiting. The game is started the usual way later
+                from .system import kill
+                self.log(f"{game.id}: GRYPHLINK started the game by itself; closing it until its turn")
+                kill(list(game.game_exes()))
+        elif found == "asking":
+            self.log(f"{game.id}: GRYPHLINK is showing a window of its own ({update.asked}); left for the player")
+            self.notes[game.id] = [("note.launcher_asks", {"text": update.asked})]
+        elif opened:
+            self.log(f"{game.id}: couldn't read from GRYPHLINK whether there is an update ({found})")
+            self.notes[game.id] = [("note.launcher_unread", {})]
+        if opened:
+            update.close()
+        return None
+
     def _started(self, game, update, result):
         if result == "downloading":
             self.pending[game.id] = update
@@ -660,6 +735,17 @@ class Updates:
         one. Returns the Update, or None."""
         if game.id in self.pending or not game.launcher_updates():
             return None
+        path = game.gryphlink_game()
+        if path:
+            from .system import gryphlink_processes
+            if self._gryphlink_open & {p.pid for p in gryphlink_processes()}:
+                return None   # the player's
+            update = self._gryphlink(game, path)
+            if update is None:
+                return None
+            self.log(f"{game.id}: GRYPHLINK was left open; reading its log for an update")
+            update.attach()
+            return self._gryphlink_look(game, update, opened=False, window_wait=10, page_wait=30)
         self.log(f"{game.id}: the launcher was left open; looking for an update")
         update = LauncherUpdate(game.id, game.launcher_screen(), game.launcher_key(),
                                 game.launcher_group())

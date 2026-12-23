@@ -225,6 +225,11 @@ class Game:
         exes = [n for n in self.launcher_exes() if n]
         return WindowsScreen(exe=exes[0] if exes else None, game_exes=self.game_exes())
 
+    def gryphlink_game(self):
+        """The game's exe when GRYPHLINK installed it, so that its client updates come from
+        there (see gryphlink.py), else None."""
+        return None
+
     def steam_app(self):
         """(app id or None, game exe path or "") when the game comes from Steam, else None."""
         return None

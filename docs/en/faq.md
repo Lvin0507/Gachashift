@@ -154,7 +154,7 @@ The switch is under Settings → While running, off by default, and experimental
 | Blue Archive | Yes, with the update button in its launcher |
 | Genshin Impact, Star Rail (global clients) | Yes, in HoYoPlay; this part is the newest and hasn't yet gone through by itself with nobody at the PC |
 | Wuthering Waves, Zenless Zone Zero (official launchers) | No, update them yourself |
-| Arknights | Big updates of its launcher are yours to do |
+| Arknights (PC client installed by GRYPHLINK) | Yes, in GRYPHLINK; new, and it hasn't carried a real update through yet. A window GRYPHLINK puts up itself (its own update, an agreement) is left for you |
 
 A game being updated runs after the others. When Steam doesn't start the download, the report reminds you to set the game's updates to "always keep updated" in its Steam properties.
 

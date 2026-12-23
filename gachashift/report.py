@@ -16,6 +16,7 @@ OK, FAIL, SKIPPED, ALREADY, PARTIAL, WARN, NOTHING = (
 CLEAN = (OK, ALREADY, NOTHING)          # nothing to look at
 SUCCESS = CLEAN + (PARTIAL,)            # at least something got done
 INFO_NOTES = ("note.finished", "note.retried", "note.retried_rest", "note.updated", "note.updated_to",
+              "note.updated_to_in", "note.launcher_unread",
               "note.baas_restarted", "note.tool_updated", "note.tool_updated_to",
               "note.retried_after_update", "note.bgi_scripts_updated", "note.redid",
               "note.bgi_scripts", "note.ba_popup_closed",
@@ -171,6 +172,16 @@ def short_name(game, lang):
 
 def actions(report, lang):
     """What the player has to do by hand after this game's run, one sentence each."""
+    found = _actions(report, lang)
+    if any(key == "note.launcher_asks" for key, _ in report.notes):
+        # what its launcher asked says more than "the update didn't finish"
+        game = short_name(report.game, lang)
+        general = t(lang, "action.update_failed", game=game)
+        found = [t(lang, "action.launcher_asks", game=game)] + [line for line in found if line != general]
+    return found
+
+
+def _actions(report, lang):
     if report.game == "system":
         return []  # these notes speak for themselves at the top of the report
     game = short_name(report.game, lang)
@@ -267,7 +278,7 @@ def render_compact(report, lang, progress=True):
         line += t(lang, "compact.tool_updated", **notes["note.tool_updated"])
     if "note.bgi_scripts" in notes:
         line += t(lang, "compact.bgi_scripts", **notes["note.bgi_scripts"])
-    if "note.updated" in notes or "note.updated_to" in notes:
+    if "note.updated" in notes or "note.updated_to" in notes or "note.updated_to_in" in notes:
         line += t(lang, "compact.updated")
     if "note.baas_restarted" in notes:
         line += t(lang, "compact.restarted", task=notes["note.baas_restarted"]["task"])

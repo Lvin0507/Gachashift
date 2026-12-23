@@ -19,6 +19,7 @@ gachashift/           程序本体
   system.py           进程、日志、启动器点击、Steam、锁定画面、静音与亮度
   report.py           结构化的结果、Telegram 与 Discord 消息
   updater.py          “跑之前先自动更新游戏”：运行前和运行中处理 Steam 与启动器的更新
+  gryphlink.py        从 GRYPHLINK 自己的日志读出开着哪一页、按钮的状态，处理明日方舟的更新
   updates.py          向 GitHub 查询有没有新版本
   finder.py           在电脑上寻找各游戏的工具
   selfupdate.py       打包版 exe 的一键更新

@@ -18,7 +18,7 @@ import time
 
 from .. import report as R
 from .. import system
-from ..system import (StopRequested, gryphlink_processes, kill, kill_processes, log_size, pause,
+from ..system import (StopRequested, gryphlink_launcher, gryphlink_processes, kill, kill_processes, log_size, pause,
                       process_running, read_since, ts)
 from ..toolcheck import maa_config, maa_current
 from ..toolupdate import ToolAlive, updaters_in, wait_for_updaters
@@ -185,6 +185,10 @@ class Arknights(Game):
 
     def launcher_key(self):
         return "arknights:gryphlink"
+
+    def gryphlink_game(self):
+        path = client_path(self.cfg)
+        return path if path and gryphlink_launcher(path) else None
 
     def launcher_group(self):
         return "gryphlink"
