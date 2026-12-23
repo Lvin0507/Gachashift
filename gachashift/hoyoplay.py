@@ -148,6 +148,7 @@ class HoyoUpdate(LauncherUpdate):
                  folder=lambda: None):
         super().__init__(gid, screen or WindowsScreen(exe=LAUNCHER, game_exes=game_exes),
                          f"{gid}:{LAUNCHER.lower()}", LAUNCHER.lower(), clock=clock, sleep=sleep)
+        self.was = None   # the version installed before, when known
         self.target, self.installed, self.launcher = target, installed, launcher
         self.usage, self.run, self.close = usage, run, close or self._close
         self.watch_only, self.folder = watch_only, folder

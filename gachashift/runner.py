@@ -514,16 +514,27 @@ def launcher_names(cfg):
     return names
 
 
+HYP_NOTES = {"closed": "note.hyp_closed", "busy": "note.hyp_busy", "open": "note.hyp_not_closed"}
+
+
 def close_idle_hoyoplay(cfg, log):
     """Before a full run: a HoYoPlay left open and doing nothing is closed (see
-    hoyoplay.close_if_idle). Never in a run of one game: the player may be using it."""
+    hoyoplay.close_if_idle). Never in a run of one game: the player may be using it.
+    Returns the note for the top of the report, or None when it wasn't open."""
     from . import hoyoplay
     folders = [os.path.dirname(path) for path in
                ((cfg.get("games", {}).get(gid) or {}).get("game_path") for gid in hoyoplay.BIZ) if path]
     try:
-        hoyoplay.close_if_idle(folders, log=lambda text: log(f"[{ts()}] {text}"))
+        result = hoyoplay.close_if_idle(folders, log=lambda text: log(f"[{ts()}] {text}"))
     except Exception as e:   # never a reason for the run not to start
         log(f"[{ts()}] could not check the HoYoPlay left open: {type(e).__name__}: {e}")
+        return None
+    key = HYP_NOTES.get(result)
+    if not key:
+        return None
+    rep = R.GameReport("system")
+    rep.note(key)
+    return rep
 
 
 def run_games(cfg, only, lang, opts, log, *args, **kwargs):
@@ -739,7 +750,10 @@ def after_update(game_cls, game_cfg, lang, updates, shots, status, log, deadline
             return rep
         if update is own:
             source = "hint.update_steam" if update.kind == "steam" else "hint.update_launcher"
-            note = (("note.updated", {"source": source, "minutes": update.minutes()})
+            versions = getattr(update, "was", None) and getattr(update, "target", None)
+            done = (("note.updated_to", {"old": update.was, "new": update.target, "minutes": update.minutes()})
+                    if versions else ("note.updated", {"source": source, "minutes": update.minutes()}))
+            note = (done
                     if result == "done" else ("note.update_failed", {"reason": result}))
         # close what the update left open (the launcher, or the game Steam started after
         # updating), so the game starts the usual way
@@ -872,7 +886,9 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             shots = None if only or not opts.get("screenshots", True) else str(screenshot_folder())
             with KeepAwake():
                 if not only:
-                    close_idle_hoyoplay(cfg, log)
+                    told = close_idle_hoyoplay(cfg, log)
+                    if told:
+                        notices.append(told)
                 reports, stopped = run_games(cfg, only, lang, opts, log, shots=shots,
                                              dim=dim or (ask_first and opts.get("dim_screen", False)),
                                              status=status, live=live,

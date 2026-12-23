@@ -81,10 +81,48 @@ class LeftOpenTest(unittest.TestCase):
         calls = []
         cfg = {"games": {"genshin": {"game_path": "D:/G/GenshinImpact.exe"}, "starrail": {}}}
         with mock.patch.object(hoyoplay, "close_if_idle", lambda folders, log: calls.append(folders)):
-            tests.REAL_CLOSE_IDLE_HOYOPLAY(cfg, lambda text: None)
+            self.assertIsNone(tests.REAL_CLOSE_IDLE_HOYOPLAY(cfg, lambda text: None))   # not open
         self.assertEqual(calls, [["D:/G"]])
         source = pathlib.Path(runner.__file__).read_text(encoding="utf-8")
-        self.assertIn("if not only:\n                    close_idle_hoyoplay(cfg, log)", source)
+        self.assertIn("if not only:\n                    told = close_idle_hoyoplay(cfg, log)", source)
+
+    def test_the_report_says_what_was_done_with_it(self):
+        import tests
+        from gachashift import report as R
+        for result, key in (("closed", "note.hyp_closed"), ("busy", "note.hyp_busy"),
+                            ("open", "note.hyp_not_closed")):
+            with mock.patch.object(hoyoplay, "close_if_idle", lambda folders, log: result):
+                rep = tests.REAL_CLOSE_IDLE_HOYOPLAY({"games": {}}, lambda text: None)
+            self.assertEqual((rep.game, rep.notes), ("system", [(key, {})]))
+            for lang in ("en", "zh"):
+                self.assertIn(key, STRINGS[lang])
+                self.assertIn("HoYoPlay", R.render_all([rep], lang))
+            # closing an idle one is only told; the others are worth a look
+            self.assertEqual(R.card_colour([rep]) == R.CARD_OK, result == "closed")
+
+    def test_a_run_with_it_closed_puts_the_note_on_top(self):
+        import copy
+        from gachashift import report as R
+        from gachashift import runner
+        from gachashift.config import DEFAULT_CONFIG
+        told = R.GameReport("system")
+        told.note("note.hyp_closed")
+        game = R.GameReport("genshin")
+        game.add("commissions", R.OK)
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        with mock.patch.multiple(runner, close_idle_hoyoplay=lambda cfg, log: told,
+                                 run_games=lambda *a, **k: ([game], False), wait_for_unlock=lambda: True,
+                                 save_last_results=lambda r: None, save_game_runs=lambda r: None,
+                                 mark_new_tasks=lambda r: None, unfinished_run=lambda: None), \
+                mock.patch("gachashift.busy.someone_here", lambda o, **kw: []), \
+                mock.patch.object(runner, "running_file") as running, \
+                mock.patch.object(runner, "prune_screenshots", lambda: None), \
+                mock.patch.object(runner, "screenshot_folder", lambda: "shots"):
+            running.return_value.write_text = lambda text: None
+            running.return_value.unlink = lambda: None
+            reports = runner.run_all(cfg, allow_shutdown=False, send=False, log=lambda m: None)
+        self.assertEqual([r.game for r in reports], ["system", "genshin"])
+        self.assertEqual(reports[0].notes, [("note.hyp_closed", {})])
 
 
 class Launcher:
@@ -307,6 +345,10 @@ class CheckTest(unittest.TestCase):
             for game in games:
                 updates.hoyoplay_check(game)
         return updates
+
+    def test_the_version_before_is_kept_for_the_report(self):
+        updates = self.check()
+        self.assertEqual({(u.was, u.target) for u in updates.pending.values()}, {("7.2.0", "7.3.0")})
 
     def test_one_at_a_time(self):
         updates = self.check()

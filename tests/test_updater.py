@@ -523,6 +523,25 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(R.outcome(reports[0]), "ok")
         self.assertTrue(updates.finished)
 
+    def test_hoyoplay_update_says_which_version(self):
+        plays = []
+        games = [self.make("genshin", plays), self.make("zzz", plays)]
+        updates = FakeUpdates(before=["genshin"])
+        updates.pending["genshin"].was, updates.pending["genshin"].target = "7.2.0", "7.3.0"
+        updates.pending["genshin"].kind = "launcher"
+        reports, _ = self.play(games, updates)
+        self.assertEqual(reports[0].notes[0], ("note.updated_to", {"old": "7.2.0", "new": "7.3.0", "minutes": 25}))
+        self.assertEqual(R.outcome(reports[0]), "ok")
+        for lang in ("en", "zh"):
+            self.assertIn("7.2.0 → 7.3.0", R.render_game(reports[0], lang))
+            self.assertIn(R.t(lang, "compact.updated"), R.render_compact(reports[0], lang))
+
+    def test_update_still_going_at_the_end_tells_the_player_what_to_do(self):
+        rep = R.GameReport("wuthering")
+        rep.note("note.update_run_ending", hours=6)
+        for lang, word in (("en", "finished"), ("zh", "更新完")):
+            self.assertIn(word, R.actions(rep, lang)[0])
+
     def test_update_found_during_the_run(self):
         plays = []
         games = [self.make("bluearchive", plays, update_first_time=True), self.make("zzz", plays)]
