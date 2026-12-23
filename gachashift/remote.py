@@ -491,7 +491,11 @@ class Bot:
         if offset is not None:
             params["offset"] = offset
         r = self.get(f"{self.base}/getUpdates", params=params, timeout=timeout + 15)
-        return r.json().get("result", []) if r.ok else []
+        if not r.ok:
+            # a refusal comes back at once: without this the listener asked again right
+            # away, hundreds of times a second, for as long as the token stayed wrong
+            raise ValueError(f"Telegram answered {r.status_code}")
+        return r.json().get("result", [])
 
     def set_commands(self, lang):
         """The menu Telegram shows when "/" is typed, with what each command does."""
@@ -671,6 +675,14 @@ def discord_commands(channel, lang):
     return found
 
 
+def said(error):
+    """An error as the log and a reply may show it. What requests says of a failed connection
+    holds the address, and Telegram's address holds the bot's token: only its kind is kept."""
+    if isinstance(error, requests.exceptions.RequestException):
+        return type(error).__name__
+    return f"{type(error).__name__}: {error}"
+
+
 def listen(load=load_config, make_bot=Bot, make_discord=DiscordBot, sleep=time.sleep, rounds=None,
            clock=time.time, **remote_parts):
     """The listener's loop. Settings are read again every round, so a new token, chat or
@@ -684,7 +696,13 @@ def listen(load=load_config, make_bot=Bot, make_discord=DiscordBot, sleep=time.s
     while rounds is None or rounds > 0:
         if rounds is not None:
             rounds -= 1
-        cfg = load()
+        try:
+            cfg = load()
+        except (OSError, ValueError) as e:
+            # read just as the App was saving them, or damaged: not a reason to stop listening
+            print(f"[{ts()}] settings not readable ({type(e).__name__}); trying again shortly")
+            sleep(DISCORD_SECONDS)
+            continue
         if not remote_on(cfg):
             print(f"[{ts()}] remote control is off; stopping")
             return
@@ -705,7 +723,7 @@ def listen(load=load_config, make_bot=Bot, make_discord=DiscordBot, sleep=time.s
                          else telegram_commands(channel, any(c is discord for c, _, _ in active)))
                 polled = polled or channel is telegram
             except (requests.exceptions.RequestException, ValueError, KeyError, TypeError) as e:
-                print(f"[{ts()}] {channel.name} unreachable ({type(e).__name__}: {e}); trying again in a minute")
+                print(f"[{ts()}] {channel.name} unreachable ({said(e)}); trying again in a minute")
                 channel.drop(clock())
                 continue
             for text in texts:
@@ -713,7 +731,7 @@ def listen(load=load_config, make_bot=Bot, make_discord=DiscordBot, sleep=time.s
                 try:
                     answer = Remote(cfg, lang, channel.bot, prefix=prefix, **remote_parts).handle(text)
                 except Exception as e:   # one bad command mustn't end the listener
-                    answer = f"⚠️ {type(e).__name__}: {e}"
+                    answer = f"⚠️ {said(e)}"
                 if answer:
                     channel.bot.reply(answer)
         if not active:

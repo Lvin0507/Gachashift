@@ -299,6 +299,50 @@ class ListenTest(Folder):
         self.assertIn("/later 07:30 · start today's run later", bot.replies[0])
         self.assertEqual(bot.menu, "en")   # Telegram's / menu, set once
 
+    def test_a_refused_token_is_not_asked_about_without_a_pause(self):
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        cfg["telegram"].update(enabled=True, remote=True, bot_token="T", chat_id="111")
+        asked = []
+
+        class Refused:
+            ok, status_code = False, 401
+
+            def json(self):
+                return {"ok": False}
+
+        def get(url, **kw):
+            asked.append(url)
+            return Refused()
+        clock = {"now": 0.0}
+        RM.listen(load=lambda: cfg, make_bot=lambda token, chat: RM.Bot(token, chat, get, lambda *a, **k: Refused()),
+                  sleep=lambda s: None, rounds=50, clock=lambda: clock["now"])
+        self.assertLessEqual(len(asked), 2)   # the look for old messages, one for new ones
+
+    def test_a_lost_connection_keeps_the_token_out_of_the_log(self):
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        cfg["telegram"].update(enabled=True, remote=True, bot_token="123456:SECRET", chat_id="111")
+
+        def get(url, **kw):
+            raise RM.requests.exceptions.ConnectionError(f"Max retries exceeded with url: {url}")
+        lines = []
+        with mock.patch("builtins.print", lambda *a, **k: lines.append(" ".join(map(str, a)))):
+            RM.listen(load=lambda: cfg, make_bot=lambda token, chat: RM.Bot(token, chat, get),
+                      sleep=lambda s: None, rounds=1)
+        self.assertIn("Telegram unreachable (ConnectionError)", "\n".join(lines))
+        self.assertNotIn("SECRET", "\n".join(lines))
+
+    def test_settings_caught_half_saved_dont_end_it(self):
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        loads = []
+
+        def load():
+            loads.append(1)
+            if len(loads) == 1:
+                raise json.JSONDecodeError("Expecting value", "", 0)
+            return cfg
+        RM.listen(load=load, sleep=lambda s: None, rounds=3)
+        self.assertEqual(len(loads), 2)   # read again, and then ended by the switch being off
+
     def test_turned_off_ends_it(self):
         made = []
         RM.listen(load=lambda: copy.deepcopy(DEFAULT_CONFIG), make_bot=lambda *a: made.append(a),
