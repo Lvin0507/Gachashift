@@ -128,8 +128,8 @@ WATCH = [
     {
         # Not a log line: Gachashift opens the legacy BAAS window and relies on it starting the
         # dailies by itself ("启动Baas后直接运行"). BAAS now has a new desktop app, BAAS Tauri,
-        # that doesn't do that (see the next entry), so the day the legacy UI goes, players
-        # would have to move and Gachashift with them.
+        # which Gachashift doesn't open (see the next entry), so the day the legacy UI goes,
+        # players would have to move and Gachashift with them.
         "repo": "pur1fying/blue_archive_auto_script",
         "game": "Blue Archive (legacy BAAS window)",
         "used_in": "gachashift/games/bluearchive.py",
@@ -144,17 +144,19 @@ WATCH = [
                 "才能跑蔚蓝档案：请检查 BAAS Tauri 现在能不能打开就自动运行。"),
     },
     {
-        # BAAS Tauri's own docs say it doesn't run on launch. When that sentence goes, it may
-        # have learnt to, and Gachashift could open it the way it opens the legacy window.
+        # BAAS Tauri's docs said it didn't run on launch until Dec 2026; now "自动启动任务"
+        # (the same `autostart` setting) starts a profile's tasks when the desktop app opens.
+        # Gachashift doesn't open BAAS Tauri yet. This is what it would rely on if it did.
         "repo": "Kiramei/baas-tauri",
         "game": "Blue Archive (BAAS Tauri)",
         "used_in": "gachashift/games/bluearchive.py",
         "paths": ["docs/content/docs/zh/features"],
-        "strings": ["未找到读取 `autostart` 并在启动时执行的逻辑"],
-        "why": ("Probably good news: BAAS Tauri's docs no longer say it ignores \"run on launch\". "
-                "Check whether it now starts the dailies by itself; if so, Gachashift can support it.\n\n"
-                "大概是好消息：BAAS Tauri 的文档不再写“启动时不会自动运行”。请确认它现在是否打开就"
-                "会自己跑日常；是的话，Gachashift 就可以支持它。"),
+        "strings": ["打开桌面客户端后，自动执行此配置档的调度任务"],
+        "why": ("BAAS Tauri's docs no longer say that \"自动启动任务\" runs a profile's tasks when the "
+                "desktop app opens. Nothing breaks today (Gachashift opens the legacy BAAS window), "
+                "but check the docs before counting on BAAS Tauri as the way forward.\n\n"
+                "BAAS Tauri 的文档不再写“自动启动任务”会在打开桌面客户端后自动跑日常。现在不影响使用"
+                "（Gachashift 开的是旧版 BAAS 窗口），但以后想改用 BAAS Tauri 之前，请先看它的文档。"),
     },
     {
         "repo": "OneDragon-Anything/ZenlessZoneZero-OneDragon",
@@ -303,7 +305,7 @@ WATCH = [
         "repo": "ok-oldking/pyappify",
         "game": "Wuthering Waves",
         "used_in": "gachashift/toolcheck.py",
-        "paths": ["src-tauri/src"],
+        "paths": ["src-tauri/src", "src-tauri/crates/core/src"],   # moved into the crate in Dec 2026
         "strings": [
             'UPDATE_METHOD_OPTION_MANUAL: &str = "MANUAL_UPDATE"',
             'UPDATE_METHOD_OPTION_AUTO: &str = "AUTO_UPDATE"',
