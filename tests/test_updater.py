@@ -432,6 +432,12 @@ class FakeUpdates:
             self.pending[game.id] = new
         return new
 
+    def hoyoplay_check(self, game):
+        new = getattr(self, "out", {}).pop(game.id, None)
+        if new:
+            self.pending[game.id] = new
+        return new
+
     def blocking(self, game):
         own = self.pending.get(game.id)
         return own if own and own.result is None else None
@@ -506,6 +512,17 @@ class RunnerTest(unittest.TestCase):
         reports, _ = self.play(games, updates)
         self.assertEqual(plays, ["genshin", "zzz"])
         self.assertEqual([r.game for r in reports], ["zzz", "genshin"])
+        self.assertEqual(reports[0].notes[0][0], "note.updated")
+
+    def test_hoyoplay_update_out_after_the_check_before_the_run(self):
+        # 23 Dec: Star Rail 4.8 came out after 04:00, before the game's turn at 06:23
+        plays = []
+        games = [self.make("starrail", plays), self.make("zzz", plays)]
+        updates = FakeUpdates()
+        updates.out = {"starrail": FakeUpdate("starrail", "launcher")}
+        reports, _ = self.play(games, updates)
+        self.assertEqual(plays, ["zzz", "starrail"])
+        self.assertEqual([r.game for r in reports], ["starrail", "zzz"])
         self.assertEqual(reports[0].notes[0][0], "note.updated")
 
     def test_game_that_did_not_start_waits_for_a_steam_update(self):

@@ -210,6 +210,13 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(updates.pending, {})
         self.assertEqual(updates.failed["genshin"], "hint.update_no_progress")
 
+    def test_not_asked_again_at_its_turn(self):
+        updates = self.check(started="hint.update_no_progress")
+        game = Genshin({"game_path": "D:/g/GenshinImpact.exe"})
+        with mock.patch.object(news, "client_outdated", side_effect=AssertionError):
+            self.assertIsNone(updates.hoyoplay_check(game))              # failed before the run
+            self.assertIsNone(self.check().hoyoplay_check(game))         # already updating
+
     def test_the_players_launcher(self):
         self.assertEqual(self.check(open_before=True).failed["genshin"], "hint.update_hyp_open")
         self.assertTrue(self.check(open_before=True, busy=True).pending["genshin"].watch_only)

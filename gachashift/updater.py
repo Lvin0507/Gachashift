@@ -598,7 +598,11 @@ class Updates:
     def hoyoplay_check(self, game):
         """HoYoPlay has a newer version of a game it installs (Genshin, Star Rail): start the
         update. One HoYoPlay updates one game at a time, so a second game's starts when its turn
-        comes. Returns the Update, or None when there is none or it couldn't be started."""
+        comes. Checked before the run and again as the game's turn comes (Star Rail 4.8 came out
+        between the two, 23 Dec 2026). Returns the Update, or None when there is none, it
+        couldn't be started, or it was tried already."""
+        if game.id in self.pending or game.id in self.failed:
+            return None
         outdated = game.client_outdated()
         if not outdated:
             return None

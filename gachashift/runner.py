@@ -571,9 +571,10 @@ def _run_games(cfg, only, lang, opts, log, dim=False, shots=None, status=None, u
                     reports.append(rep)
                     continue
                 if updates:
-                    # an update out since the check before the run (Steam's: a launcher's
-                    # shows itself when the game is started)
-                    updates.steam_check(game_cls(game_cfg))
+                    # an update out since the check before the run (Steam's and HoYoPlay's:
+                    # another launcher's shows itself when the game is started)
+                    if not updates.steam_check(game_cls(game_cfg)):
+                        updates.hoyoplay_check(game_cls(game_cfg))
                 if updates and updates.blocking(game_cls(game_cfg)):
                     log(f"[{ts()}] " + t(lang, "log.after_update", game=game_name(gid, lang)))
                     placeholder = R.GameReport(gid)  # filled in once it has run
