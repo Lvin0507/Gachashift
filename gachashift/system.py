@@ -928,7 +928,6 @@ class QuietMode:
     def __enter__(self):
         if self.mute:
             try:
-                from ctypes import POINTER, cast
                 from comtypes import CLSCTX_ALL
                 from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
                 speakers = AudioUtilities.GetSpeakers()
@@ -936,7 +935,8 @@ class QuietMode:
                 volume = getattr(speakers, "EndpointVolume", None)
                 if volume is None:
                     interface = speakers.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-                    volume = cast(interface, POINTER(IAudioEndpointVolume))
+                    # not ctypes.cast: see busy.sound_playing
+                    volume = interface.QueryInterface(IAudioEndpointVolume)
                 self._volume = volume
                 self._was_muted = self._volume.GetMute()
                 self._volume.SetMute(1, None)

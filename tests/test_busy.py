@@ -166,6 +166,43 @@ class SignalsTest(unittest.TestCase):
             self.assertFalse(busy.fullscreen_running())
         self.assertFalse(busy.sound_playing(sleep=lambda s: None))
 
+    def test_the_speakers_meter_has_one_owner(self):
+        # the meter was taken with ctypes.cast, which let go of Windows' one reference twice:
+        # now and then that ended the whole program, with no error and no report
+        import sys
+        import types
+        asked = []
+
+        class Meter:
+            def GetPeakValue(self):
+                return 0.5
+
+        class Interface:
+            def QueryInterface(self, kind):
+                asked.append(kind)
+                return Meter()
+
+        class Device:
+            def Activate(self, iid, context, params):
+                return Interface()
+
+        class Kind:
+            _iid_ = "iid"
+        pycaw = types.ModuleType("pycaw.pycaw")
+        pycaw.IAudioMeterInformation = Kind
+        pycaw.AudioUtilities = types.SimpleNamespace(GetSpeakers=lambda: types.SimpleNamespace(_dev=Device()))
+        comtypes = types.ModuleType("comtypes")
+        comtypes.CLSCTX_ALL = 23
+        with mock.patch.dict(sys.modules, {"pycaw": types.ModuleType("pycaw"), "pycaw.pycaw": pycaw,
+                                           "comtypes": comtypes}):
+            heard = busy.sound_playing(sleep=lambda s: None, peaks=lambda: [("Game.exe", 0.5)])
+        self.assertEqual(heard, "Game.exe")
+        self.assertEqual(asked, [Kind])
+        import pathlib
+        from gachashift import system
+        for module in (busy, system):   # the mute for the run took the volume control the same way
+            self.assertNotIn("cast(", pathlib.Path(module.__file__).read_text(encoding="utf-8"), module.__name__)
+
     def windows_says(self, state, window):
         shell32 = mock.Mock()
 

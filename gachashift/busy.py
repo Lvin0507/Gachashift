@@ -164,13 +164,16 @@ def sound_playing(samples=5, gap=0.2, sleep=time.sleep, peaks=None):
     """What is coming out of the speakers, by their peak meter over a second: the program's exe
     name when it can be told (True when it can't), else False."""
     try:
-        from ctypes import POINTER, cast
         from comtypes import CLSCTX_ALL
         from pycaw.pycaw import AudioUtilities, IAudioMeterInformation
         speakers = AudioUtilities.GetSpeakers()
         device = getattr(speakers, "_dev", speakers)  # newer pycaw wraps the device
-        meter = cast(device.Activate(IAudioMeterInformation._iid_, CLSCTX_ALL, None),
-                     POINTER(IAudioMeterInformation))
+        # QueryInterface, not ctypes.cast: a cast makes a second owner of the one reference
+        # Windows gave, both let go of it, and the second time is a read of freed memory that
+        # now and then ends the whole program with no error and no report (found 23 Dec 2026
+        # as a test run that vanished about once in thirty)
+        meter = device.Activate(IAudioMeterInformation._iid_, CLSCTX_ALL, None).QueryInterface(
+            IAudioMeterInformation)
         for _ in range(samples):
             if meter.GetPeakValue() > LOUD:
                 try:
