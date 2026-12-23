@@ -194,6 +194,21 @@ class WaitTest(Folder):
         self.assertEqual((result, end), ("go", at(5, 30)))
         self.assertFalse((self.dir / "waiting.json").exists())
 
+    def test_a_game_left_out_stays_out_when_the_run_is_asked_for(self):
+        # /skip ba and then /run used to play Blue Archive all the same
+        self.ask("/skip ba")
+        self.ask("/run")
+        self.assertEqual(RM.wait_for_plan(log=lambda m: None, now=lambda: self.now), "now")
+        self.assertEqual(RM.skipped_games(), ["bluearchive"])
+        self.assertIsNone(self.note("plan.json"))
+
+    def test_a_game_left_out_stays_out_of_a_postponed_run(self):
+        self.ask("/later 07:30")
+        self.ask("/skip zzz")
+        self.now = at(7, 30)
+        self.assertEqual(RM.wait_for_plan(log=lambda m: None, now=lambda: self.now), "go")
+        self.assertEqual(RM.skipped_games(), ["zzz"])
+
     def test_run_or_skip_sent_while_waiting(self):
         RM.set_plan(DAY, at="07:00")
         result, end, _ = self.wait_for(lambda now: now >= at(5, 10) and RM.clear_plan())

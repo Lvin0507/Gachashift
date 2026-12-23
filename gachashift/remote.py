@@ -240,16 +240,18 @@ def wait_for_plan(log=print, now=datetime.datetime.now, wait=None):
             if plan.get("skip"):
                 clear_plan()
                 return "skip"
+            # only the plan is used up here: a /skip <game> sent with it is for the run
+            # that now starts (/skip ba and then /run used to play Blue Archive all the same)
             if plan.get("now"):
-                clear_plan()
+                remove(plan_file())
                 return "now"
             try:
                 start = at_time(day, plan.get("at"))
             except (TypeError, ValueError):
-                clear_plan()
+                remove(plan_file())
                 return "go"
             if now() >= start:
-                clear_plan()
+                remove(plan_file())
                 return "go"
             if told != plan.get("at"):
                 told = plan.get("at")
