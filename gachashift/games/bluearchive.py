@@ -33,6 +33,8 @@ MAX_RESTARTS = 3           # times BAAS is started again in one run after gettin
 MAX_SKIPS = 2              # dailies turned off for the rest of the run after getting stuck twice
 POPUP_GAP = 20             # seconds between two taps on a pop-up (it takes a moment to go)
 MAX_POPUP_TAPS = 8         # in one run; a pop-up still there after this isn't one a tap closes
+BLOCKED_LOOK = 15          # seconds between two looks for a screen nobody should tap
+BLOCKED_STAYS = 20         # and how long it must stay: maintenance, or the terms of use
 REWARD_WAIT = 10           # seconds a reward screen must stay before it counts as BAAS stuck
 CLOSE_AFTER = 60           # seconds of a still screen before Gachashift looks for a pop-up's ×
 CLOSE_LOOK = 30            # seconds between two looks for a × while the screen keeps moving
@@ -40,6 +42,7 @@ CLOSE_STAYS = 60           # a × in the same place this long is a pop-up BAAS d
 CLOSE_SAME = 0.012         # how far apart (fraction of the width) two sightings of one × may be
 POPUP_NOTES = {"close": "note.ba_popup_closed", "reward": "note.ba_reward_closed",
                "download": "note.ba_download_ok"}
+BLOCKED_NOTES = {"maintenance": "note.maintenance", "terms": "note.terms"}
 KNOWN_TAPS = {"reward": "the game has stayed on 報酬獲得！; tapping TOUCH",
               "download": "the game is asking whether to download what it needs; tapping OK"}
 # where BAAS's own pop-up handler taps to close 報酬獲得 and rank-up pop-ups, as a fraction
@@ -291,6 +294,29 @@ class BlueArchive(Game):
         print(f"[{ts()}] {KNOWN_TAPS[kind]}")
         return kind if click_in_window(hwnd, *found[1]) else None
 
+    blocked_looked = 0.0  # when a screen nobody should tap was last looked for
+    blocked_seen = None   # (kind, first seen) while it stays
+
+    def blocked_by(self):
+        """"maintenance" or "terms" once the game has stayed on that screen (see
+        ba_popup.blocked), else None. Neither is tapped: the game is closed during maintenance,
+        and accepting new terms is the player's own decision."""
+        now = time.time()
+        if now - self.blocked_looked < BLOCKED_LOOK:
+            return None
+        self.blocked_looked = now
+        hwnd, picture = self.look_at_game(ba_popup.CLOSE_GRAB_WIDTH)
+        kind = ba_popup.blocked(picture) if hwnd else None
+        if kind is None:
+            self.blocked_seen = None
+            return None
+        if self.blocked_seen is None or self.blocked_seen[0] != kind:
+            self.blocked_seen = (kind, now)
+        if now - self.blocked_seen[1] < BLOCKED_STAYS:
+            return None
+        print(f"[{ts()}] the game has stayed on its {kind} screen; ending it without tapping")
+        return kind
+
     cross_looked = 0.0   # when a × was last looked for while the screen was moving
     cross_seen = None    # (first seen, x, y) of the × that has stayed in one place since
 
@@ -378,6 +404,10 @@ class BlueArchive(Game):
                 pause(2 if time.time() - launched < 60 else 15)
                 now = time.time()
                 why = None
+                blocked = self.blocked_by()
+                if blocked:
+                    reason = blocked
+                    break
                 # a pop-up BAAS doesn't get past stops it for good: tap it away (at most a few
                 # times, in case something only looks like one)
                 can_tap = len(popups) < MAX_POPUP_TAPS and (not popups or now - popups[-1][0] >= POPUP_GAP)
@@ -492,6 +522,12 @@ class BlueArchive(Game):
                 print(f"[{ts()}] tapped away a {kind} pop-up {count} time(s)")
                 rep.note(key, count=count)
         minutes = minutes_since(start)
+        if reason in BLOCKED_NOTES:
+            # the game let nobody in: say what it was instead of where BAAS waited
+            print(f"[{ts()}] Blue Archive ended: {reason}")
+            rep.add("baas", R.FAIL)
+            rep.note(BLOCKED_NOTES[reason])
+            return rep
         stalled = still_for * 60 if reason == "stalled" else 0
         worked = (time.time() - ran_since - stalled) / 60 if ran_since else 0
         print(f"[{ts()}] Blue Archive ended: {reason}, BAAS runner seen={saw_baas}, "

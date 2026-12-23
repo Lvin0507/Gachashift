@@ -20,7 +20,10 @@ import subprocess
 import time
 
 from .. import report as R
-from ..system import StopRequested, kill, kill_processes, log_size, pause, processes_in, read_since, ts
+from ..buttonfind import grab_client
+from ..system import (StopRequested, kill, kill_processes, log_size, main_window_of, pause, processes_in,
+                      read_since, ts)
+from . import sr_popup
 from .base import Game, minutes_since
 
 EXE = "March7th Assistant.exe"
@@ -43,6 +46,7 @@ EXIT_FIRST_RUN, EXIT_BUSY, EXIT_STOPPED = 3, 4, 6
 # A run whose record is closed (an exit code written) but whose window is still open, e.g.
 # waiting for Enter after a success (pause_after_success), is closed after this long
 FINISHED_GRACE = 60
+AGREEMENT_LOOKS = 2        # looks, 15 s apart, the user agreement must stay on the screen
 
 # Details from the daily log
 DETAILS = {
@@ -198,6 +202,22 @@ class StarRail(Game):
             missing.append("m7_path")
         return missing
 
+    agreement_seen = 0   # looks in a row that showed the updated user agreement
+
+    def agreement_asked(self):
+        """True once the game has stayed on its updated user agreement (see sr_popup)."""
+        try:
+            hwnd = main_window_of(GAME_EXE)
+            picture = grab_client(hwnd, max_width=sr_popup.GRAB_WIDTH) if hwnd else None
+        except Exception as e:   # a look that fails must never stop the run
+            print(f"[{ts()}] could not look at the game for a notice: {type(e).__name__}: {e}")
+            picture = None
+        self.agreement_seen = self.agreement_seen + 1 if sr_popup.agreement_shown(picture) else 0
+        if self.agreement_seen < AGREEMENT_LOOKS:
+            return False
+        print(f"[{ts()}] the game has stayed on its updated user agreement; ending it without clicking")
+        return True
+
     def run(self):
         m7_path = self.cfg["m7_path"]
         folder = os.path.dirname(m7_path)
@@ -242,6 +262,11 @@ class StarRail(Game):
                 elif self.stuck(watch):
                     reason = "stalled"
                     break
+                elif self.agreement_asked():
+                    # March7th Assistant doesn't know this notice and would wait until it gives
+                    # up; accepting it is the player's own decision, so nothing is clicked
+                    reason = "terms"
+                    break
         except StopRequested as e:
             stop, reason = e, "stopped"
         finally:
@@ -260,6 +285,8 @@ class StarRail(Game):
         if stop:
             stop.report = rep
             raise stop
+        if reason == "terms":
+            rep.note("note.terms")
         if R.outcome(rep) != "ok":
             outdated = self.client_outdated()   # why it couldn't get in
             if outdated:

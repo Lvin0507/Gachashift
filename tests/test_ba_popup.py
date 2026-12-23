@@ -84,6 +84,91 @@ def download(ok=True, cancel=True, size_box=True, lines=1, text=True):
     return pixels, W, H
 
 
+FW, FH = 1280, 720
+
+
+def notice(word="maintenance", ok=True, news=True, shift=0):
+    """The 通知 the game shows while it is closed (23 Dec 2026), at full size: a light panel,
+    定期メンテナンス中 over two lines with the times, お知らせ and OK in the same bright blue.
+    word: "maintenance" writes メンテナンス中 as it was, "other" some other line of text."""
+    pixels = [(88, 96, 96)] * (FW * FH)
+
+    def fill(x0, y0, x1, y1, colour):
+        for y in range(round(y0), round(y1)):
+            for x in range(round(x0), round(x1)):
+                pixels[y * FW + x] = colour
+
+    fill(360, 168, 920, 610, (240, 240, 235))
+    left, top, right, bottom = ba_popup.MAINT_WORD
+    cols, rows = ba_popup.WORD_GRID
+    cell_w, cell_h = (right - left) * FW / cols, (bottom - top) * FH / rows
+    for row in range(rows):
+        for col in range(cols):
+            share = (ba_popup.MAINT_LETTERS[row * cols + col] if word == "maintenance"
+                     else 0.5 * (col % 2))
+            x0, y0 = left * FW + col * cell_w + shift, top * FH + row * cell_h + shift
+            fill(x0, y0, x0 + cell_w * share, y0 + cell_h, (48, 56, 56))
+    for y in (340, 372):                       # the two times
+        for i in range(12):
+            fill(530 + i * 18, y, 540 + i * 18, y + 22, (48, 56, 56))
+    if news:
+        fill(394, 470, 636, 540, (112, 216, 248))
+    if ok:
+        fill(648, 470, 888, 540, (112, 216, 248))
+    return pixels, FW, FH
+
+
+def terms(agree=True, text_box=True):
+    """利用規約 (23 Dec 2026): a white panel on the title screen, the terms in a grey box,
+    同意しない (white, with a border) left of 同意する (black)."""
+    pixels = [(194, 200, 200)] * (FW * FH)
+
+    def fill(x0, y0, x1, y1, colour):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                pixels[y * FW + x] = colour
+
+    fill(416, 200, 864, 520, (255, 255, 255))
+    if text_box:
+        fill(440, 245, 840, 456, (245, 245, 245))
+        for i in range(6):
+            fill(452, 262 + i * 30, 700, 272 + i * 30, (0, 0, 0))
+    fill(564, 472, 636, 499, (120, 120, 120))
+    fill(565, 473, 635, 498, (255, 255, 255))
+    if agree:
+        fill(652, 472, 716, 499, (0, 0, 0))
+        fill(668, 482, 700, 490, (230, 200, 60))
+    return pixels, FW, FH
+
+
+class BlockedTest(unittest.TestCase):
+    def test_maintenance_is_seen(self):
+        self.assertEqual(ba_popup.blocked(notice()), "maintenance")
+        self.assertEqual(ba_popup.blocked(notice(shift=1)), "maintenance")   # a pixel off
+
+    def test_another_notice_with_the_same_buttons_is_not_maintenance(self):
+        self.assertIsNone(ba_popup.blocked(notice(word="other")))
+
+    def test_maintenance_needs_both_buttons(self):
+        self.assertIsNone(ba_popup.blocked(notice(ok=False)))
+        self.assertIsNone(ba_popup.blocked(notice(news=False)))
+
+    def test_terms_are_seen(self):
+        self.assertEqual(ba_popup.blocked(terms()), "terms")
+
+    def test_terms_need_every_part(self):
+        self.assertIsNone(ba_popup.blocked(terms(agree=False)))
+        self.assertIsNone(ba_popup.blocked(terms(text_box=False)))
+
+    def test_neither_is_ever_something_to_tap(self):
+        for pic in (notice(), terms()):
+            self.assertIsNone(ba_popup.find(pic))
+
+    def test_other_screens_are_neither(self):
+        for pic in (download(), reward(), picture(), None):
+            self.assertIsNone(ba_popup.blocked(pic))
+
+
 class DownloadTest(unittest.TestCase):
     def test_download_is_seen(self):
         self.assertEqual(ba_popup.find(download()), ("download", ba_popup.OK_AT))

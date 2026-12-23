@@ -62,7 +62,7 @@ The PC locked itself, and on the lock screen no tool can see or click anything. 
 
 Usually the game has just been updated: the launcher is downloading and the game can't start. Open the launcher and let it update. A game where nothing got done is tried once more after the other games. To have Gachashift handle updates itself, try **Update games before running them** under Settings → While running (experimental).
 
-A launcher that was already open when the run began (HoYoPlay downloading another game, say) is yours: Gachashift doesn't close it, doesn't click an update in it, and only clicks its start button when it shows the game's own. If it was on another game's page, the report says the launcher was already open; run that game by hand later.
+A launcher that was already open when the run began (HoYoPlay downloading another game, say) is yours: Gachashift doesn't close it, doesn't click an update in it, and only clicks its start button when it shows the game's own. If it was on another game's page, the report says the launcher was already open; run that game by hand later. One exception: before a full run, a HoYoPlay left open that is doing nothing (no download, no check of the files, no install) is closed, because one left open keeps Zenless Zone Zero on Steam from starting and keeps Genshin's and Star Rail's updates from being started; one that is at work is never closed. Two screens are only recognised and never answered: a game asking to accept its updated terms (Star Rail, Blue Archive), which is your own decision, and Blue Archive's maintenance notice. The game is ended early and the report says which it was.
 
 ### What does 🔁 in the report mean?
 

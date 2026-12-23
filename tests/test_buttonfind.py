@@ -40,6 +40,38 @@ def picture(button=None, colour=(255, 204, 51), decoys=True, seed=1):
     return pixels
 
 
+def popup(panel=True, button=True, scarf=True):
+    """A launcher with a pop-up over it (the Blue Archive launcher's "Reminder", 23 Dec 2026):
+    a white panel with a small yellow button, and beside it a bigger flat scrap of the art."""
+    pixels = picture(None, decoys=False)
+
+    def fill(x0, y0, x1, y1, rgb):
+        for y in range(int(y0 * H), int(y1 * H)):
+            for x in range(int(x0 * W), int(x1 * W)):
+                pixels[y * W + x] = rgb
+
+    if panel:
+        fill(0.35, 0.38, 0.66, 0.63, (255, 255, 255))
+    if button:
+        fill(0.56, 0.53, 0.64, 0.60, (255, 221, 51))
+    if scarf:
+        fill(0.66, 0.70, 0.84, 0.80, (40, 140, 255))
+    return pixels
+
+
+class PanelButtonTest(unittest.TestCase):
+    def test_the_button_on_the_panel_not_the_bigger_scrap_of_art(self):
+        largest = buttonfind.find_button(popup(), W, H, area=(0.15, 0.2, 0.85, 0.92))
+        self.assertGreater(largest[1], 0.7)   # the scrap, as before
+        found = buttonfind.find_panel_button(popup(), W, H)
+        self.assertAlmostEqual(found[0], 0.60, delta=0.02)
+        self.assertAlmostEqual(found[1], 0.565, delta=0.02)
+
+    def test_no_panel_no_button(self):
+        self.assertIsNone(buttonfind.find_panel_button(popup(panel=False), W, H))
+        self.assertIsNone(buttonfind.find_panel_button(popup(button=False), W, H))
+
+
 class FindTest(unittest.TestCase):
     def test_hoyoplay_like(self):
         found = buttonfind.find_button(picture((0.78, 0.82, 0.92, 0.9)), W, H)

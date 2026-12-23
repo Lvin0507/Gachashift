@@ -178,6 +178,10 @@ def actions(report, lang):
     for key, params in report.notes:
         if key == "note.client_outdated":
             return [t(lang, "action.client_outdated", game=game, **params)]
+        if key == "note.terms":
+            return [t(lang, "action.accept_terms", game=game)]
+        if key == "note.maintenance":
+            return [t(lang, "action.maintenance", game=game)]
         if key == "note.ww_still_downloading":
             return [t(lang, "action.finish_download", game=game)]
     if outcome(report) == "fail":

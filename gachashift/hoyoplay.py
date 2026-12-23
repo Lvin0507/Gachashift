@@ -89,6 +89,56 @@ def folder_state(folder):
     return files, size, newest
 
 
+IDLE_LOOKS = 3              # looks, 10 s apart, before a HoYoPlay left open counts as idle
+RECENT_CHANGE = 15 * 60     # a file changed in a game's folder this recently: it may be updating
+OPENING = 120               # seconds after it opens in which it writes each game's config.ini
+                            # anew, with nothing to do (seen 23 Dec 2026, 3 s after it opened)
+
+
+def opened_at():
+    """When the HoYoPlay that is open was started, or 0."""
+    times = []
+    for p in psutil.process_iter(["name", "create_time"]):
+        if (p.info.get("name") or "").lower() == LAUNCHER.lower():
+            times.append(p.info.get("create_time") or 0)
+    return max(times, default=0)
+
+
+def close_if_idle(folders, log=print, sleep=time.sleep, usage=transferred, clock=time.time,
+                  state=folder_state, running=None, close=None, opened=opened_at):
+    """Close a HoYoPlay the player left open, when it is doing nothing, before a full run.
+    One left open stops Zenless Zone Zero on Steam from starting (Steam's HoYoPlay is the same
+    program, so Steam isn't asked while one is open) and keeps Genshin's and Star Rail's
+    updates from being started in it. One that is downloading, checking or installing is left
+    alone: it is waited for as before. folders: the folders of the games it installs.
+    Returns "closed", "busy", "open" (it couldn't be closed), or None when it wasn't open."""
+    from .system import kill_and_wait, process_running
+    running = running or process_running
+    if not running(LAUNCHER):
+        return None
+    newest = max([state(folder)[2] for folder in folders if folder] or [0])
+    if clock() - newest < RECENT_CHANGE and newest > opened() + OPENING:
+        log("HoYoPlay was left open and a game's files changed a moment ago; leaving it alone")
+        return "busy"
+    last = usage()
+    for _ in range(IDLE_LOOKS):
+        sleep(10)
+        now = usage()
+        read = sum(r - last[pid][0] for pid, (r, _) in now.items() if pid in last)
+        written = sum(w - last[pid][1] for pid, (_, w) in now.items() if pid in last)
+        if written >= WRITING * 10 or read >= READING * 10:
+            log("HoYoPlay was left open and is at work; leaving it alone")
+            return "busy"
+        last = now
+    log("HoYoPlay was left open and is doing nothing; closing it before the run")
+    (close or kill_and_wait)([LAUNCHER, DRAWS])
+    if running(LAUNCHER):
+        # it runs with admin rights; a run started without them can't close it
+        log("HoYoPlay couldn't be closed; it is left alone as before")
+        return "open"
+    return "closed"
+
+
 class HoyoUpdate(LauncherUpdate):
     """One game's update in HoYoPlay. watch_only: HoYoPlay was the player's, already at work;
     it is waited for, and never clicked or closed."""

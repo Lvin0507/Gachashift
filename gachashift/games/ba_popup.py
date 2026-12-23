@@ -259,3 +259,124 @@ def find(picture):
     if download_shown(picture):
         return "download", OK_AT
     return None
+
+
+# --- screens nothing should tap: maintenance, and the terms of use ---------------------------
+#
+# Both stop BAAS for good, and neither is Gachashift's to answer: the game is closed during
+# maintenance, and whether to accept new terms is the player's own decision. They are only
+# recognised, so the report can say what it was instead of "stuck" (23 Dec 2026).
+#
+# Maintenance (通知, 定期メンテナンス中 over the two times, お知らせ and OK in the same bright
+# blue): told by the two buttons, the plain panel above the text and the letters メンテナンス中
+# themselves, so another notice with the same two buttons isn't taken for it.
+
+NEWS_BUTTON = (400 / 1280, 480 / 720, 620 / 1280, 530 / 720)    # お知らせ
+MAINT_OK = (660 / 1280, 480 / 720, 880 / 1280, 530 / 720)       # OK, beside it
+MAINT_PLAIN = (380 / 1280, 200 / 720, 900 / 1280, 262 / 720)    # panel between title and text
+MAINT_WORD = (576 / 1280, 274 / 720, 751 / 1280, 301 / 720)     # メンテナンス中
+WORD_GRID = (28, 5)          # the word as cells of how much ink each holds
+WORD_MATCH = 0.75            # correlation with the letters as they were on 23 Dec 2026
+WORD_SHIFTS = (0, -1, 1, -2, 2)   # pixels (at 1280 x 720) the word is also looked for at
+# the share of ink in each cell of メンテナンス中, row by row (23 Dec 2026, at 1280 x 720)
+MAINT_LETTERS = (
+    0.0, 0.0, 0.0, 0.17, 0.07, 0.0, 0.0, 0.0, 0.07, 0.2, 0.2, 0.11, 0.0, 0.0,
+    0.2, 0.0, 0.1, 0.0, 0.0, 0.0, 0.1, 0.2, 0.2, 0.06, 0.0, 0.0, 0.2, 0.0,
+    0.1, 0.43, 0.23, 0.23, 0.27, 0.6, 0.03, 0.29, 0.07, 0.2, 0.2, 0.11, 0.27, 0.4,
+    0.7, 0.34, 0.23, 0.57, 0.03, 0.31, 0.1, 0.2, 0.4, 0.23, 0.4, 0.4, 0.6, 0.46,
+    0.0, 0.19, 0.83, 0.02, 0.0, 0.06, 0.03, 0.43, 0.22, 0.33, 0.58, 0.29, 0.11, 0.17,
+    0.58, 0.14, 0.0, 0.06, 0.06, 0.43, 0.0, 0.0, 0.58, 0.0, 0.36, 0.0, 0.33, 0.29,
+    0.0, 0.47, 0.2, 0.51, 0.0, 0.07, 0.6, 0.09, 0.0, 0.13, 0.33, 0.0, 0.0, 0.33,
+    0.23, 0.0, 0.0, 0.07, 0.6, 0.09, 0.0, 0.47, 0.43, 0.29, 0.33, 0.6, 0.73, 0.49,
+    0.36, 0.14, 0.0, 0.0, 0.22, 0.42, 0.06, 0.0, 0.14, 0.42, 0.0, 0.0, 0.17, 0.33,
+    0.0, 0.0, 0.19, 0.42, 0.06, 0.0, 0.31, 0.14, 0.0, 0.29, 0.0, 0.0, 0.28, 0.0,
+)
+
+
+def _word_cells(picture, box=MAINT_WORD):
+    pixels, width, height = picture
+    left, top, right, bottom = box
+    cols, rows = WORD_GRID
+    cells = []
+    for row in range(rows):
+        y0 = int(height * (top + (bottom - top) * row / rows))
+        y1 = max(y0 + 1, int(height * (top + (bottom - top) * (row + 1) / rows)))
+        for col in range(cols):
+            x0 = int(width * (left + (right - left) * col / cols))
+            x1 = max(x0 + 1, int(width * (left + (right - left) * (col + 1) / cols)))
+            spots = [pixels[y * width + x] for y in range(y0, min(y1, height))
+                     for x in range(x0, min(x1, width))]
+            cells.append(sum(1 for c in spots if _ink(c)) / len(spots) if spots else 0.0)
+    return cells
+
+
+def _correlation(a, b):
+    mean_a, mean_b = sum(a) / len(a), sum(b) / len(b)
+    da, db = [v - mean_a for v in a], [v - mean_b for v in b]
+    spread = (sum(v * v for v in da) * sum(v * v for v in db)) ** 0.5
+    return sum(x * y for x, y in zip(da, db)) / spread if spread else 0.0
+
+
+def maintenance_shown(picture):
+    """True when the game says it is closed for maintenance (定期メンテナンス中)."""
+    if not picture or not picture[0]:
+        return False
+    if (_share(picture, MAINT_OK, _bright_blue) < MIN_BUTTON
+            or _share(picture, NEWS_BUTTON, _bright_blue) < MIN_BUTTON):
+        return False
+    if _share(picture, MAINT_PLAIN, _panel) < MIN_PANEL:
+        return False
+    # the window's edge can be a pixel or two off, and the letters are thin
+    _, width, height = picture
+    left, top, right, bottom = MAINT_WORD
+    for dy in WORD_SHIFTS:
+        for dx in WORD_SHIFTS:
+            box = (left + dx / 1280, top + dy / 720, right + dx / 1280, bottom + dy / 720)
+            if _correlation(_word_cells(picture, box), MAINT_LETTERS) >= WORD_MATCH:
+                return True
+    return False
+
+
+# The terms of use (利用規約, 23 Dec 2026, after a big update): a white panel in the middle of
+# the screen, a grey box with the text, 同意しない (white) left of 同意する (black).
+
+TERMS_AGREE = (655 / 1280, 475 / 720, 713 / 1280, 497 / 720)      # 同意する
+TERMS_REFUSE = (567 / 1280, 475 / 720, 633 / 1280, 497 / 720)     # 同意しない
+TERMS_TEXT = (445 / 1280, 250 / 720, 830 / 1280, 450 / 720)       # the grey box
+TERMS_EDGES = ((418 / 1280, 205 / 720, 438 / 1280, 515 / 720),    # white panel left, right
+               (845 / 1280, 205 / 720, 862 / 1280, 515 / 720),    # and under the buttons
+               (420 / 1280, 500 / 720, 560 / 1280, 518 / 720))
+TERMS_BESIDE = (100 / 1280, 300 / 720, 300 / 1280, 400 / 720)     # the game, beside the panel
+
+
+def _pure_white(c):
+    return min(c) >= 251
+
+
+def _black(c):
+    return max(c) <= 40
+
+
+def _text_grey(c):          # the box the terms are written in
+    return 236 <= min(c) and max(c) <= 249 and max(c) - min(c) <= 8
+
+
+def terms_shown(picture):
+    """True when the game asks to accept its terms of use (同意しない / 同意する)."""
+    if not picture or not picture[0]:
+        return False
+    if any(_share(picture, box, _pure_white) < MIN_PANEL for box in TERMS_EDGES):
+        return False
+    return (_share(picture, TERMS_AGREE, _black) >= MIN_BUTTON
+            and _share(picture, TERMS_REFUSE, _pure_white) >= MIN_BUTTON
+            and _share(picture, TERMS_TEXT, _text_grey) >= 0.8
+            and _share(picture, TERMS_BESIDE, _pure_white) < 0.5)
+
+
+def blocked(picture):
+    """"maintenance" or "terms" when the game shows a screen nobody should tap, else None."""
+    if maintenance_shown(picture):
+        return "maintenance"
+    if terms_shown(picture):
+        return "terms"
+    return None

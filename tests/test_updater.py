@@ -39,7 +39,12 @@ def picture(text="start", progress=None, dim=False, dialog=False, hover=False):
         fill(0.05, 0.94, 0.05 + 0.9 * progress, 0.97, (250, 250, 250))
     if dim:  # a question drawn over the launcher darkens everything behind it
         pixels = [tuple(c // 2 for c in p) for p in pixels]
-    if dialog:
+    if dialog == "panel":
+        # a white pop-up with a small button, and a bigger flat scrap of art beside it
+        fill(0.3, 0.3, 0.6, 0.6, (255, 255, 255))
+        fill(0.46, 0.48, 0.56, 0.56, (255, 221, 51))
+        fill(0.62, 0.62, 0.84, 0.72, (60, 200, 190))
+    elif dialog:
         fill(0.25, 0.3, 0.75, 0.7, (70, 70, 80))
         fill(0.52, 0.55, 0.68, 0.64, (40, 120, 230))
     return pixels, W, H
@@ -265,6 +270,21 @@ class LauncherTest(unittest.TestCase):
         update = self.make(screen)
         self.assertEqual(update.begin(), "downloading")
         self.assertEqual(len(screen.clicks), 2)
+
+    def test_popup_over_the_launcher_gets_its_own_button(self):
+        # 23 Dec: the Blue Archive launcher says "a new version has been detected" in a white
+        # pop-up with Update; the start button behind it does nothing
+        frames = [picture("pause", progress=p / 10) for p in range(10)]
+        asking = picture("start", dim=True, dialog="panel")
+        screen = FakeScreen([asking] * 20)
+
+        def clicked(screen, hwnd, spot):
+            if spot[1] < 0.7:
+                screen.shows, screen.step = frames, 0
+        screen.on_click = clicked
+        update = self.make(screen)
+        self.assertEqual(update.begin(), "downloading")
+        self.assertEqual(screen.clicks[-1][1:], (0.51, 0.52))
 
     def test_click_that_starts_the_game_was_no_update(self):
         screen = FakeScreen([picture("update")] * 5)

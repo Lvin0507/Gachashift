@@ -350,7 +350,7 @@ class LauncherUpdate(Update):
     def _confirm(self, hwnd, dialogs_before, before, pic_before):
         """Answer the "download now?" question some launchers ask after the click: in a
         window of its own, or drawn over the launcher (which darkens it)."""
-        from .buttonfind import far_apart, find_button
+        from .buttonfind import far_apart, find_button, find_panel_button
         new = [d for d in self.screen.dialogs(hwnd) if d not in dialogs_before]
         if new:
             dialog = new[0]
@@ -372,7 +372,9 @@ class LauncherUpdate(Update):
             look(pic, self.position), before)
         darker = brightness(pic) < brightness(pic_before) * 0.85
         if unchanged or darker:
-            spot = find_button(*pic, area=DIALOG_AREA)
+            # the button on the pop-up's own panel first: the art behind a pop-up has
+            # button-like scraps of its own
+            spot = find_panel_button(*pic, area=DIALOG_AREA) or find_button(*pic, area=DIALOG_AREA)
             if spot and far_apart(spot, self.position, 0.08):
                 print("the launcher is asking something; clicking its button")
                 self.screen.click(hwnd, *spot)

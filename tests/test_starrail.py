@@ -200,6 +200,61 @@ class WaitTest(unittest.TestCase):
         self.assertEqual(killed, ["m7"])
 
 
+class AgreementTest(unittest.TestCase):
+    """23 Dec 2026: after 4.8 the game asked to accept its updated user agreement. March7th
+    Assistant doesn't know that notice; Gachashift says so and never clicks it."""
+
+    def run_game(self, shown_from):
+        clock, clicks = [1000.0], []
+
+        class Proc:
+            def poll(self):
+                return None
+
+        def pause(seconds):
+            clock[0] += seconds
+
+        def shown(picture):
+            return clock[0] - 1000 >= shown_from
+        game = GAMES_BY_ID["starrail"](dict(DEFAULT_CONFIG["games"]["starrail"], m7_path="C:/M7/March7th Assistant.exe"))
+        with mock.patch.multiple(starrail, pause=pause, processes_in=lambda folder: ["m7"],
+                                 kill_processes=lambda procs: None, kill=lambda names: None,
+                                 log_size=lambda path: 0, read_since=lambda path, offset: "",
+                                 run_record=lambda m7_path, since: None,
+                                 main_window_of=lambda exe: 1,
+                                 grab_client=lambda hwnd, max_width: ("picture", max_width)), \
+                mock.patch.object(starrail.sr_popup, "agreement_shown", shown), \
+                mock.patch.object(starrail.subprocess, "Popen", lambda *a, **k: Proc()), \
+                mock.patch.object(starrail.time, "time", lambda: clock[0]), \
+                mock.patch.object(starrail.time, "sleep", lambda s: None), \
+                mock.patch.object(type(game), "capture", lambda self, *a: None), \
+                mock.patch.object(type(game), "client_outdated", lambda self: None), \
+                mock.patch.object(type(game), "stuck", lambda self, watch: clock[0] - 1000 >= 40 * 60):
+            rep = game.run()
+        return rep, clock[0] - 1000
+
+    def test_agreement_ends_the_game_and_is_left_to_the_player(self):
+        from gachashift import runner
+        rep, seconds = self.run_game(shown_from=90)
+        self.assertIn(("note.terms", {}), rep.notes)
+        self.assertLess(seconds, 3 * 60)              # not March7th Assistant's whole wait
+        self.assertIn("decide yourself", R.actions(rep, "en")[0])
+        self.assertFalse(runner.needs_retry(rep))
+
+    def test_without_it_nothing_changes(self):
+        rep, seconds = self.run_game(shown_from=10 ** 9)
+        self.assertNotIn("note.terms", [key for key, _ in rep.notes])
+        self.assertGreaterEqual(seconds, 40 * 60)
+
+    def test_a_look_that_fails_is_nothing(self):
+        game = GAMES_BY_ID["starrail"](dict(DEFAULT_CONFIG["games"]["starrail"]))
+
+        def broken(exe):
+            raise OSError("no window")
+        with mock.patch.object(starrail, "main_window_of", broken):
+            self.assertFalse(game.agreement_asked())
+
+
 class ToolSettingsTest(unittest.TestCase):
     CONFIG = "# 检测更新\ncheck_update: false # 是否检查更新\nauto_update: false\nforgottenhall_enable: true\n"
 

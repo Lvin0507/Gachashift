@@ -26,6 +26,67 @@ UPDATE_GAME = page((345, 226, 433, 247))      # "Update Game" and "Start Game" l
 DOWNLOADING = page((352, 258, 372, 266))      # the button is dark; something yellow in the art
 
 
+class LeftOpenTest(unittest.TestCase):
+    """A HoYoPlay the player left open is closed before a full run, unless it is at work."""
+
+    def close(self, open_=True, writes=0, reads=0, changed_ago=10 ** 6, opened_ago=10 ** 5, closes=True):
+        clock, closed, lines, used = [5000.0], [], [], [0, 0]
+
+        def sleep(seconds):
+            clock[0] += seconds
+            used[0] += reads * seconds
+            used[1] += writes * seconds
+        result = hoyoplay.close_if_idle(
+            ["D:/Genshin", "", "D:/StarRail"], log=lines.append, sleep=sleep, clock=lambda: clock[0],
+            usage=lambda: {1: tuple(used)}, state=lambda folder: (10, 100, clock[0] - changed_ago),
+            running=lambda exe: open_ and not (closed and closes), close=closed.append,
+            opened=lambda: 5000.0 - opened_ago)
+        return result, closed, lines
+
+    def test_idle_is_closed(self):
+        result, closed, lines = self.close()
+        self.assertEqual(result, "closed")
+        self.assertEqual(closed, [["HYP.exe", "hyphelper.exe"]])
+        self.assertIn("closing it", lines[-1])
+
+    def test_not_open_is_nothing(self):
+        self.assertEqual(self.close(open_=False), (None, [], []))
+
+    def test_downloading_is_never_closed(self):
+        result, closed, _ = self.close(writes=6_000_000)
+        self.assertEqual((result, closed), ("busy", []))
+
+    def test_checking_the_files_is_never_closed(self):
+        result, closed, _ = self.close(reads=50_000_000)   # reads the whole game, writes nothing
+        self.assertEqual((result, closed), ("busy", []))
+
+    def test_a_file_changed_a_moment_ago_is_never_closed(self):
+        # an update can do nothing for minutes between two of its steps
+        result, closed, _ = self.close(changed_ago=5 * 60)
+        self.assertEqual((result, closed), ("busy", []))
+
+    def test_one_that_cannot_be_closed_is_said(self):
+        result, closed, lines = self.close(closes=False)
+        self.assertEqual(result, "open")
+        self.assertIn("couldn't be closed", lines[-1])
+
+    def test_what_it_writes_as_it_opens_is_not_work(self):
+        # opened 5 min ago, and config.ini written 3 s later
+        result, closed, _ = self.close(changed_ago=297, opened_ago=300)
+        self.assertEqual(result, "closed")
+
+    def test_only_a_full_run_closes_it(self):
+        import tests
+        from gachashift import runner
+        calls = []
+        cfg = {"games": {"genshin": {"game_path": "D:/G/GenshinImpact.exe"}, "starrail": {}}}
+        with mock.patch.object(hoyoplay, "close_if_idle", lambda folders, log: calls.append(folders)):
+            tests.REAL_CLOSE_IDLE_HOYOPLAY(cfg, lambda text: None)
+        self.assertEqual(calls, [["D:/G"]])
+        source = pathlib.Path(runner.__file__).read_text(encoding="utf-8")
+        self.assertIn("if not only:\n                    close_idle_hoyoplay(cfg, log)", source)
+
+
 class Launcher:
     """HoYoPlay as the update sees it: a clock, a window, and a download that starts with the
     click that `starts_on` names and takes `seconds`."""

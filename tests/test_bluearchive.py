@@ -24,7 +24,8 @@ RUNNING = [P("BlueArchiveAutoScript.exe"), P("pythonw.exe")]
 
 class Runs:
     def play(self, sightings, frozen_from=None, events=None, tap_unfreezes=False, stop_at=None,
-             notice=None, notice_stays=False, popup="close", can_skip=True, notice_moves=False):
+             notice=None, notice_stays=False, popup="close", can_skip=True, notice_moves=False,
+             blocked=None):
         """sightings: what is running in the BAAS folder at each look; the last one stays.
         frozen_from: seconds after the start from which nothing on the screen moves.
         events: seconds since the start -> event.json contents; None means no event.json.
@@ -97,6 +98,10 @@ class Runs:
         def read_events(paths):
             return {"event.json": events(elapsed())} if events else {}
 
+        def blocked_by(game):
+            # blocked: (kind, from) - a screen nobody should tap, seconds after the start
+            return blocked[0] if blocked and elapsed() >= blocked[1] else None
+
         game = bluearchive.BlueArchive({"baas_dir": "C:/BAAS", "launcher_path": "C:/BA/launcher.exe",
                                         "start_button": [0.85, 0.86]})
         with mock.patch.multiple(bluearchive, launch_and_click=lambda *a, **k: True,
@@ -107,6 +112,7 @@ class Runs:
                                  restore_skipped=restore_skipped), \
                 mock.patch.object(bluearchive.BlueArchive, "tap_popup", tap), \
                 mock.patch.object(bluearchive.BlueArchive, "close_known", close_known), \
+                mock.patch.object(bluearchive.BlueArchive, "blocked_by", blocked_by), \
                 mock.patch.object(bluearchive.BlueArchive, "tap_close", close("close")), \
                 mock.patch.object(bluearchive.BlueArchive, "close_staying", close("staying")), \
                 mock.patch.object(bluearchive.subprocess, "Popen",
@@ -165,6 +171,28 @@ class PopupTapTest(unittest.TestCase):
                 results.append(game.close_known())
         self.assertEqual(results, [None, None, "download"])
         self.assertEqual(taps, [bluearchive.ba_popup.OK_AT])
+
+    def blocked(self, shows, times):
+        clock, taps, results, game = [0.0], [], [], self.game()
+        with self.patched(taps), mock.patch.object(bluearchive.time, "time", lambda: clock[0]):
+            for shown, at in zip(shows, times):
+                clock[0] = at
+                with mock.patch.object(bluearchive.ba_popup, "blocked", lambda picture: shown):
+                    results.append(game.blocked_by())
+        return results, taps
+
+    def test_maintenance_must_stay_and_is_never_tapped(self):
+        results, taps = self.blocked(["maintenance"] * 3, [100, 115, 130])
+        self.assertEqual(results, [None, None, "maintenance"])
+        self.assertEqual(taps, [])
+
+    def test_terms_that_went_away_start_over(self):
+        results, _ = self.blocked(["terms", None, "terms", "terms"], [100, 115, 130, 145])
+        self.assertEqual(results, [None, None, None, None])
+
+    def test_blocked_is_not_looked_for_on_every_round(self):
+        results, _ = self.blocked(["terms"] * 4, [100, 102, 104, 106])
+        self.assertEqual(results, [None] * 4)
 
     def test_cross_is_tapped_where_it_is(self):
         taps, seen = [], []
@@ -292,6 +320,23 @@ class BlueArchiveTest(Runs, unittest.TestCase):
         self.assertIn(("note.ba_reward_closed", {"count": 1}), rep.notes)
         self.assertNotIn("note.ba_popup_closed", [k for k, _ in rep.notes])
 
+    def test_maintenance_ends_the_game_early_and_says_so(self):
+        # 23 Dec: 定期メンテナンス中 until 21:00; nothing to wait an hour for
+        rep = self.play([BAAS] + [RUNNING] * 400, blocked=("maintenance", 60))
+        self.assertEqual([(t.key, t.status) for t in rep.tasks], [("baas", R.FAIL)])
+        self.assertEqual(rep.notes, [("note.maintenance", {})])
+        self.assertEqual(self.taps + self.closed, [])
+        self.assertLess(rep.seconds or 0, 5 * MIN)
+        self.assertIn("maintenance", R.actions(rep, "en")[0])
+        self.assertTrue(runner.needs_retry(rep))     # it may be over after the other games
+
+    def test_terms_end_the_game_early_and_are_left_to_the_player(self):
+        rep = self.play([BAAS] + [RUNNING] * 400, blocked=("terms", 60))
+        self.assertEqual(rep.notes, [("note.terms", {})])
+        self.assertEqual(self.taps + self.closed, [])
+        self.assertIn("decide yourself", R.actions(rep, "en")[0])
+        self.assertFalse(runner.needs_retry(rep))    # the player has to answer first
+
     def test_download_before_the_login_gets_ok_not_the_cross(self):
         # 10 Dec: the × (キャンセル) was tapped eight times and the game asked again each time
         rep = self.play([BAAS] + [RUNNING] * 120 + [[]], notice=(30, 10 ** 6), popup="download")
@@ -340,7 +385,8 @@ class BlueArchiveTest(Runs, unittest.TestCase):
     def test_texts_exist(self):
         from gachashift.i18n import STRINGS
         for lang in ("en", "zh"):
-            for key in ("note.baas_closed_early", "note.baas_not_started"):
+            for key in ("note.baas_closed_early", "note.baas_not_started", "note.maintenance",
+                        "note.terms", "action.maintenance", "action.accept_terms"):
                 self.assertIn(key, STRINGS[lang], (lang, key))
 
 

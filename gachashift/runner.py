@@ -425,8 +425,8 @@ def needs_retry(rep):
         return True
     if not R.nothing_done(rep):
         return False
-    if any(key == "note.client_outdated" for key, _ in rep.notes):
-        return False   # it needs an update first
+    if any(key in ("note.client_outdated", "note.terms") for key, _ in rep.notes):
+        return False   # it needs an update first, or the player's own answer
     # a setting that was never filled in won't fix itself on a second try
     return not any("missing settings" in str(params.get("error", "")) for _, params in rep.notes)
 
@@ -512,6 +512,18 @@ def launcher_names(cfg):
             except Exception:
                 pass
     return names
+
+
+def close_idle_hoyoplay(cfg, log):
+    """Before a full run: a HoYoPlay left open and doing nothing is closed (see
+    hoyoplay.close_if_idle). Never in a run of one game: the player may be using it."""
+    from . import hoyoplay
+    folders = [os.path.dirname(path) for path in
+               ((cfg.get("games", {}).get(gid) or {}).get("game_path") for gid in hoyoplay.BIZ) if path]
+    try:
+        hoyoplay.close_if_idle(folders, log=lambda text: log(f"[{ts()}] {text}"))
+    except Exception as e:   # never a reason for the run not to start
+        log(f"[{ts()}] could not check the HoYoPlay left open: {type(e).__name__}: {e}")
 
 
 def run_games(cfg, only, lang, opts, log, *args, **kwargs):
@@ -859,6 +871,8 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
             # a test run has someone watching, so it takes no pictures
             shots = None if only or not opts.get("screenshots", True) else str(screenshot_folder())
             with KeepAwake():
+                if not only:
+                    close_idle_hoyoplay(cfg, log)
                 reports, stopped = run_games(cfg, only, lang, opts, log, shots=shots,
                                              dim=dim or (ask_first and opts.get("dim_screen", False)),
                                              status=status, live=live,

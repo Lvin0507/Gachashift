@@ -56,6 +56,47 @@ def find_button(pixels, width, height, area=(AREA_X, AREA_Y, 1.0, 1.0)):
     """(x, y) fractions of the start button's centre in a picture given as a row-major list of
     (r, g, b), or None when nothing button-like is there. area: (left, top, right, bottom)
     fractions to search; the default is the lower right, where launchers keep it."""
+    shapes = _buttons(pixels, width, height, area)
+    if not shapes:
+        return None
+    best = max(shapes, key=lambda shape: shape[0])
+    return round(best[1] / width, 3), round(best[2] / height, 3)
+
+
+PANEL_LIGHT, PANEL_GREY = 225, 14   # a pop-up's panel: light, with no colour
+PANEL_SHARE = 0.85                  # of the ring around a button that must be panel
+PANEL_RING = 0.012                  # how far outside the button the ring is, of the width
+
+
+def find_panel_button(pixels, width, height, area=(0.15, 0.2, 0.85, 0.92)):
+    """The button of a pop-up drawn over a launcher: button-shaped like find_button's, and on
+    a plain light panel. The art behind a pop-up has button-like scraps too (23 Dec 2026: the
+    Blue Archive launcher's "Reminder" with Update, where the largest flat shape was the
+    character's scarf), so the largest shape alone doesn't tell. None when there is none."""
+    ring = max(2, round(width * PANEL_RING))
+
+    def on_panel(shape):
+        _, _, _, left, top, right, bottom = shape
+        spots = [(x, y) for x in range(left - ring, right + ring + 1, 2)
+                 for y in (top - ring, bottom + ring)]
+        spots += [(x, y) for y in range(top - ring, bottom + ring + 1, 2)
+                  for x in (left - ring, right + ring)]
+        spots = [(x, y) for x, y in spots if 0 <= x < width and 0 <= y < height]
+        light = sum(1 for x, y in spots
+                    if min(pixels[y * width + x]) >= PANEL_LIGHT
+                    and max(pixels[y * width + x]) - min(pixels[y * width + x]) <= PANEL_GREY)
+        return bool(spots) and light / len(spots) >= PANEL_SHARE
+
+    shapes = [s for s in _buttons(pixels, width, height, area, min_share=MIN_SHARE / 2) if on_panel(s)]
+    if not shapes:
+        return None
+    best = max(shapes, key=lambda shape: shape[0])
+    return round(best[1] / width, 3), round(best[2] / height, 3)
+
+
+def _buttons(pixels, width, height, area, min_share=MIN_SHARE):
+    """Every button-shaped patch in the area: (pixels, centre x, centre y, left, top, right,
+    bottom), in picture pixels."""
     x0, y0 = int(width * area[0]), int(height * area[1])
     x1, y1 = min(width, round(width * area[2])), min(height, round(height * area[3]))
     colour = {}
@@ -72,7 +113,7 @@ def find_button(pixels, width, height, area=(AREA_X, AREA_Y, 1.0, 1.0)):
         return all(n in colour and _close(colour[spot], colour[n])
                    for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
 
-    seen, best = set(), None
+    seen, found = set(), []
     for start in colour:
         if start in seen or not interior(start):
             continue
@@ -89,14 +130,12 @@ def find_button(pixels, width, height, area=(AREA_X, AREA_Y, 1.0, 1.0)):
         w, h = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
         # a shape cut off by the edge of the searched area is part of something bigger
         inside = min(xs) > x0 and min(ys) > y0 and max(xs) < x1 - 1 and max(ys) < y1 - 1
-        if (inside and MIN_SHARE * width * height <= len(shape) <= MAX_SHARE * width * height
+        if (inside and min_share * width * height <= len(shape) <= MAX_SHARE * width * height
                 and h >= 3 and len(shape) / (w * h) >= MIN_FILL
                 and MIN_ASPECT <= w / h <= MAX_ASPECT and _flat([colour[p] for p in shape])):
-            if best is None or len(shape) > best[0]:
-                best = (len(shape), (min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2)
-    if best is None:
-        return None
-    return round(best[1] / width, 3), round(best[2] / height, 3)
+            found.append((len(shape), (min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2,
+                          min(xs), min(ys), max(xs), max(ys)))
+    return found
 
 
 def far_apart(a, b, distance=0.03):
