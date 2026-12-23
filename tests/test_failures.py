@@ -40,6 +40,11 @@ class UnfinishedRunTest(unittest.TestCase):
         os.utime(self.path, (1795129200, 1795129200))
         self.assertRegex(runner.unfinished_run() or "", r"^\d\d-\d\d \d\d:\d\d$")
 
+    def test_process_number_given_to_another_program(self):
+        # after a restart of the PC the cut-off run's number often belongs to something else
+        self.path.write_text(json.dumps({"pid": os.getpid(), "created": 1.0, "since": "2026-12-16T04:00:00"}))
+        self.assertEqual(runner.unfinished_run(), "12-16 04:00")
+
     def test_process_still_running(self):
         self.path.write_text(json.dumps({"pid": os.getpid(), "started": "07:00:00"}))
         self.assertIsNone(runner.unfinished_run())

@@ -115,6 +115,17 @@ def pid_alive(info):
         return False
 
 
+def own_process():
+    """What a note says of the process that wrote it: pid_alive tells it from another one
+    that later got the same number."""
+    info = {"pid": os.getpid()}
+    try:
+        info["created"] = psutil.Process().create_time()
+    except psutil.Error:
+        pass
+    return info
+
+
 def read_plan(day):
     """Today's /skip or /later, or None. A note left from an earlier day is thrown away."""
     plan = read_json(plan_file())
@@ -230,7 +241,7 @@ def wait_for_plan(log=print, now=datetime.datetime.now, wait=None):
     day = now().date()
     if read_plan(day) is None:
         return "go"
-    write_json(waiting_file(), {"pid": os.getpid(), "kind": "later", "day": day.isoformat()})
+    write_json(waiting_file(), dict(own_process(), kind="later", day=day.isoformat()))
     told = None
     try:
         while True:

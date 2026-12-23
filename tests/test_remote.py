@@ -161,6 +161,18 @@ class CommandsTest(Folder):
         (self.dir / "running.json").write_text(json.dumps({"pid": 99999999}))
         self.assertTrue(self.ask("/status").startswith("💤"))
 
+    def test_another_program_with_a_cut_off_runs_number_is_not_the_run(self):
+        # the file a cut-off run leaves names a process number Windows gives out again
+        (self.dir / "running.json").write_text(json.dumps({"pid": os.getppid(), "created": 1.0}))
+        self.assertTrue(self.ask("/status").startswith("💤"))
+        self.assertIn("Starting", self.ask("/run"))
+
+    def test_a_note_says_when_its_process_began(self):
+        info = RM.own_process()
+        self.assertEqual(info["pid"], os.getpid())
+        self.assertTrue(RM.pid_alive(info))
+        self.assertFalse(RM.pid_alive(dict(info, created=info["created"] - 3600)))
+
 
 class WaitTest(Folder):
     def wait_for(self, plan_changes=None):

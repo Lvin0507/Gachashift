@@ -200,6 +200,15 @@ def mark_new_tasks(reports, path=None):
         print(f"Could not remember the tasks seen: {e}")
 
 
+def run_alive(info):
+    """True while the run a running.json names is going on. The file of a run that was cut
+    off stays behind, and after a restart of the PC another program often has its process
+    number: by the number alone that run looked alive, the App kept showing Stop and /run
+    answered "already going" until the next morning."""
+    from .remote import pid_alive
+    return isinstance(info, dict) and pid_alive(info)
+
+
 def unfinished_run():
     """When the last run was cut off (power loss, crash, the process killed), its running.json
     is still there and its process is gone. Returns when it started ("11-20 07:00"), or None."""
@@ -212,7 +221,7 @@ def unfinished_run():
                    else datetime.datetime.fromtimestamp(path.stat().st_mtime))
     except (OSError, ValueError, TypeError):
         return None
-    if psutil.pid_exists(info.get("pid", -1)):
+    if run_alive(info):
         return None  # still running (the App checks this before starting another run)
     return started.strftime("%m-%d %H:%M")
 
@@ -825,8 +834,9 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
         # before the games, so a maintenance coming up can still be met with /skip <game>
         from .news import send_news
         send_news(cfg, lang, log)
-    running = {"pid": os.getpid(), "started": ts(), "only": only,
-               "since": datetime.datetime.now().isoformat(timespec="seconds")}
+    from .remote import own_process
+    running = dict(own_process(), started=ts(), only=only,
+                   since=datetime.datetime.now().isoformat(timespec="seconds"))
     running_file().write_text(json.dumps(running))
     icon = overlay = None
     if tray:

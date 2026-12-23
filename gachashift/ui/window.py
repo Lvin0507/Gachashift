@@ -7,7 +7,6 @@ import datetime
 import json
 import os
 
-import psutil
 import subprocess
 import threading
 
@@ -20,7 +19,7 @@ from ..config import app_dir, load_config, save_config
 from ..updates import newer_release
 from ..games import ordered
 from ..i18n import t
-from ..runner import last_results_file, running_file
+from ..runner import last_results_file, run_alive, running_file
 from ..system import gamma_marker, log_size, read_since, restore_gamma, stop_file
 from ..winutil import (missing_items, plain_name, process_finished, scheduled_time, self_command,
                        start_elevated)
@@ -604,7 +603,7 @@ class MainWindow(QWidget):
             info = json.loads(running_file().read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
-        return info if psutil.pid_exists(info.get("pid", -1)) else None
+        return info if run_alive(info) else None
 
     def watch_runs(self):
         info = self.running_info()

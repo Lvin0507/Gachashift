@@ -390,8 +390,8 @@ def wait_for_free_pc(cfg, lang, log=print, clock=time.time, wait=pause, look=Non
                 return SKIP, clock() - began
             next_look = min(clock() + o["busy_every"] * 60, latest)
             teller.waiting(reasons, next_look, latest)
-            remote.write_json(remote.waiting_file(), {"pid": os.getpid(), "kind": "busy",
-                                                      "latest": clock_text(latest)})
+            remote.write_json(remote.waiting_file(), dict(remote.own_process(), kind="busy",
+                                                          latest=clock_text(latest)))
             while clock() < next_look:
                 wait(min(STEP, next_look - clock()))
                 teller.choice = remote.take_choice() or teller.choice   # /run or /skip
