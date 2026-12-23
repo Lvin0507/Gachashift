@@ -27,6 +27,7 @@ SID = re.compile(r"S-1-5-21(?:-\d+)+")
 EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 UID = re.compile(r"(?:UID|识别值)[^0-9\r\n]{0,12}(\d{6,12})", re.I)
 REMOVED = "(removed)"
+REMOTE_SHOT = "remote_shot"   # remote.default_shot's file, next to the failure pictures
 
 
 def redactor(cfg, home=None):
@@ -151,7 +152,10 @@ def build(cfg, dest=None, days=3, tool_bytes=2_000_000, home=None):
         for log in recent("gachashift_*.log") + recent("update.log") + recent("go-service_*.log")[-1:]:
             z.writestr(f"logs/{log.name}", redact(log.read_text(encoding="utf-8", errors="replace")))
         for shot in recent("screens/*.jpg"):
-            z.write(shot, f"screens/{shot.name}")
+            # not the picture /shot took: that is the whole desktop at any moment, with
+            # whatever else was open, and says nothing about a game's run
+            if not shot.name.startswith(REMOTE_SHOT):
+                z.write(shot, f"screens/{shot.name}")
         for name, tool_log in tool_logs(cfg):
             try:
                 z.writestr(name, redact(tail(tool_log, tool_bytes)))

@@ -61,6 +61,7 @@ class BuildTest(unittest.TestCase):
             (logs / "gachashift_2026-11-24.log").write_text(
                 f"[07:00:01] starting {home}\\Downloads\\MaaEnd.exe\nTelegram {TOKEN}\n", encoding="utf-8")
             (logs / "screens" / "2026-11-24_070500_wuthering.jpg").write_bytes(b"jpg")
+            (logs / "screens" / "remote_shot.jpg").write_bytes(b"jpg")   # /shot: the whole desktop, left out
             okww = root / "okww.log"
             okww.write_text("乐园任务完成\n" * 10, encoding="utf-8")
             cfg = copy.deepcopy(DEFAULT_CONFIG)
