@@ -164,7 +164,26 @@ class SignalsTest(unittest.TestCase):
                                            sound=lambda: False), [])
         with mock.patch("ctypes.windll", None, create=True):
             self.assertFalse(busy.fullscreen_running())
-        self.assertFalse(busy.sound_playing(sleep=lambda s: None))
+        # with no way to ask Windows for the speakers; asked of the real ones, this failed
+        # whenever something on the PC was making sound
+        import sys
+        with mock.patch.dict(sys.modules, {"pycaw": None, "pycaw.pycaw": None}):
+            self.assertFalse(busy.sound_playing(sleep=lambda s: None))
+
+    def test_a_meter_that_cant_be_read_means_no_sound(self):
+        import sys
+        import types
+
+        def broken():
+            raise OSError("no audio device")
+        pycaw = types.ModuleType("pycaw.pycaw")
+        pycaw.IAudioMeterInformation = types.SimpleNamespace(_iid_="iid")
+        pycaw.AudioUtilities = types.SimpleNamespace(GetSpeakers=broken)
+        comtypes = types.ModuleType("comtypes")
+        comtypes.CLSCTX_ALL = 23
+        with mock.patch.dict(sys.modules, {"pycaw": types.ModuleType("pycaw"), "pycaw.pycaw": pycaw,
+                                           "comtypes": comtypes}):
+            self.assertFalse(busy.sound_playing(sleep=lambda s: None))
 
     def test_the_speakers_meter_has_one_owner(self):
         # the meter was taken with ctypes.cast, which let go of Windows' one reference twice:

@@ -379,6 +379,267 @@ class ListenTest(Folder):
         self.assertFalse(RM.claim(self.dir / "remote.pid"))
 
 
+class FakeGit:
+    """gitupdate, without git: what /update and /rollback find, and what they did."""
+    MAX_COMMITS = 15
+
+    class GitError(Exception):
+        def __init__(self, code, detail=""):
+            super().__init__(code)
+            self.code, self.detail = code, detail
+
+    def __init__(self, commits=("bbb2222 Blue Archive: a fix",), error=None, source=True):
+        self.commits, self.error, self.source = list(commits), error, source
+        self.done, self.at = [], "aaa1111"
+
+    def from_source(self, folder):
+        return self.source
+
+    def pull(self, folder):
+        return self.change("pull", "bbb2222")
+
+    def rollback(self, folder):
+        return self.change("rollback", "aaa0000")
+
+    def change(self, what, to):
+        if self.error:
+            raise self.GitError(*self.error)
+        self.done.append(what)
+        before = self.at
+        if self.commits:
+            self.at = to
+        return {"before": before, "after": self.at, "commits": self.commits, "requirements": False}
+
+    def describe(self, folder, rev="HEAD"):
+        return f"{self.at} A title"
+
+    def short(self, folder, rev):
+        return rev
+
+    def put_back(self, folder, rev):
+        self.done.append(f"put back {rev}")
+        self.at = rev
+
+
+class UpdateCommandsTest(Folder):
+    def owner(self, git, **kw):
+        remote = self.remote(**kw)
+        remote.owner, remote.updater = True, git
+        return remote
+
+    def test_only_from_the_owners_own_chat(self):
+        git = FakeGit()
+        remote = self.remote()
+        remote.updater = git
+        for command in ("/update", "/rollback"):
+            self.assertIn("own private chat", remote.handle(command))
+        self.assertEqual(git.done, [])
+        self.assertIsNone(remote.undo)
+
+    def test_update(self):
+        git = FakeGit(commits=["ccc3333 ZZZ: another", "bbb2222 Blue Archive: a fix"])
+        remote = self.owner(git)
+        answer = remote.handle("/update")
+        self.assertEqual(git.done, ["pull"])
+        self.assertIn("Updated aaa1111 → bbb2222 (2 change(s))", answer)
+        self.assertIn("• ccc3333 ZZZ: another\n• bbb2222 Blue Archive: a fix", answer)
+        self.assertIn("Starting again", answer)
+        self.assertEqual(remote.undo, "aaa1111")   # the listener has to start again
+
+    def test_nothing_new(self):
+        remote = self.owner(FakeGit(commits=[]))
+        self.assertEqual(remote.handle("/update"), "✅ Already the newest: aaa1111 A title")
+        self.assertIsNone(remote.undo)
+
+    def test_refusals_say_why_and_restart_nothing(self):
+        for error, words in ((("local_changes", "gachashift/remote.py"), "gachashift/remote.py"),
+                             (("diverged", "origin/main"), "commits that GitHub"),
+                             (("git_failed", "Could not resolve host"), "Could not resolve host"),
+                             (("broken", "SyntaxError"), "went straight back"),
+                             (("no_git",), "git wasn't found"),
+                             (("nothing_to_undo",), "Nothing to go back to")):
+            remote = self.owner(FakeGit(error=error))
+            self.assertIn(words, remote.handle("/update"))
+            self.assertIsNone(remote.undo)
+
+    def test_the_packaged_exe_updates_itself(self):
+        remote = self.owner(FakeGit(source=False))
+        self.assertIn("update button", remote.handle("/update"))
+
+    def test_rollback(self):
+        git = FakeGit()
+        remote = self.owner(git)
+        answer = remote.handle("/rollback")
+        self.assertEqual(git.done, ["rollback"])
+        self.assertIn("Went back aaa1111 → aaa0000", answer)
+        self.assertEqual(remote.undo, "aaa1111")
+
+    def test_during_a_run_it_waits_for_the_end(self):
+        git = FakeGit()
+        for kind in (None, "busy", "later"):
+            self.running(kind, day=DAY.isoformat())
+            remote = self.owner(git)
+            self.assertIn("once the run has ended", remote.handle("/update"))
+            self.assertEqual(git.done, [])
+            self.assertEqual(RM.pending_update(), "update")
+            self.assertIn("/update is waiting", remote.handle("/status"))
+            self.assertIn("Done", self.ask("/cancel"))        # /cancel calls it off
+            self.assertIsNone(RM.pending_update())
+            for name in ("running.json", "waiting.json"):
+                RM.remove(self.dir / name)
+
+    def test_minutes_before_the_scheduled_run_it_waits_too(self):
+        git = FakeGit()
+        self.now = at(4, 58)
+        self.assertIn("once the run has ended", self.owner(git).handle("/rollback"))
+        self.assertEqual((git.done, RM.pending_update()), ([], "rollback"))
+        self.now = at(4, 50)
+        self.owner(git).handle("/rollback")
+        self.assertEqual(git.done, ["rollback"])
+
+    def test_an_old_wait_is_dropped(self):
+        (self.dir / "update_pending.json").write_text(json.dumps({"what": "update", "at": 1000.0}))
+        self.assertEqual(RM.pending_update(clock=lambda: 1000.0 + 3600), "update")
+        self.assertIsNone(RM.pending_update(clock=lambda: 1000.0 + 25 * 3600))
+        self.assertFalse((self.dir / "update_pending.json").exists())
+
+    def test_status_shows_the_version(self):
+        self.assertIn("Version: aaa1111 A title", self.owner(FakeGit()).handle("/status"))
+        self.assertNotIn("Version", self.ask("/status"))   # not a git clone: nothing to show
+
+    def test_who_is_the_owner(self):
+        def message(chat, sender, kind="private", bot=False):
+            return {"chat": {"id": chat, "type": kind}, "from": {"id": sender, "is_bot": bot}}
+        self.assertTrue(RM.from_owner(message(111, 111), "111"))
+        self.assertFalse(RM.from_owner(message(-500, 111, "group"), "-500"))     # a group: anyone in it
+        self.assertFalse(RM.from_owner(message(111, 222), "111"))
+        self.assertFalse(RM.from_owner(message(111, 111, bot=True), "111"))
+        self.assertFalse(RM.from_owner(message(111, 111, "channel"), "111"))
+        self.assertFalse(RM.from_owner({"chat": {"id": 111}}, "111"))
+
+
+class HandOverTest(Folder):
+    """After /update: the listener that got the command, a new one, and Telegram."""
+
+    def cfg(self):
+        cfg = copy.deepcopy(DEFAULT_CONFIG)
+        cfg["telegram"].update(enabled=True, remote=True, bot_token="T", chat_id="111")
+        return cfg
+
+    def listen(self, texts, git, hand_over=True, app=None, sender=111, rounds=2, **kw):
+        bot = FakeBot()
+        bot.skip_old = lambda: 1
+        rounds_asked = []
+
+        def updates(offset):
+            rounds_asked.append(offset)
+            if len(rounds_asked) > 1:
+                return []
+            return [{"update_id": i + 1, "message": {"chat": {"id": 111, "type": "private"},
+                                                     "from": {"id": sender}, "text": text}}
+                    for i, text in enumerate(texts)]
+        bot.updates = updates
+        self.handed = []
+        RM.listen(load=self.cfg, make_bot=lambda token, chat: bot, sleep=lambda s: None, rounds=rounds,
+                  scheduled=lambda: "05:00", now=lambda: self.now, updater=git,
+                  hand_over=lambda: self.handed.append(True) or hand_over, restart_app=lambda: app, **kw)
+        return bot, rounds_asked
+
+    def test_the_new_listener_takes_over_and_this_one_ends(self):
+        git = FakeGit()
+        bot, asked = self.listen(["/update", "/status"], git)
+        self.assertEqual(self.handed, [True])
+        self.assertEqual(len(asked), 1)             # ended: Telegram isn't asked again
+        self.assertEqual(len(bot.replies), 2)       # /status is left to the new listener's time
+        self.assertIn("Updated aaa1111 → bbb2222", bot.replies[0])
+        self.assertEqual(bot.replies[1], "✅ Started again, now running: bbb2222 A title")
+
+    def test_the_app_is_opened_again_if_it_was_open(self):
+        bot, _ = self.listen(["/update"], FakeGit(), app=True)
+        self.assertIn("closed and opened again", bot.replies[1])
+        bot, _ = self.listen(["/update"], FakeGit(), app=False)
+        self.assertIn("couldn't be opened again", bot.replies[1])
+
+    def test_a_new_listener_that_does_not_come_up(self):
+        git = FakeGit()
+        (self.dir / "remote.pid").write_text(json.dumps({"pid": os.getppid()}))   # as the new one left it
+        with mock.patch.object(RM, "claim", return_value=True):
+            bot, asked = self.listen(["/update"], git, hand_over=False)
+        self.assertEqual(git.done, ["pull", "put back aaa1111"])
+        self.assertIn("went back to the code it had and keeps running it: aaa1111", bot.replies[1])
+        self.assertEqual(len(asked), 2)             # still listening
+        self.assertEqual(self.note("remote.pid")["pid"], os.getpid())
+
+    def test_nothing_new_restarts_nothing(self):
+        bot, asked = self.listen(["/update"], FakeGit(commits=[]))
+        self.assertEqual((self.handed, len(asked), len(bot.replies)), ([], 2, 1))
+
+    def test_someone_else_cannot_update(self):
+        git = FakeGit()
+        bot, _ = self.listen(["/update", "/rollback"], git, sender=222)
+        self.assertEqual((git.done, self.handed), ([], []))
+        self.assertIn("own private chat", bot.replies[0])
+
+    def test_sent_during_a_run_it_is_done_when_the_run_has_ended(self):
+        git = FakeGit()
+        self.running()
+        bot, asked = self.listen(["/update"], git, rounds=3)
+        self.assertEqual((git.done, self.handed, len(asked)), ([], [], 3))
+        self.assertIn("once the run has ended", bot.replies[0])
+        RM.remove(self.dir / "running.json")        # the run has ended
+        bot, asked = self.listen([], git, rounds=3)
+        self.assertEqual((git.done, self.handed, len(asked)), (["pull"], [True], 1))
+        self.assertIn("Updated aaa1111 → bbb2222", bot.replies[0])
+        self.assertIn("Started again", bot.replies[1])
+        self.assertIsNone(self.note("update_pending.json"))
+
+    def test_a_listener_started_to_take_over_says_when_it_has_reached_telegram(self):
+        (self.dir / "remote.pid").write_text(json.dumps({"pid": os.getppid()}))   # the old one, alive
+        self.assertFalse(RM.claim(self.dir / "remote.pid"))
+        with mock.patch.dict(os.environ, {RM.TAKEOVER: str(os.getppid())}):
+            bot, _ = self.listen([], FakeGit(), rounds=1)
+        self.assertEqual(self.note("remote.pid")["pid"], os.getpid())
+        self.assertEqual(self.note("remote_ready.json"), {"pid": os.getpid()})
+        self.assertEqual(bot.replies, [])
+
+    def test_hand_over_waits_for_the_new_listener(self):
+        me = {"pid": os.getpid()}
+        (self.dir / "remote.pid").write_text(json.dumps(me))
+        ticks = [0]
+
+        def sleep(seconds):
+            ticks[0] += seconds
+            if ticks[0] == 3:    # the new listener has claimed, and reached Telegram
+                for name in ("remote.pid", "remote_ready.json"):
+                    (self.dir / name).write_text(json.dumps({"pid": os.getppid()}))
+        with mock.patch.object(RM.subprocess, "Popen") as popen:
+            popen.return_value.poll.return_value = None
+            popen.return_value.pid = os.getppid()
+            self.assertTrue(RM.hand_over(sleep=sleep, clock=lambda: ticks[0], command=["new"]))
+        self.assertEqual(popen.call_args.kwargs["env"][RM.TAKEOVER], str(os.getpid()))
+        self.assertEqual(ticks[0], 3)
+        self.assertIsNone(self.note("remote_ready.json"))
+
+    def test_hand_over_gives_up_on_one_that_ends_or_never_answers(self):
+        (self.dir / "remote.pid").write_text(json.dumps({"pid": os.getpid()}))
+        ticks = [0]
+
+        def sleep(seconds):
+            ticks[0] += seconds
+        with mock.patch.object(RM.subprocess, "Popen") as popen, mock.patch.object(RM.psutil, "Process") as process:
+            popen.return_value.pid = 999999
+            popen.return_value.poll.return_value = 1        # ended at once (it can't even import)
+            self.assertFalse(RM.hand_over(sleep=sleep, clock=lambda: ticks[0], command=["new"]))
+            self.assertLess(ticks[0], 5)
+            popen.return_value.poll.return_value = None     # runs, but never reaches Telegram
+            self.assertFalse(RM.hand_over(wait=90, sleep=sleep, clock=lambda: ticks[0], command=["new"]))
+            self.assertGreaterEqual(ticks[0], 90)
+            process.assert_called_with(999999)              # and is ended
+            process.return_value.kill.assert_called()
+        with mock.patch.object(RM.subprocess, "Popen", side_effect=OSError("no such program")):
+            self.assertFalse(RM.hand_over(command=["new"]))
+
+
 class DiscordTest(Folder):
     def message(self, mid, text, bot=False, attachments=()):
         return {"id": str(mid), "content": text, "author": {"bot": bot}, "attachments": list(attachments)}
