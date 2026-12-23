@@ -44,6 +44,12 @@ SCRIPT_UPDATED = re.compile(r'更新脚本成功: "([^"]+)"')  # one per script:
 # The commission script lists the four commissions it found ("委托 1 | name | 已完成 | ..."),
 # which newer versions log even when they can't read the reward progress
 LISTED = re.compile(r"^委托 (\d) \| .*? \| (已完成|未完成|未知) \|", re.M)
+# A whole row of that list: "委托 4 | 冒险家测验· | 未完成 | 未支持 | 蒙德 | 摘星崖 | 坐标: ..."
+# (number, name, state, kind, region, place). The kind is 未支持 for a commission the script has
+# no route for: it is never started, so nothing else in the log says why the day ended at 3/4
+LISTED_ROW = re.compile(r"^委托 (\d) \| (.*?) \| (已完成|未完成|未知) \| (.*?) \| (.*?) \| (.*?) \|", re.M)
+UNSUPPORTED = "未支持"
+GAVE_UP = re.compile(r"^委托 [\"“]?(.+?)[\"”]? 共 (\d+) 次尝试后仍未完成", re.M)
 # Domains (自动秘境), which spend the resin
 DOMAIN = re.compile(r"自动秘境任务：执行|自动秘境[\"”]?：")
 # one domain reward claimed; older BetterGI: '"自动秘境"：使用 "原粹树脂", 数量：20',
@@ -341,6 +347,29 @@ def count_commissions(text):
     return max(found) if found else None
 
 
+def commissions_left(text):
+    """[(name, why)] for the commissions the script left undone: "unsupported" when its list
+    says it has no route for that one, else the number of tries it gave up after. The name
+    comes with the place when the list has it ("冒险家测验·（摘星崖）"), as the script often reads
+    only half of a name it doesn't know."""
+    starts = [m.start() for m in LISTED_ROW.finditer(text) if m.group(1) == "1"]
+    rows = LISTED_ROW.findall(text[starts[-1]:]) if starts else []   # the last time it was read
+    done = {name.strip() for name in SUCCESS_NAME.findall(text)}
+    done |= {name for _, name, state, _, _, _ in rows if state == "已完成"}
+    places = {name: place for _, name, _, _, _, place in rows if place.strip("- ")}
+
+    def label(name):
+        return f"{name}（{places[name]}）" if name in places else name
+    left = [(label(name), "unsupported") for _, name, state, kind, _, _ in rows
+            if kind == UNSUPPORTED and name not in done]
+    seen = {name for _, name, _, kind, _, _ in rows if kind == UNSUPPORTED}
+    for name, tries in GAVE_UP.findall(text):
+        if name not in done and name not in seen:
+            seen.add(name)
+            left.append((label(name), tries))
+    return left
+
+
 def parse_bgi_log(text, rep, minutes, reason, stopped=False, flow=None, groups=()):
     """Report the outcome of each step from the lines BetterGI writes when a step ends.
     The daily commission reward is the line that matters: it is claimed either by doing all
@@ -365,6 +394,13 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False, flow=None, groups=(
             # one it had finished after all (1 Dec: a letter delivered, the check timed out)
             done = total
         rep.add("commissions", R.OK if done == total else R.PARTIAL, f"{done}/{total}")
+        if done < total:
+            # which ones, and why: the reward isn't given until they are done by hand
+            for name, why in commissions_left(text):
+                if why == "unsupported":
+                    rep.note("note.bgi_commission_unsupported", name=name)
+                else:
+                    rep.note("note.bgi_commission_gave_up", name=name, tries=why)
 
     if DISPATCH_CLAIMED.search(text):
         rep.add("dispatch", R.OK)

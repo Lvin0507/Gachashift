@@ -29,6 +29,15 @@ ALIASES = {"SeizeDeliveryJobsMain": "SeizeDeliveryJobs",
            # MaaEnd renamed the stash task's entry (seen 26 Nov); both mean the same task
            "StashBackpackEntry": "StashBackpackMain"}
 DELIVERY_TARGET = 3
+# A delivery whose recipient stands where only ziplines lead (MaaEnd's list of recipients marks
+# it zipline_only; 裴令容 in Wuling's 试验园区 is the one so far). The job-taking task takes such a
+# job, picks up the cargo and finds no way there; a job taken that way can't be handed on, so
+# while it is in the mission list the hand-in task fails as well, on every run until the cargo
+# is delivered by hand or the job runs out (10 to 23 Dec 2026: both rows failed most days).
+DELIVERY_TASKS = ("DeliveryJobsMain", "SeizeDeliveryJobs")
+ZIPLINE_ONLY = "delivery destination is zipline-only"   # the hand-in task giving up on it
+RESOLVED = "resolved delivery job destination"          # the delivery MaaEnd sets off with
+ZIPLINE_NOTE = maaend_tasks.ZIPLINE_NOTE
 # MaaEnd sometimes renames a task's entry, mostly by changing this last word
 # (StashBackpackMain became StashBackpackEntry); names are compared without it
 ENTRY_SUFFIX = re.compile(r"(Main|Entry|Start|Schedule|Task)$")
@@ -85,6 +94,9 @@ def parse_endfield_log(text, rep, interrupted=False, expected=None, labels=None)
     launch = None
     deliveries = delivery_activity = 0
     current = None
+    heading = None   # the delivery the job-taking task is on its way with
+    stuck = None     # the destination of a delivery MaaEnd couldn't make, for want of a zipline
+    recipients = {}  # destination -> the recipient's name as the game shows it
     for raw in text.splitlines():
         raw = raw.strip()
         if not raw.startswith("{"):
@@ -105,11 +117,22 @@ def parse_endfield_log(text, rep, interrupted=False, expected=None, labels=None)
         if entry and msg == "Checking aspect ratio before task execution":
             runs[key] = runs.get(key, 0) + 1
             current = key
+            heading = None
         elif entry and "Task failed" in msg:
             fails[key] = fails.get(key, 0) + 1
+            if key == "SeizeDeliveryJobs" and heading and heading.get("zip"):
+                stuck = heading.get("destination") or ""
         elif (current == "SeizeDeliveryJobs" and msg == "item quantity added from recognition"
               and rec.get("item_id") == "item_spaceship_credit"):
             deliveries += 1
+            heading = None   # that one arrived
+        if rec.get("component") == "AutoDeliveryResolveDestinationAction":
+            if msg == RESOLVED:
+                heading = rec
+                if rec.get("destination") and rec.get("matchedDestination"):
+                    recipients[rec["destination"]] = rec["matchedDestination"]
+            elif ZIPLINE_ONLY in msg:
+                stuck = rec.get("destination") or ""
         if current == "SeizeDeliveryJobs" and rec.get("component") in (
                 "SeizeDeliveryJobs", "AutoDeliveryResolveDestinationAction"):
             delivery_activity += 1
@@ -148,12 +171,24 @@ def parse_endfield_log(text, rep, interrupted=False, expected=None, labels=None)
     if unknown and missing and not interrupted:
         # a task that "didn't run" next to a new one is most likely the same task renamed
         rep.note("note.maybe_renamed", new=", ".join(unknown))
+    if stuck is not None and any(t.key in DELIVERY_TASKS and t.status == R.FAIL for t in rep.tasks):
+        who = recipients.get(stuck) or stuck or "?"
+        rep.note(ZIPLINE_NOTE, dest=stuck, who_zh=who, who_en=who)
     if interrupted and current:
         # the task that was running when the user stopped didn't get to finish
         for task in rep.tasks:
             if task.key == current and task.status != R.FAIL:
                 task.status, task.detail = R.SKIPPED, ""
     return rep
+
+
+def name_recipient(rep, folder):
+    """Give the zipline note the recipient's name in each language, from MaaEnd's own list
+    (the log has it only as the game shows it, and not at all when the hand-in task gave up)."""
+    for key, params in rep.notes:
+        if key == ZIPLINE_NOTE:
+            for lang, name in maaend_tasks.recipient_names(folder, params.get("dest")).items():
+                params[f"who_{lang}"] = name
 
 
 def kept_shots(first, merged, new_shots, limit=3):
@@ -231,8 +266,13 @@ class Endfield(Game):
 
     @staticmethod
     def redo_unfinished(rep):
-        """The tasks a second, partial run would do (runner: the game's second try)."""
-        return maaend_tasks.unfinished(rep)
+        """The tasks a second, partial run would do (runner: the game's second try). Not the
+        delivery tasks while a delivery MaaEnd can't make is in the way: they would only fail
+        the same way again (23 Dec 2026: eight minutes of redo for nothing, day after day)."""
+        left = maaend_tasks.unfinished(rep)
+        if any(key == ZIPLINE_NOTE for key, _ in rep.notes):
+            left = [key for key in left if key not in DELIVERY_TASKS]
+        return left
 
     def game_exes(self):
         return ("Endfield.exe",)
@@ -268,7 +308,7 @@ class Endfield(Game):
             active = (toolcheck.maaend_config(self.cfg) or {}).get("lastActiveInstanceId")
             # only what the first run left unfinished, from a copy of the player's config that
             # MaaEnd runs by name and closes after (its command line: --autostart -i ... -q)
-            entries = maaend_tasks.unfinished(first)
+            entries = self.redo_unfinished(first)
             try:
                 name = maaend_tasks.write_redo(self.cfg, entries, ALIASES)
             except (OSError, ValueError) as e:
@@ -338,6 +378,7 @@ class Endfield(Game):
                                              maaend_tasks.REDO_NAME if first is not None else None)
         rep = parse_endfield_log(read_since(log, 0), self.new_report(), interrupted=bool(stop),
                                  expected=expected, labels=labels)
+        name_recipient(rep, folder)
         if first is not None:
             rep = maaend_tasks.merge_redo(first, rep, entries)
             self.failure_shots = kept_shots(first, rep, self.failure_shots)

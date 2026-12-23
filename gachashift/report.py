@@ -197,8 +197,15 @@ def actions(report, lang):
     found = []
     if any(key.startswith("tool.") for key, _ in report.notes):
         found.append(t(lang, "action.tool_settings", game=game))
+    zipline = next((params for key, params in report.notes if key == "note.endfield_zipline"), None)
     for task in report.tasks:
         if task.status != FAIL:
+            continue
+        if zipline is not None and task.key in ("DeliveryJobsMain", "SeizeDeliveryJobs"):
+            # one delivery in the way of both tasks: said once, with what to do about it
+            line = t(lang, "action.endfield_zipline", game=game, **zipline)
+            if line not in found:
+                found.append(line)
             continue
         # a few failures have a known fix; the rest get the general sentence
         special = f"action.{report.game}.{task.key}"
