@@ -68,13 +68,28 @@ def _any(words):
 
 
 # DailyTask's lines, from ok-ww's i18n: zh-CN, zh-TW, English (the msgid), Japanese, Korean, Spanish
+# ok-ww 4.0.1 ends with another line when it couldn't open the Pioneer Podcast page: the run
+# is complete all the same (24 Dec 2026: the garden, done, was shown as cut off)
+DAILY_DONE_NO_PODCAST = [
+    "每日任务已结束。未识别到先约电台页面，已跳过奖励领取。",
+    "每日任務已結束。未辨識到先約電台頁面，已跳過獎勵領取。",
+    "Daily tasks finished. Battle Pass rewards skipped because the page was not detected.",
+    "デイリー任務が終了しました。先駆ラジオの画面を確認できなかったため、報酬の受け取りをスキップしました。",
+    "일일 임무가 끝났습니다. 선약 방송국 화면을 확인할 수 없어 보상 수령을 건너뛰었습니다.",
+    "Tareas diarias finalizadas. Se omitieron las recompensas del pase de batalla porque no se detectó la página."]
 DAILY_DONE = _line_end(["每日任务已完成", "每日任務已完成", "Daily Task Completed", "デイリータスク完了",
-                        "일일 작업 완료", "Tarea diaria completada"])
+                        "일일 작업 완료", "Tarea diaria completada"] + DAILY_DONE_NO_PODCAST)
 PODCAST = _line_end(["领取先约电台奖励", "領取先約電臺獎勵", "battle pass", "先駆ラジオの報酬を受け取ります",
                      "선약 방송 보상을 수령합니다", "Se recogen las recompensas del pase de batalla"])
 PODCAST_FAILED = _any(["无法领取先约电台奖励", "無法領取先約電臺獎勵", "can not battle pass",
                        "先駆ラジオの報酬を受け取れません", "선약 방송 보상을 수령할 수 없습니다",
-                       "No se pueden recoger las recompensas del pase"])
+                       "No se pueden recoger las recompensas del pase",
+                       # 4.0.1: its page wasn't recognised, so nothing was claimed
+                       "未识别到先约电台页面，跳过奖励领取", "未辨識到先約電台頁面，跳過獎勵領取",
+                       "Battle Pass page not detected. Skipping rewards",
+                       "先駆ラジオの画面を確認できないため、報酬の受け取りをスキップします",
+                       "선약 방송국 화면을 확인할 수 없어 보상 수령을 건너뜁니다",
+                       "No se detectó la página del pase de batalla"] + DAILY_DONE_NO_PODCAST)
 GARDEN_ALREADY = _any(["每周乐园任务已完成", "每週樂園任務已完成", "weekly garden already completed",
                        "週間の楽園タスクは完了済みです", "주간 낙원 임무가 이미 완료되었습니다",
                        "La tarea semanal del jardín ya está completada"])

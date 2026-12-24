@@ -40,6 +40,26 @@ FARMED = (line("打开每日任务") + info("current daily progress", 0) + info(
 
 
 class DailyLogTest(unittest.TestCase):
+    def test_run_that_ends_without_the_podcast_is_complete(self):
+        # ok-ww 4.0.1, 24 Dec 2026: its podcast page wasn't recognised, and the run ended with
+        # another line than "每日任务已完成". The garden (done) was shown as cut off, the podcast as done
+        text = (line("打开每日任务") + info("current daily progress", 0) + info("total daily points", 100)
+                + info("current task", "claim daily") + line("通过坐标领取每日奖励")
+                + line("领取先约电台奖励")
+                + line("未识别到先约电台页面，跳过奖励领取。") + info("Warning", "未识别到先约电台页面，跳过奖励领取。")
+                + info("current task", "check weekly garden") + line("检查每周乐园任务")
+                + line("当前乐园进度：[6000_1.00]", "GardenTask") + line("每周乐园任务已完成")
+                + line("每日任务已结束。未识别到先约电台页面，已跳过奖励领取。")
+                + info("Warning", "每日任务已结束。未识别到先约电台页面，已跳过奖励领取。"))
+        self.assertTrue(W.ended(text, "DailyTask"))
+        found = {key: (status, detail) for key, status, detail in rows(text)}
+        self.assertIn(found["garden"][0], R.CLEAN)
+        self.assertEqual(found["podcast"], (R.WARN, "not claimed"))
+        # every language ok-ww ships ends the run
+        for end in W.DAILY_DONE_NO_PODCAST:
+            self.assertTrue(W.ended(line("领取先约电台奖励") + line(end), "DailyTask"), end)
+            self.assertEqual(dict((k, s) for k, s, d in rows(line("领取先约电台奖励") + line(end)))["podcast"], R.WARN)
+
     def test_real_run_with_points_already(self):
         text = (LOGS / "okww_daily_2026-12-04.log").read_text(encoding="utf-8")
         self.assertTrue(W.ended(text, "DailyTask"))
