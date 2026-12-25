@@ -1,0 +1,22 @@
+{
+  "about": "Problems in a tool that only its author can fix, shown in the App and explained in the report while they last (gachashift/knownissues.py). The App and the morning run read this file from the main branch on GitHub, so an entry added or removed here reaches every PC without a new version. Each entry: id (new id = shown again), game, title and text in en and zh, and optionally task (the report row it explains), link (the tool's issue on GitHub), since, until (last day it is shown), tool_from and fixed_in (versions of the game's tool).",
+  "issues": [
+    {
+      "id": "okww-podcast-not-claimed",
+      "game": "wuthering",
+      "task": "podcast",
+      "since": "2026-12-24",
+      "until": "2027-01-31",
+      "tool_from": "4.0.0",
+      "title": {
+        "en": "Pioneer Podcast shows ⚠️ “not claimed”, but it is claimed",
+        "zh": "先约电台显示 ⚠️「没领到」，其实有领"
+      },
+      "text": {
+        "en": "Since ok-ww 4.0 the reward window stays open after the Pioneer Podcast is claimed, so ok-ww itself says the page wasn't recognised and the report shows ⚠️. The reward has been claimed: nothing to do. It goes back to normal once ok-ww fixes it. A red dot left on the podcast is only the offer to unlock the paid track.",
+        "zh": "ok-ww 4.0 起，领完先约电台的奖励后没有关掉「获得」弹窗，所以它自己报「未识别到先约电台页面」，战报跟着写 ⚠️。奖励其实已经领到，不用处理；等 ok-ww 修好后会自己恢复正常。电台上如果还有红点，那只是解锁付费电台的提示。"
+      },
+      "link": "https://github.com/ok-oldking/ok-wuthering-waves/issues/1960"
+    }
+  ]
+}

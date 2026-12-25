@@ -285,20 +285,24 @@ def render_compact(report, lang, progress=True):
     return line
 
 
-def render_all(reports, lang, compact=False, every_task=False, progress=True):
+def render_all(reports, lang, compact=False, every_task=False, progress=True, known=()):
     """The whole report. compact: the version sent to phones, with what needs the player
     first; the full one goes to the run log (History). every_task: the phone version still
-    lists every task, rather than "the other 14 done" (General: "List every task")."""
+    lists every task, rather than "the other 14 done" (General: "List every task").
+    known: the known issues this run ran into (knownissues.for_run), explained before the
+    games so a mark that only the tool's author can fix isn't taken for something to do."""
     total = total_line(reports, lang)
+    from .knownissues import report_lines
+    told = ["\n".join(report_lines(known, lang))] if known else []
     if not compact:
-        return "\n\n".join(([total] if total else []) + [render_game(r, lang) for r in reports])
+        return "\n\n".join(([total] if total else []) + told + [render_game(r, lang) for r in reports])
     todo = [line for r in reports for line in actions(r, lang)]
     head = (t(lang, "actions.title") + "\n" + "\n".join(f"• {line}" for line in todo)
             if todo else t(lang, "actions.none"))
     if total:
         head = total + "\n\n" + head
     games = [render_game(r, lang) if every_task else render_compact(r, lang, progress) for r in reports]
-    return "\n\n".join([head] + games)
+    return "\n\n".join([head] + told + games)
 
 
 def chunks_of(text, limit):
@@ -316,11 +320,11 @@ def chunks_of(text, limit):
     return pieces
 
 
-def send_telegram(token, chat_id, reports, lang, every_task=False, progress=True):
+def send_telegram(token, chat_id, reports, lang, every_task=False, progress=True, known=()):
     """Send the report; fall back to plain text if Telegram rejects the HTML. A message holds
     4096 characters, so a long report (every task listed) goes as several."""
     title = t(lang, "report.title", date=datetime.datetime.now().strftime("%m-%d"))
-    body = render_all(reports, lang, compact=True, every_task=every_task, progress=progress)
+    body = render_all(reports, lang, compact=True, every_task=every_task, progress=progress, known=known)
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     sent = True
     for i, piece in enumerate(chunks_of(body, 3800)):
@@ -385,22 +389,23 @@ def card_colour(reports):
     return CARD_OK
 
 
-def discord_cards(reports, lang, limit=4000, every_task=False, progress=True):
+def discord_cards(reports, lang, limit=4000, every_task=False, progress=True, known=()):
     """The report as Discord embeds (one per message), coloured by card_colour. A card holds
     up to 4096 characters, so a long report is split between lines over several cards."""
     title = t(lang, "report.title", date=datetime.datetime.now().strftime("%m-%d"))
     colour = card_colour(reports)
-    chunks = chunks_of(render_all(reports, lang, compact=True, every_task=every_task, progress=progress), limit)
+    chunks = chunks_of(render_all(reports, lang, compact=True, every_task=every_task, progress=progress,
+                                  known=known), limit)
     cards = [{"description": chunk, "color": colour} for chunk in chunks]
     if cards:
         cards[0]["title"] = title
     return cards
 
 
-def send_discord(webhook_url, reports, lang, every_task=False, progress=True):
+def send_discord(webhook_url, reports, lang, every_task=False, progress=True, known=()):
     """Send the report to a Discord channel through a webhook, as coloured cards."""
     try:
-        for card in discord_cards(reports, lang, every_task=every_task, progress=progress):
+        for card in discord_cards(reports, lang, every_task=every_task, progress=progress, known=known):
             r = requests.post(webhook_url, json={"embeds": [card]}, timeout=15)
             if not r.ok:
                 print(f"Discord failed: HTTP {r.status_code}")

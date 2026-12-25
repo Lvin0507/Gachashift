@@ -965,17 +965,22 @@ def run_all(cfg=None, only=None, allow_shutdown=True, send=True, ask_first=False
     mark_new_tasks(reports)
     save_last_results(reports)
     save_game_runs(reports)
-    text = R.render_all(reports, lang)
+    known = []
+    if send and opts.get("known_issues", True):
+        # a mark that only the tool's author can fix is explained, not left to be wondered at
+        from .knownissues import for_run
+        known = for_run(cfg, reports, log)
+    text = R.render_all(reports, lang, known=known)
     log("\n" + text + "\n")
     tg = cfg["telegram"]
     if send and tg.get("enabled") and tg.get("bot_token") and tg.get("chat_id") and reports:
         R.send_telegram(tg["bot_token"], tg["chat_id"], reports, lang,
                         every_task=opts.get("report_every_task", False),
-                        progress=opts.get("report_progress", True))
+                        progress=opts.get("report_progress", True), known=known)
     dc = cfg.get("discord", {})
     if send and dc.get("enabled") and dc.get("webhook_url") and reports:
         R.send_discord(dc["webhook_url"], reports, lang, every_task=opts.get("report_every_task", False),
-                       progress=opts.get("report_progress", True))
+                       progress=opts.get("report_progress", True), known=known)
     photos = screenshots_to_send(reports, stopped, lang)
     if send and photos:
         R.send_photos(cfg, photos)

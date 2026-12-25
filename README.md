@@ -116,6 +116,7 @@ Going to bed with it set up? [Before bed](docs/en/notes.md#before-bed) has the f
   | `/update` | Run from source only: gets the newest code from GitHub and starts again with it (from your own private chat only) |
   | `/rollback` | Goes back to the code from before the last `/update` |
   | `/help` | This list |
+- **Known-issue notices**: when a tool has a problem only its author can fix (a claimed reward reported as not claimed, say), the App shows a small window once and the report says that ⚠️ needs nothing from you; it goes away by itself once fixed.
 - **Pre-download and maintenance news** for Genshin, Star Rail and ZZZ: before the morning run, the phone gets one message when HoYoPlay opens a pre-download or announces a maintenance, so you can `/skip` that game on the day.
 - **A see-through progress window** shows the game being run, how many of its tasks are done and which one it is on, the time and the last log lines. Clicks go through it and screenshots can't see it, so the tools aren't bothered.
 - **The report keeps up with your tools**: each task you turn on in a tool shows up (in Genshin, every step of your BetterGI one-dragon config, down to each script in a script group), marked "(new task)" on its first day. Each game's time and the whole run's are given, and a task that fails comes with a screenshot.

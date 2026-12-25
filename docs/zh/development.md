@@ -21,6 +21,7 @@ gachashift/           程序本体
   updater.py          “跑之前先自动更新游戏”：运行前和运行中处理 Steam 与启动器的更新
   gryphlink.py        从 GRYPHLINK 自己的日志读出开着哪一页、按钮的状态，处理明日方舟的更新
   updates.py          向 GitHub 查询有没有新版本
+  knownissues.py      已知问题：读 known_issues.json（GitHub 上 main 的那份），决定 App 和战报要不要说
   finder.py           在电脑上寻找各游戏的工具
   selfupdate.py       打包版 exe 的一键更新
   health.py           会让早上运行失败的 Windows 设置
@@ -43,6 +44,7 @@ build.py              用 PyInstaller 打包出 dist/Gachashift 和 zip
 assets/               App 图标
 .github/workflows/    测试、打包发布 Release、每天的上游检查
 config.example.json   config.json 的范本
+known_issues.json     已知问题清单：加一条或拿掉一条后 push 到 main，每台电脑下次打开 App 或跑完就会跟着变
 logs/                 运行日志与存档的 MaaEnd 日志（不纳入 git）
 ```
 

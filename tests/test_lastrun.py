@@ -96,6 +96,7 @@ class GamePageCardTest(unittest.TestCase):
             runner.game_runs_file().write_text(json.dumps({"starrail": runs}), encoding="utf-8")
             cfg = copy.deepcopy(DEFAULT_CONFIG)
             cfg["options"]["check_updates"] = False
+            cfg["options"]["known_issues"] = False
             cfg["language"] = "zh"
             with mock.patch.object(W, "load_config", lambda: copy.deepcopy(cfg)), \
                     mock.patch.object(W, "scheduled_time", lambda: "05:00"), \

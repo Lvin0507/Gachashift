@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QVBoxLayout, QWi
 from .. import report as R
 from ..i18n import t
 from ..runner import load_game_runs
-from . import theme
+from . import known, theme
 from .widgets import button, label, panel
 
 OUTCOME_KIND = {"ok": "last_ok", "fail": "last_fail"}   # anything else: last_warn
@@ -139,12 +139,15 @@ def rest_list(app, entry, everything=False):
     return holder
 
 
-def run_details(app, entry, box):
-    """The status line, what needs a look, then the rest folded away."""
+def run_details(app, entry, box, told=()):
+    """The status line, what needs a look, then the rest folded away. told: the game's known
+    issues, right under what needs a look: a mark there may be one of them."""
     box.addWidget(status_line(app, entry))
     problems = problems_box(app, entry)
     if problems:
         box.addWidget(problems)
+    for line in told:
+        box.addWidget(line)
     rest = rest_list(app, entry, everything=problems is None)
     if rest:
         box.addWidget(rest)
@@ -248,7 +251,7 @@ def card(app, gid):
         head.addSpacing(8)
         head.addWidget(button(app.tr("lastrun.log"), "link", lambda: open_log(app, entry)), 0, Qt.AlignVCenter)
         inner.addLayout(head)
-        run_details(app, entry, inner)
+        run_details(app, entry, inner, known.game_lines(app, gid) if latest else ())
 
     show(runs[-1])
     box.addWidget(holder)

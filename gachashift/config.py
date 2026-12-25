@@ -33,6 +33,7 @@ DEFAULT_CONFIG = {
         "report_every_task": False,  # the phone report lists every task, not "the other 14 done"
         "report_progress": True,     # ...and when it doesn't, each game's day progress stays in
         "game_news": True,       # tell the phone about pre-downloads and maintenance (news.py)
+        "known_issues": True,    # tell of problems only a tool's author can fix (knownissues.py)
         "overlay": True,         # a small see-through window with the game and log while running
         "live_message": True,    # a quiet Telegram / Discord message edited as each game runs
         "update_games": False,   # check for and run client updates first (updater.py)

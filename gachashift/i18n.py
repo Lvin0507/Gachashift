@@ -1712,3 +1712,38 @@ STARRAIL_STRINGS = {
 
 for _lang, _table in STARRAIL_STRINGS.items():
     STRINGS[_lang].update(_table)
+
+# ---------- known issues (knownissues.py) ----------
+KNOWN_STRINGS = {
+    "en": {
+        "known.report_title": "📢 Known issues (waiting for the tool's author)",
+        "known.report_line": "• {game}: {title}",
+        "known.title": "📢 Known issues",
+        "known.intro": "These are problems in the tools themselves, and their authors are working on them. Nothing here needs you unless it says so; each one goes away by itself once it is fixed.",
+        "known.home": "📢 Known issues · waiting for the tool's author",
+        "known.view": "Details",
+        "known.ok": "Got it",
+        "known.link": "The tool's issue page",
+        "known.since": "since {date}",
+        "known.game_line": "📢 Known issue: {title}",
+        "general.known": "Tell me about known issues",
+        "general.known_hint": "When a tool breaks something that only its author can fix, the App shows a small window once and keeps a line on Home, and the report explains the ⚠️ it causes. The list is read from Gachashift's page on GitHub when the App opens and when a run ends.",
+    },
+    "zh": {
+        "known.report_title": "📢 已知问题（等工具作者修复）",
+        "known.report_line": "• {game}：{title}",
+        "known.title": "📢 已知问题",
+        "known.intro": "下面是工具本身的问题，作者正在修。除非里面写了要做什么，否则都不用你处理；修好后这里会自己消失。",
+        "known.home": "📢 已知问题 · 等工具作者修复",
+        "known.view": "详情",
+        "known.ok": "知道了",
+        "known.link": "工具的问题页",
+        "known.since": "{date} 起",
+        "known.game_line": "📢 已知问题：{title}",
+        "general.known": "有已知问题时通知我",
+        "general.known_hint": "工具出了只有作者才能修的问题时，App 会弹一次小窗口，并在首页留一行；战报里也会说明它造成的 ⚠️。清单在打开 App 和每次运行结束时从 Gachashift 的 GitHub 页面读取。",
+    },
+}
+
+for _lang, _table in KNOWN_STRINGS.items():
+    STRINGS[_lang].update(_table)

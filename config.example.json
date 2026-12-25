@@ -26,6 +26,7 @@
     "report_every_task": false,
     "report_progress": true,
     "game_news": true,
+    "known_issues": true,
     "overlay": true,
     "live_message": true,
     "update_games": false,

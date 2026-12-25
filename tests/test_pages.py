@@ -28,6 +28,7 @@ class PagesTest(unittest.TestCase):
 
         cfg = copy.deepcopy(DEFAULT_CONFIG)
         cfg["options"]["check_updates"] = False   # no network in tests
+        cfg["options"]["known_issues"] = False
         add_custom(cfg)
         # the release build runs this on Windows: nothing here may look at the real PC
         with mock.patch.object(W, "load_config", lambda: copy.deepcopy(cfg)), \
@@ -71,6 +72,7 @@ class PagesTest(unittest.TestCase):
         def opens(change, schedule):
             cfg = copy.deepcopy(DEFAULT_CONFIG)
             cfg["options"]["check_updates"] = False
+            cfg["options"]["known_issues"] = False
             change(cfg)
             with mock.patch.object(W, "load_config", lambda: copy.deepcopy(cfg)), \
                     mock.patch.object(W, "scheduled_time", lambda: schedule), \

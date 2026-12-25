@@ -10,11 +10,11 @@ import os
 import subprocess
 import threading
 
-from PySide6.QtCore import QPoint, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QVBoxLayout, QWidget
 
-from .. import __version__, finder, health, preflight, selfupdate, toolcheck, toolfix, tooltasks
+from .. import __version__, finder, health, knownissues, preflight, selfupdate, toolcheck, toolfix, tooltasks
 from ..config import app_dir, load_config, save_config
 from ..updates import newer_release
 from ..games import ordered
@@ -23,7 +23,7 @@ from ..runner import last_results_file, run_alive, running_file
 from ..system import gamma_marker, log_size, read_since, restore_gamma, stop_file
 from ..winutil import (missing_items, plain_name, process_finished, scheduled_time, self_command,
                        start_elevated)
-from . import games, history, home, run, schedule, settings, theme
+from . import games, history, home, known, run, schedule, settings, theme
 from .widgets import ClickRipples, PillTabs, SmoothScroll, button, label, restyle, shadowed, slide_to
 
 def veil_strength(pixmap):
@@ -53,11 +53,14 @@ class MainWindow(QWidget):
     tools_found = Signal(object)     # {game id: {setting: value}}; emitted from the search thread
     health_checked = Signal(object)  # [health.Problem]; emitted from the checking thread
     preflight_done = Signal(object)  # (problems, channels reached); from the checking thread
+    issues_found = Signal(object)    # [known issue]; emitted from the checking thread
 
     def __init__(self):
         super().__init__()
         self.update_info = None  # an updates.Release once a newer one is known
         self.health = []         # health.Problem list, filled in the background
+        self.known = []          # the known issues that apply here (knownissues.active)
+        self.known_dialog = None  # the small window telling of them, while it is open
         self.preflight = None    # None, "busy", or (problems, channels reached)
         self.finding = False     # Find tools is looking (the pages read these two while they build)
         self.updating = False    # an update is downloading
@@ -114,6 +117,7 @@ class MainWindow(QWidget):
         self.tools_found.connect(self.on_tools_found)
         self.health_checked.connect(self.on_health_checked)
         self.preflight_done.connect(self.on_preflight_done)
+        self.issues_found.connect(self.on_issues_found)
         self.check_health()
         try:
             from .. import remote
@@ -123,11 +127,61 @@ class MainWindow(QWidget):
         if self.cfg["options"].get("check_updates", True):
             # in the background, so a slow or missing connection never delays the window
             threading.Thread(target=self.check_updates, daemon=True).start()
+        if self.cfg["options"].get("known_issues", True):
+            self.check_known_issues()
 
     def check_updates(self):
         found = newer_release()
         if found:
             self.update_found.emit(found)
+
+    def check_known_issues(self):
+        """Ask GitHub for the known issues, in the background like the update check."""
+        cfg = copy.deepcopy(self.cfg)
+        threading.Thread(target=lambda: self.issues_found.emit(knownissues.active(cfg)), daemon=True).start()
+
+    def on_issues_found(self, issues):
+        if not self.cfg["options"].get("known_issues", True):
+            return   # turned off while GitHub was being asked
+        changed, self.known = issues != self.known, issues
+        if changed and self.page in ("home", "games"):
+            self.show_page(self.page)
+        self.tell_known_issues()
+
+    def set_known_issues(self, on):
+        """General's switch: off takes the line off Home at once, on asks GitHub again."""
+        self.set_option("known_issues", on)
+        if on:
+            self.check_known_issues()
+        else:
+            self.known = []
+            self.changed()   # Home is kept built: it is built anew without its line
+
+    def tell_known_issues(self):
+        """Show the issues not shown before, once, in a small window. Only while someone is
+        at the App and no run is going on: a window opening by itself must never get between
+        a tool and its game."""
+        if self.known_dialog is not None or not self.isActiveWindow():
+            return
+        new = knownissues.unseen(self.known)
+        if not new or self.run_handle is not None or self.running_info():
+            return
+        knownissues.mark_seen(new)
+        self.show_known_issues(new)
+
+    def show_known_issues(self, issues):
+        if self.known_dialog is not None or not issues:
+            return
+        self.known_dialog = known.dialog(self, issues)
+        self.known_dialog.finished.connect(lambda *_: setattr(self, "known_dialog", None))
+        self.known_dialog.open()
+
+    def changeEvent(self, event):
+        if (event.type() == QEvent.ActivationChange and self.isActiveWindow()
+                and getattr(self, "known", None)):
+            # found while the App was in the background: told when its owner comes back to it
+            QTimer.singleShot(400, self.tell_known_issues)
+        super().changeEvent(event)
 
     def check_health(self):
         """Look for Windows and tool settings that would stop the morning run (takes a moment)."""
@@ -296,7 +350,7 @@ class MainWindow(QWidget):
             except OSError:
                 results = None
             basis += [results, self.schedule, datetime.date.today(), id(self.update_info),
-                      [id(p) for p in self.health], self.lang]
+                      [id(p) for p in self.health], self.lang, [issue["id"] for issue in self.known]]
         return basis
 
     def drop_kept(self, name):

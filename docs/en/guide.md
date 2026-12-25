@@ -74,7 +74,7 @@ Other pages:
 - **Schedule**: the daily Task Scheduler task (highest privileges, never starts late after a missed time)
 - **History**: past runs, with the report at the end. **Pack a problem report** puts the recent logs, screenshots, the end of each tool's log and your settings into one zip on the Desktop, with the Telegram token, Discord webhook, game UIDs and your Windows user name removed, ready to send to whoever helps you
 - **Settings**, by category down the left:
-  - **General**: languages and the update check
+  - **General**: languages, the update check, and known-issue notices (when a tool has a problem only its author can fix, the App shows a small window once and the report explains it)
   - **While running**: mute / darken the screen / shut down (or, not shutting down, just turn the screen off at the end), screenshots, the progress window; and for the phone (with Telegram or Discord on): whether the report lists every task or keeps each game's daily progress, pre-download and maintenance news (Genshin, Star Rail, ZZZ), and the run's progress message
   - **Someone at the PC**: what to do when someone is using the PC at the scheduled time
   - **Telegram** and **Discord**: each with a test message and remote control

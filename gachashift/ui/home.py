@@ -17,7 +17,7 @@ from ..runner import RUN_KEY, load_last_results
 from ..selfupdate import can_self_update
 from ..toolfix import can_fix
 from ..winutil import DAY_KEYS_EN, DAY_KEYS_ZH, missing_items, plain_name, short_name
-from . import theme
+from . import known, theme
 from .widgets import ImageBox, ProgressBar, Toggle, button, label, panel, restyle, shadowed
 
 COLUMNS = 3   # game tiles per row
@@ -446,6 +446,8 @@ def build(app):
         box.addWidget(update_card(app))
     if app.health:
         box.addWidget(health_card(app))
+    if app.known:
+        box.addWidget(known.home_card(app))
     steps = app.setup_steps()
     if not all(s["done"] for s in steps):
         box.addWidget(setup_card(app, steps))

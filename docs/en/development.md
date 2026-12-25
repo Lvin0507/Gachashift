@@ -19,6 +19,7 @@ gachashift/           The program
   system.py           Processes, logs, launcher clicks, Steam, lock screen, mute and brightness
   report.py           Structured results, the Telegram and Discord messages
   updates.py          Asks GitHub whether a newer release is out
+  knownissues.py      Known issues: reads known_issues.json (main's copy on GitHub) and decides what the App and the report tell
   updater.py          "Update games first": Steam and launcher updates, before and during a run
   gryphlink.py        GRYPHLINK read from its own log: the open page, the button's state, Arknights' update
   finder.py           Finds each game's tool on the PC
@@ -43,6 +44,7 @@ build.py              Builds dist/Gachashift and its zip with PyInstaller
 assets/               The app icon
 .github/workflows/    Tests, the Release build, and the daily upstream watch
 config.example.json   Template for config.json
+known_issues.json     The known issues: add or remove an entry, push to main, and every PC follows the next time its App opens or a run ends
 logs/                 Run logs and archived MaaEnd logs (git-ignored)
 ```
 

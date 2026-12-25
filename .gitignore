@@ -13,6 +13,7 @@ __pycache__/
 # Personal exports / screenshots
 *.json
 !config.example.json
+!known_issues.json
 *.png
 !assets/*.png
 !docs/images/*.png

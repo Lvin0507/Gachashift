@@ -46,6 +46,7 @@ class SetupGuideTest(unittest.TestCase):
         cfg = copy.deepcopy(DEFAULT_CONFIG)
         cfg["language"] = "en"
         cfg["options"]["check_updates"] = False
+        cfg["options"]["known_issues"] = False
         cfg["setup"] = dict({"test_run_done": False, "skip_telegram": False}, **setup)
         return cfg
 

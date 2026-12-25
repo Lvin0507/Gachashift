@@ -108,6 +108,15 @@ Nothing to do: the tool updated itself when it started, Gachashift waited for it
 
 Yes. Each game's list comes from the tool itself: MaaEnd's config and log for Endfield, MAA's log for Arknights, BAAS's record of its dailies, OneDragon's log, and for Genshin the steps of your BetterGI one-dragon config, including each script in a script group. Tasks Gachashift knows get a readable name; others show under the tool's own name, and a task is marked "(new task)" on the first day it shows up (only that day). A BetterGI step it doesn't read in detail shows ✅ when it ended normally, ❌ with its first error, or "not run" when the run never got there. Wuthering Waves is the exception: it runs the one task chosen in Gachashift.
 
+### What is "📢 Known issues" in the report or the App?
+
+Sometimes a tool's update breaks one step for a week or two, and only the tool's author can fix it (ok-ww 4.0, for one, reports the Pioneer Podcast reward as "not claimed" after claiming it). Until then the ⚠️ in the report stays whatever you do. Gachashift keeps a list of these (`known_issues.json` in the repository), and while there are any:
+
+- **The App** shows a small window once when it opens, saying what you will see and whether anything needs doing; after that Home keeps a line, with "Details" to read it again, and the game's "Last run" card says it too.
+- **The report** gets a "📢 Known issues" block under "Needs you" on a day that ⚠️ really shows up, explaining it. On a day it doesn't, nothing is added.
+
+The list is read from Gachashift's page on GitHub when the App opens and when a run ends, so a new entry arrives without updating the program, and once the problem is fixed and taken off the list the notice goes away by itself (also when the tool reaches the version with the fix, or the game is turned off). Without a connection the last list read is used. To not see any of this, turn off Settings → General → "Tell me about known issues".
+
 ### One task fails every day
 
 Most likely that task's settings in the tool don't match what the game shows, or the tool doesn't support it yet. Open the tool and run that task by hand. The screenshot with the report usually shows where it got stuck.

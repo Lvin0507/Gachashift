@@ -1,10 +1,12 @@
-"""Open the app with made-up data, for screenshots:  py -3 tools\\demo.py [--lang en] [--theme navy] [--running]
+"""Open the app with made-up data, for screenshots:  py -3 tools\\demo.py [--lang en] [--theme navy] [--running] [--known-issues]
 
 Everything it shows lives in a temporary folder: a default config with all seven games on,
 pretend tools (so each game's task list has something in it), a last run for Home and a log
 for History. Your own config.json, pictures and paths are never read or written, the buttons
 that would start a run, change the schedule or touch Windows do nothing, and nothing is sent
-to Telegram or Discord. --running shows the Run page as it looks in the middle of a run."""
+to Telegram or Discord. --running shows the Run page as it looks in the middle of a run.
+--known-issues shows the entries of known_issues.json as a new one is told: the small window
+and Home's line (GitHub isn't asked; the file beside the program is read)."""
 
 import argparse
 import copy
@@ -171,6 +173,7 @@ def main():
     args.add_argument("--lang", default="zh", choices=("zh", "en"))
     args.add_argument("--theme", default=None, help="navy, graphite, mocha, ocean, paper or sky")
     args.add_argument("--running", action="store_true", help="show the Run page in the middle of a run")
+    args.add_argument("--known-issues", action="store_true", help="show known_issues.json's entries as new")
     args = args.parse_args()
 
     from gachashift import __version__
@@ -204,7 +207,8 @@ def main():
     for page in (W, games_page, home_page):          # every pretend tool counts as set up
         page.missing_items = lambda gid, game_cfg: []
     schedule_page.run_schtasks_elevated = lambda *a, **k: False
-    for name in ("check_health", "check_updates", "start_preflight", "find_tools", "install_update", "stop_run"):
+    for name in ("check_health", "check_updates", "check_known_issues", "start_preflight", "find_tools",
+                 "install_update", "stop_run"):
         setattr(W.MainWindow, name, nothing)
     W.MainWindow.start_run = lambda self, *options: self.set_status("demo: nothing is run", "accent")
 
@@ -217,6 +221,13 @@ def main():
     window.show()
     if args.running:
         window.show_page("run", animate=False)
+    if args.known_issues:
+        from PySide6.QtCore import QTimer
+        from gachashift import knownissues
+        listed = knownissues.read_file(ROOT / "known_issues.json") or []
+        # every pretend tool is the version the entry is about; once the window is up and in front
+        QTimer.singleShot(600, lambda: window.on_issues_found(
+            [i for i in listed if knownissues.applies(i, window.cfg, version=lambda *a: ())]))
     try:
         code = app.exec()
     finally:

@@ -297,6 +297,9 @@ def sections(app):
     card, inner = panel(spacing=12)
     inner.addLayout(switch_row(app.tr("general.updates"), bool(options.get("check_updates", True)),
                                lambda on: app.set_option("check_updates", on)))
+    inner.addLayout(switch_row(app.tr("general.known"), bool(options.get("known_issues", True)),
+                               app.set_known_issues))
+    inner.addWidget(label(app.tr("general.known_hint"), "hint", wrap=True))
     found["general"].append(card)
 
     # Telegram

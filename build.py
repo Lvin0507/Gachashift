@@ -34,8 +34,8 @@ if ICON.exists():
 PyInstaller.__main__.run(args)
 
 dist = ROOT / "dist" / "Gachashift"
-# licences travel with the program
-for name in ("LICENSE", "THIRD_PARTY_NOTICES.txt", "config.example.json"):
+# licences travel with the program, and the known issues as they were at this release
+for name in ("LICENSE", "THIRD_PARTY_NOTICES.txt", "config.example.json", "known_issues.json"):
     if (ROOT / name).exists():
         shutil.copy(ROOT / name, dist / name)
     else:
