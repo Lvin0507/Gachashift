@@ -135,11 +135,11 @@ Every plan in OneDragon's stamina plan has used up its run count, and neither "�
 
 ### Endfield: a task failed, such as delivery jobs
 
-Look at the redo lines and the screenshot in the report first. Some failures, like a delivery that heads back to the Dijiang instead of delivering, are on MaaEnd's side and are worth reporting to MaaEnd.
+Look at the redo lines and the screenshot in the report first. When the report says "🚡 A delivery is stuck", MaaEnd took a delivery for a recipient only ziplines lead to: the cargo is picked up and such a job can't be handed on, so the two delivery tasks fail until it is delivered or runs out, and they are left out of the redo meanwhile. Do what "Needs you" says: deliver the cargo by hand in the game, or wait for the job to run out; to keep MaaEnd from taking such a job again, untick that drop-off point in its delivery task. Some failures, like a delivery that heads back to the Dijiang instead of delivering, are on MaaEnd's side and are worth reporting to MaaEnd.
 
 ### Genshin: the daily commission reward wasn't claimed
 
-Some commissions have no BetterGI script yet, or a fight was lost. The reward can still be claimed with Adventurer Rank points (the `使用历练点完成每日委托` script), or from Katheryne yourself.
+Some commissions have no BetterGI script yet, or a fight was lost. The report names the commission that wasn't done and its place, and says whether the script has no route for it or gave up after its tries. The reward can still be claimed with Adventurer Rank points (the `使用历练点完成每日委托` script), or from Katheryne yourself.
 
 To get all four commissions done more often, the commission script's own notes suggest this (written from the script's notes; not yet checked on my own account):
 
