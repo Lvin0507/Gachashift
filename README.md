@@ -61,7 +61,7 @@ You also need the automation tool for each game you play, set up and working on 
 
 Each game can be turned on or off and given its own weekdays, and its page lists the tasks its tool is set to run, each with a switch. After a run, the same page also shows that game's last run: what failed, what to do about it, and a dot for each of the last seven days; click a dot to see that day.
 
-<p align="center"><img src="docs/images/games.png" width="720" alt="A game's page: its switch, weekdays and the tool's tasks"></p>
+<p align="center"><img src="docs/images/games.png" width="720" alt="A game's page: its switch, weekdays, the tool's tasks and its last run"></p>
 
 When everything is done, Gachashift sends a short report to Telegram or Discord (English by default, Chinese optional). Anything you need to do by hand comes first; a game where everything worked takes one line, and only the tasks that need a look are listed:
 
