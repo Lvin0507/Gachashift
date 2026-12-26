@@ -131,6 +131,7 @@ STRINGS = {
         "note.updated_to_in": "🔄 Updated first in {where} ({old} → {new}, {minutes} min), then ran",
         "note.launcher_asks": "❓ GRYPHLINK put up a window that Gachashift left for you: “{text}”",
         "note.launcher_unread": "ℹ️ Couldn't read from GRYPHLINK whether the client needs an update, so that wasn't checked today",
+        "action.genshin_bag_full": "{game}: the bag may be full (the artifact bag, in an artifact domain), so the domain rewards can't be claimed. Salvage or destroy the artifacts you don't need in the game; lock the ones to keep first.",
         "action.launcher_asks": "{game}: open GRYPHLINK and answer what it asks. Until then Gachashift can't see or install the game's client updates.",
         "hint.update_gryphlink": "GRYPHLINK",
         "hint.update_asks": "its launcher put up a window that Gachashift doesn't answer",
@@ -297,6 +298,7 @@ STRINGS = {
         "note.updated_to_in": "🔄 先在 {where} 自动更新（{old} → {new}，{minutes} 分钟），再运行",
         "note.launcher_asks": "❓ GRYPHLINK（鹰角启动器）弹出了一个窗口，Gachashift 留给你处理：「{text}」",
         "note.launcher_unread": "ℹ️ 没能从 GRYPHLINK（鹰角启动器）读出客户端要不要更新，今天没有检查这一项",
+        "action.genshin_bag_full": "{game}：背包可能满了（刷圣遗物秘境的话是圣遗物背包），所以秘境奖励领不到。请进游戏把不要的圣遗物分解或销毁，要留的先上锁。",
         "action.launcher_asks": "{game}：请打开 GRYPHLINK（鹰角启动器），处理它弹出的提示。在那之前 Gachashift 看不到也装不了游戏的客户端更新。",
         "hint.update_gryphlink": "GRYPHLINK（鹰角启动器）",
         "hint.update_asks": "启动器弹出了一个 Gachashift 不会替你回答的窗口",
@@ -1660,6 +1662,7 @@ REPORT_STRINGS = {
         "note.client_update_waited": "⏳ The game was updating ({mb} MB); MAA started once it was done ({minutes} min)",
         "note.window_resized": "🪟 The game's window was {old}, which MAA can't use; it was set to {new}",
         "note.maa_login_failed": "⚠️ MAA couldn't get into the game (Start up failed: often the game is still updating at its title screen), so every task after it failed",
+        "note.bgi_bag_full": "🎒 The domains stopped after {done} reward(s): the round was won, but the reward couldn't be claimed, and BetterGI's log says the bag may be full. In an artifact domain that is the artifact bag. BetterGI doesn't try again after this, so the rest of the resin was left",
         "note.bgi_resin_short": "ℹ️ The domain stopped after {done} of {wanted} rewards: the reward screen didn't offer the resin BetterGI's domain settings ask for (the rest of the resin, or condensed resin, was left). Lower the number of rewards, or let it use any resin, in BetterGI's one-dragon domain settings",
     },
     "zh": {
@@ -1677,6 +1680,7 @@ REPORT_STRINGS = {
         "note.client_update_waited": "⏳ 游戏在更新（{mb} MB），等更新完才开 MAA（{minutes} 分钟）",
         "note.window_resized": "🪟 游戏窗口是 {old}，MAA 用不了，已调成 {new}",
         "note.maa_login_failed": "⚠️ MAA 进不了游戏（开始唤醒失败，常见原因是游戏还在标题画面更新），所以后面的任务都失败了",
+        "note.bgi_bag_full": "🎒 秘境在领了 {done} 次奖励后停下：这一次打赢了，但奖励领不到，BetterGI 的日志写背包可能满了。刷圣遗物秘境的话，就是圣遗物背包。遇到这种情况 BetterGI 不会重试，所以剩下的树脂没用掉",
         "note.bgi_resin_short": "ℹ️ 秘境在领了 {done}/{wanted} 次奖励后停下：领奖画面没有 BetterGI 秘境设定要用的那种树脂（剩下的树脂或浓缩树脂没用到）。请在 BetterGI 一条龙的秘境设定里减少领奖次数，或改成不限树脂种类",
     },
 }

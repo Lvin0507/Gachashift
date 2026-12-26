@@ -70,6 +70,10 @@ DOMAIN_RESULT = re.compile(r"领奖 (\d+)/(\d+) 次")
 # set for 6 rewards, after condensed resin was crafted first): '...当前可用树脂选项无法满足配置。
 # 你可能设置的刷取次数过多！退出秘境。'
 DOMAIN_TOO_MANY = "当前可用树脂选项无法满足配置"
+# the reward couldn't be claimed after a won round, and BetterGI ends the domains there
+# without another try (26 Dec 2026: the game said the artifact bag was full):
+# '任务中断:"未检测到秘境结束，可能是背包物品已满。"'
+DOMAIN_BAG_FULL = "未检测到秘境结束，可能是背包物品已满"
 # BetterGI only acts while the game is the foreground window; otherwise it logs this every
 # second and, after a while, gives up on the task
 PAUSED = re.compile(r"当前获取焦点的窗口为: ?(.+?)，不是原神，暂停")
@@ -427,6 +431,8 @@ def parse_bgi_log(text, rep, minutes, reason, stopped=False, flow=None, groups=(
         else:
             # BetterGI moved on without saying the resin was used up: an error or a wipe
             rep.add("domain", R.PARTIAL if rounds else R.FAIL, detail)
+        if DOMAIN_BAG_FULL in text:
+            rep.note("note.bgi_bag_full", done=target[0] if target else rounds)
 
     daily = DAILY.findall(text)
     if daily:

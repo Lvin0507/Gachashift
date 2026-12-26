@@ -1,0 +1,445 @@
+
+[05:27:07.504] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境任务：执行
+
+[05:27:07.513] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[05:27:07.514] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+→ "自动秘境，" 指定使用树脂
+
+[05:27:07.515] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：传送到秘境"椛染之庭"
+
+[05:27:08.230] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+开始传送："稻妻 / 八酝岛 - 祝圣秘境「椛染之庭」"
+
+[05:27:09.889] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+切换到区域："稻妻"
+
+[05:27:14.895] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+点击候选列表："花染之庭"
+
+[05:27:18.658] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+传送完成
+
+[05:27:27.250] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：点击 "单人挑战"
+
+[05:27:28.396] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：进入 "队伍选择界面"
+
+[05:27:29.415] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+尝试切换至队伍: "婆"
+
+[05:27:29.945] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+切换队伍，当前队伍名称: "婆"，使用正则表达式规则进行模糊匹配
+
+[05:27:29.946] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+当前队伍["婆"]即为目标队伍，无需切换
+
+[05:27:30.768] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：点击 "开始挑战"
+
+[05:27:32.888] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[05:27:32.888] [DBG] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+0. 关闭秘境提示
+
+[05:27:35.541] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：点击 "地脉异常"
+
+[05:27:36.604] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.Core.Recognition.ONNX.BgiOnnxFactory
+[ONNX]当前引擎 Cpu，设备 "处理器"，OCR 强制 CPU：True
+
+[05:27:36.641] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+识别到的队伍角色:"宵宫,钟离,夜兰,云堇"
+
+[05:27:36.642] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[05:27:36.854] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："1. 走到钥匙处启动"
+
+[05:27:40.429] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[05:27:40.487] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："2. 执行战斗策略"
+
+[05:27:44.005] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.5 秒
+
+[05:27:44.463] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9 秒
+
+[05:27:46.336] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:27:57.843] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:27:58.300] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.4 秒
+
+[05:28:00.490] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:28:01.942] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:4.1 秒
+
+[05:28:14.906] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.9 秒
+
+[05:28:16.767] [DBG] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+当前所有编号边缘均为白色（背景过白），通过内部黑色像素识别出战编号为3，存在黑色数字的角色编号有3个，总角色数量4
+
+[05:28:17.893] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:28:19.767] [DBG] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+当前所有编号边缘均为白色（背景过白），通过内部黑色像素识别出战编号为1，存在黑色数字的角色编号有3个，总角色数量4
+
+[05:28:32.059] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.5 秒
+
+[05:28:32.524] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9 秒
+
+[05:28:34.778] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.2 秒
+
+[05:28:36.638] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到秘境结束提示(挑战达成)，结束秘境
+
+[05:28:36.828] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗操作中断："取消自动任务"
+
+[05:28:36.828] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动战斗线程结束
+
+[05:28:36.829] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗结束后等待 5 秒
+
+[05:28:41.844] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："3. 寻找石化古树"
+
+[05:28:49.942] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+锁定东方向视角线程结束
+
+[05:28:49.942] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："4. 走到石化古树处"
+
+[05:28:57.239] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[05:28:57.298] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："5. 领取奖励"
+
+[05:29:00.461] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"自动秘境"：使用 "原粹树脂", 数量：20
+
+[05:29:00.461] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："原粹树脂" 刷取 1/6
+
+[05:29:09.721] [DBG] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+0. 关闭秘境提示
+
+[05:29:14.104] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：点击 "地脉异常"
+
+[05:29:15.182] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[05:29:15.386] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："1. 走到钥匙处启动"
+
+[05:29:16.303] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[05:29:16.362] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："2. 执行战斗策略"
+
+[05:29:20.369] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:29:20.905] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[05:29:23.880] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:29:37.585] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:29:38.067] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[05:29:40.212] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:29:42.203] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:1.5 秒
+
+[05:29:52.012] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:29:52.542] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[05:29:54.494] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:29:55.568] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:17.9 秒
+
+[05:30:00.416] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到秘境结束提示(挑战达成)，结束秘境
+
+[05:30:00.492] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗操作中断："取消自动任务"
+
+[05:30:00.492] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动战斗线程结束
+
+[05:30:00.494] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗结束后等待 5 秒
+
+[05:30:05.505] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："3. 寻找石化古树"
+
+[05:30:11.255] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+锁定东方向视角线程结束
+
+[05:30:11.255] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："4. 走到石化古树处"
+
+[05:30:20.329] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[05:30:20.387] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："5. 领取奖励"
+
+[05:30:23.572] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"自动秘境"：使用 "原粹树脂", 数量：20
+
+[05:30:23.572] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："原粹树脂" 刷取 2/6
+
+[05:30:32.797] [DBG] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+0. 关闭秘境提示
+
+[05:30:37.078] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：点击 "地脉异常"
+
+[05:30:38.158] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[05:30:38.364] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："1. 走到钥匙处启动"
+
+[05:30:39.283] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[05:30:39.341] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："2. 执行战斗策略"
+
+[05:30:43.358] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:30:43.841] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[05:30:45.998] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:30:59.954] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:31:00.432] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[05:31:03.397] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:31:05.409] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:0.6 秒
+
+[05:31:17.392] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:31:17.874] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.4 秒
+
+[05:31:20.026] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:31:26.311] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到秘境结束提示(挑战达成)，结束秘境
+
+[05:31:26.450] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗操作中断："取消自动任务"
+
+[05:31:26.450] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动战斗线程结束
+
+[05:31:26.451] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗结束后等待 5 秒
+
+[05:31:31.453] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："3. 寻找石化古树"
+
+[05:31:38.326] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+锁定东方向视角线程结束
+
+[05:31:38.326] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："4. 走到石化古树处"
+
+[05:31:48.464] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[05:31:48.523] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："5. 领取奖励"
+
+[05:31:51.691] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"自动秘境"：使用 "原粹树脂", 数量：20
+
+[05:31:51.691] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："原粹树脂" 刷取 3/6
+
+[05:32:00.712] [DBG] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+0. 关闭秘境提示
+
+[05:32:04.950] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境：点击 "地脉异常"
+
+[05:32:06.017] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+匹配到战斗脚本："全配队通用（日常向）"
+
+[05:32:06.221] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："1. 走到钥匙处启动"
+
+[05:32:07.129] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[05:32:07.186] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："2. 执行战斗策略"
+
+[05:32:11.165] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:32:11.631] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.4 秒
+
+[05:32:14.595] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:32:15.426] [DBG] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+当前所有编号边缘均为白色（背景过白），通过内部黑色像素识别出战编号为4，存在黑色数字的角色编号有3个，总角色数量4
+
+[05:32:25.815] [DBG] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+当前所有编号边缘均为白色（背景过白），通过内部黑色像素识别出战编号为4，存在黑色数字的角色编号有0个，总角色数量4
+
+[05:32:27.705] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:4 秒
+
+[05:32:28.180] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:32:30.336] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:32:32.342] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:1.9 秒
+
+[05:32:42.193] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.7 秒
+
+[05:32:42.675] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[05:32:44.522] [DBG] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+当前所有编号边缘均为白色（背景过白），通过内部黑色像素识别出战编号为3，存在黑色数字的角色编号有3个，总角色数量4
+
+[05:32:45.668] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:32:59.644] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:33:00.166] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[05:33:02.318] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:33:04.338] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:1.4 秒
+
+[05:33:14.232] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:33:14.749] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[05:33:17.962] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:33:32.090] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.8 秒
+
+[05:33:32.607] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.2 秒
+
+[05:33:34.791] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:33:36.814] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"宵宫" 点按元素战技，cd:1.4 秒
+
+[05:33:46.739] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9.5 秒
+
+[05:33:47.219] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+"夜兰" 点按元素战技，cd:9 秒
+
+[05:33:49.357] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.AutoFight.Script.ConditionEvaluator
+"云堇" 元素战技，cd:7.3 秒
+
+[05:33:54.264] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到秘境结束提示(挑战达成)，结束秘境
+
+[05:33:54.404] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗操作中断："取消自动任务"
+
+[05:33:54.404] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动战斗线程结束
+
+[05:33:54.405] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+战斗结束后等待 5 秒
+
+[05:33:59.406] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："3. 寻找石化古树"
+
+[05:34:04.604] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+锁定东方向视角线程结束
+
+[05:34:04.604] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："4. 走到石化古树处"
+
+[05:34:15.611] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+检测到交互键
+
+[05:34:15.671] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.Common.TaskControl
+自动秘境："5. 领取奖励"
+
+[05:34:33.649] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.TaskRunner
+任务中断:"未检测到秘境结束，可能是背包物品已满。"
+
+[05:34:33.657] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.GameTask.TaskRunner
+→ "任务结束"
+
+[05:34:33.665] [INF] [Primary:S1:P25348:T1798233856680] BetterGenshinImpact.ViewModel.Pages.OneDragonFlowViewModel
+配置组任务执行: 1/1
+

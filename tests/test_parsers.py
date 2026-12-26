@@ -142,6 +142,19 @@ class GenshinTest(unittest.TestCase):
                                       "daily_reward": (R.FAIL, "未领取")})
         self.assertIn("tool.bgi_domain", notes(rep))
 
+    def test_reward_that_cant_be_claimed_because_the_bag_may_be_full(self):
+        # 26 Dec: three rewards, then the fourth round was won and its reward couldn't be
+        # claimed; the game said the artifact bag was full, BetterGI's log says "maybe"
+        rep = self.parse("bettergi_2026-12-26_bag_full.log")
+        self.assertEqual(tasks(rep)["domain"], (R.PARTIAL, "3/6"))
+        self.assertIn(("note.bgi_bag_full", {"done": 3}), rep.notes)
+        for lang, word, bag in (("en", "may be full", "artifact bag"), ("zh", "可能满了", "圣遗物背包")):
+            self.assertIn(word, R.render_game(rep, lang))
+            self.assertEqual(len([a for a in R.actions(rep, lang) if bag in a and word in a]), 1)
+        # a morning with all six, and one where the resin ran short, say nothing of the bag
+        for name in ("bettergi_2026-12-02_resin.log", "bettergi_2026-11-13.log"):
+            self.assertNotIn("note.bgi_bag_full", notes(self.parse(name)))
+
     def test_resin_the_domain_settings_cant_get(self):
         # 2 Dec: condensed resin crafted first, then the domain was set for 6 original-resin
         # rewards; the reward screen had none to offer after the first

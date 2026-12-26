@@ -208,6 +208,8 @@ def _actions(report, lang):
     found = []
     if any(key.startswith("tool.") for key, _ in report.notes):
         found.append(t(lang, "action.tool_settings", game=game))
+    if any(key == "note.bgi_bag_full" for key, _ in report.notes):
+        found.append(t(lang, "action.genshin_bag_full", game=game))
     zipline = next((params for key, params in report.notes if key == "note.endfield_zipline"), None)
     for task in report.tasks:
         if task.status != FAIL:
