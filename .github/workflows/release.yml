@@ -43,6 +43,11 @@ jobs:
           print(f"Tag {tag} matches __version__ {version}")
 
       - name: Run tests
+        # The tests print Chinese and Japanese task names. On this machine the output is
+        # cp1252 when it isn't a console, which can't write them, so 20 tests failed for
+        # that alone (26 Dec 2026, the first v1.2.0 tag).
+        env:
+          PYTHONIOENCODING: utf-8
         run: python -m unittest discover -s tests -v
 
       - name: Build
